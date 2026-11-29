@@ -3,7 +3,7 @@ window.saffron { background: #f3f4f0; color: #242d2b; }
 .saffron .sidebar { background: #e9ece5; border-right: 1px solid alpha(#efd7be,.08); }
 .saffron .sidebar list { background: transparent; }
 .saffron .sidebar row { margin: 3px 12px; padding: 13px 12px; border-radius: 12px; }
-.saffron .sidebar row:selected { background: alpha(#e9ab70,.13); color: #f2c091; }
+.saffron .sidebar row:selected { background: #d4ded2; color: #253d31; }
 .saffron .sidebar row:hover { background: alpha(#efd7be,.07); }
 .saffron .brand { font-size: 21px; font-weight: 750; letter-spacing: -.6px; }
 .saffron .eyebrow { font-size: 10px; font-weight: 750; letter-spacing: 2px; color: #5e7468; }

@@ -2,7 +2,7 @@
 Name=Ask Safron
 Comment=Send a request to your web browser
 Exec=saffron-compass
-Icon=system-search
+Icon=saffron-compass
 Terminal=false
 Type=Application
 Categories=Utility;

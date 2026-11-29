@@ -419,7 +419,7 @@ class Saffron(Adw.Application):
 
     def shortcuts(self):
         page = self.heading('Find your bearings.', 'Ask Safron gets you started. Spaces keep things separate. Focus gives you room.')
-        page.append(self.card('Meet Compass', 'Press Super + K from any app. Type a name, use the arrow keys, and press Enter. Search “focus”, “power” or an app you have installed.', 'saffron-compass', 'Try Compass', lambda: self.shell_action('OpenCompass')))
+        page.append(self.card('Meet Ask Safron', 'Press Super + K from any app. Type a request and press Enter to search in your browser. Use the arrow keys to select local apps and actions below the web result.', 'saffron-compass', 'Try Ask Safron', lambda: self.shell_action('OpenCompass')))
         shortcuts = box(spacing=0, style='card')
         for name, keys in [('Ask Safron', 'Super + K'), ('Find apps, files and settings', 'Super, then type'), ('Switch between applications', 'Alt + Tab'), ('Move between workspaces', 'Super + Alt + ← / →'), ('See your workspaces', 'Super'), ('Tile a window left or right', 'Super + ← / →'), ('Take a screenshot or recording', 'Print Screen'), ('Open a terminal', 'Ctrl + Alt + T'), ('Lock your desktop', 'Super + L'), ('Quick settings', 'Super + S')]:
             row = box(False, 14, 'fact')

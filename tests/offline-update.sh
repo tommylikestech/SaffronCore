@@ -1,6 +1,7 @@
 #!/bin/bash
 # Disposable Saffron VM ONLY; invoked by scripts/vm.py run-script.
 set -euo pipefail
+trap 'echo "FAIL: offline check at line $LINENO: $BASH_COMMAND" >&2' ERR
 stage=${1:?Use prepare, verify, corrupt, verify-failure, or recovery-entry}
 case "$stage" in
 prepare)
