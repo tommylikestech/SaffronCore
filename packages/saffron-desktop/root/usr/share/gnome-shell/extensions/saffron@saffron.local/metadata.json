@@ -1,0 +1,9 @@
+{
+  "uuid": "saffron@saffron.local",
+  "name": "Saffron Desktop",
+  "description": "Compass, Spaces, Focus and Saffron's warm desktop surfaces.",
+  "shell-version": ["48"],
+  "version": 2,
+  "settings-schema": "org.gnome.shell.extensions.saffron",
+  "session-modes": ["user", "unlock-dialog"]
+}

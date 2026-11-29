@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "generic",
+  "name": "Saffron Generic",
+  "version": "1.1.0",
+  "architecture": "amd64",
+  "debian_base": "trixie",
+  "cpu_vendors": ["GenuineIntel", "AuthenticAMD"],
+  "hardware_selection": "kernel-and-firmware-autodetection",
+  "custom_updates_enabled": false
+}

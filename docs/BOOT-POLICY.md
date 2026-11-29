@@ -1,0 +1,15 @@
+# Boot policy
+
+No Acer BIOS firmware is supplied or flashed. The observed laptop symptom is not proof that firmware was corrupted. Physical diagnosis requires its exact model, firmware revision and boot behavior.
+
+The preview installer used Calamares' default bootloader module, which could create firmware boot entries and replace an existing fallback loader. Version One replaces that module with `saffron-bootloader`.
+
+On UEFI, the job checks the mounted target and EFI System Partition, backs up an existing Saffron loader, disables future GRUB NVRAM/removable-path updates in Debian's debconf, and runs signed GRUB installation with `--no-nvram`. It hashes Boot variables before and after and stops on an unexpected change. Evidence is stored under `/var/lib/saffron/boot-install` on the installed system.
+
+An empty fallback directory receives signed shim as `BOOTX64.EFI`, signed GRUB, MokManager if available, and the GRUB locator configuration. Saffron does not deploy shim's fallback registration executable. An existing fallback directory is preserved. This trades automatic boot priority for preserving another installation's boot path: select `EFI/Saffron/shimx64.efi` in an existing boot manager when necessary.
+
+Legacy BIOS installation writes GRUB to the disk selected in the installer's reviewed partition plan. It does not flash motherboard firmware. Installed updates never run `grub-install`, `efibootmgr`, or firmware flashing tools; they only regenerate the GRUB menu when it already exists.
+
+The explicit firmware-settings button requests `systemctl reboot --firmware-setup`. This uses the UEFI setup request when supported, so it is a deliberate firmware-variable request by the user, separate from installation/update. No promise is made that broken or unsupported firmware will honor it.
+
+Debian documents [`grub-install --no-nvram`](https://manpages.debian.org/trixie/grub2-common/grub-install.8.en.html). This reduces a specific class of boot-entry changes; it is not a guarantee against hardware faults, power loss, disk errors or unrelated firmware behavior. Backups and physical laptop testing remain necessary.

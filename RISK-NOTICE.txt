@@ -1,0 +1,22 @@
+SAFFRON — USE AT YOUR OWN RISK
+
+Saffron is experimental software provided AS IS, without warranty. Installing
+or updating any operating system can cause data loss, boot failures, hardware
+incompatibility or an unusable ("bricked") device. Back up your files and keep
+a recovery route before installing. Compatibility with every Acer model,
+firmware version or other computer is not guaranteed.
+
+To the extent permitted by applicable law, Saffron's authors and contributors
+are not responsible or liable for device damage, loss of data, loss of use,
+or other damage arising from installation or use. See LICENSE for the full
+warranty disclaimer and limitation of liability.
+
+USB/local updates are recommended. Online/OTA updates are experimental and
+may not work. The testing channel is for the owner's private testing before
+any public rollout. Neither update method is a full disk snapshot/rollback.
+
+Saffron does not contain an Acer BIOS image. This release avoids intentional
+UEFI BootOrder/BootNext writes during OS installation and preserves an existing
+EFI fallback loader. This reduces avoidable boot changes; it is not a promise
+that faulty firmware cannot fail. Do not interpret a boot problem as proof
+that firmware was corrupted without diagnosis.

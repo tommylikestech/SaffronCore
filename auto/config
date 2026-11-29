@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloaders "syslinux grub-efi" \
+  --uefi-secure-boot auto \
+  --debian-installer none \
+  --apt-recommends true \
+  --apt-indices true \
+  --memtest none \
+  --linux-flavours amd64 \
+  --security true \
+  --updates true \
+  --firmware-chroot true \
+  --firmware-binary false \
+  --mirror-bootstrap https://deb.debian.org/debian/ \
+  --mirror-chroot https://deb.debian.org/debian/ \
+  --mirror-binary https://deb.debian.org/debian/ \
+  --mirror-chroot-security https://security.debian.org/debian-security/ \
+  --mirror-binary-security https://security.debian.org/debian-security/ \
+  --iso-application "Saffron Version One" \
+  --iso-publisher "Saffron Project" \
+  --iso-volume "SAFFRON_ONE" \
+  --image-name saffron-one-generic \
+  --bootappend-live "boot=live components quiet splash username=saffron hostname=saffron locales=en_US.UTF-8 keyboard-layouts=us timezone=America/Chicago" \
+  --checksums sha256 \
+  --chroot-squashfs-compression-type xz \
+  "${@}"

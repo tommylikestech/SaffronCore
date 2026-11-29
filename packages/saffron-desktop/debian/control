@@ -1,0 +1,10 @@
+Package: saffron-desktop
+Version: 1.2.0
+Section: metapackages
+Priority: optional
+Architecture: all
+Maintainer: Saffron Project <maintainers@saffron.invalid>
+Depends: python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, dconf-cli, gnome-shell (>= 48), gnome-shell (<< 49), gnome-shell-extension-dashtodock, gnome-shell-extension-blur-my-shell, power-profiles-daemon
+Description: Saffron desktop identity, defaults and native control center
+ A warm, glass-inspired GNOME desktop built on Debian, with original artwork,
+ a hardware dashboard and accessible appearance controls.

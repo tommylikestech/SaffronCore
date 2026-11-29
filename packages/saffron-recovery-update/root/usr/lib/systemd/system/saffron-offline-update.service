@@ -1,0 +1,14 @@
+[Unit]
+Description=Saffron offline desktop update
+DefaultDependencies=no
+Requires=sysinit.target
+After=sysinit.target system-update-pre.target
+Before=system-update.target
+FailureAction=reboot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/saffron-offline-update run
+TimeoutStartSec=15min
+StandardOutput=journal+console
+StandardError=journal+console

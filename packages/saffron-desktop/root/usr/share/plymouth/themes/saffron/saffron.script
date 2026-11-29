@@ -1,0 +1,48 @@
+Window.SetBackgroundTopColor(0.075, 0.060, 0.095);
+Window.SetBackgroundBottomColor(0.14, 0.10, 0.16);
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - 72);
+title.image = Image.Text("Saffron", 0.98, 0.88, 0.76, 1, "Sans 22");
+title.sprite = Sprite(title.image);
+title.sprite.SetX(Window.GetWidth() / 2 - title.image.GetWidth() / 2);
+title.sprite.SetY(Window.GetHeight() / 2 + 40);
+fun refresh() {
+    global.time += 0.035;
+    logo.sprite.SetOpacity(0.8 + 0.2 * Math.Sin(time));
+}
+time = 0;
+prompt_sprite = Sprite();
+info_sprite = Sprite();
+Plymouth.SetRefreshFunction(refresh);
+fun display_password(prompt, bullets) {
+    message = prompt + " ";
+    for (i = 0; i < bullets; i++) message += "*";
+    prompt_image = Image.Text(message, 1, 0.9, 0.8, 1, "Sans 13");
+    prompt_sprite.SetImage(prompt_image);
+    prompt_sprite.SetOpacity(1);
+    prompt_sprite.SetX(Window.GetWidth() / 2 - prompt_image.GetWidth() / 2);
+    prompt_sprite.SetY(Window.GetHeight() / 2 + 100);
+}
+fun display_normal() { prompt_sprite.SetOpacity(0); }
+fun display_question(prompt, entry) {
+    question_image = Image.Text(prompt + " " + entry, 1, 0.9, 0.8, 1, "Sans 13");
+    prompt_sprite.SetImage(question_image);
+    prompt_sprite.SetOpacity(1);
+    prompt_sprite.SetX(Window.GetWidth() / 2 - question_image.GetWidth() / 2);
+    prompt_sprite.SetY(Window.GetHeight() / 2 + 100);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayQuestionFunction(display_question);
+Plymouth.SetDisplayNormalFunction(display_normal);
+fun display_message(text) {
+    info_image = Image.Text(text, 0.9, 0.8, 0.7, 1, "Sans 12");
+    info_sprite.SetImage(info_image);
+    info_sprite.SetOpacity(1);
+    info_sprite.SetX(Window.GetWidth() / 2 - info_image.GetWidth() / 2);
+    info_sprite.SetY(Window.GetHeight() - 70);
+}
+fun hide_message(text) { info_sprite.SetOpacity(0); }
+Plymouth.SetDisplayMessageFunction(display_message);
+Plymouth.SetHideMessageFunction(hide_message);

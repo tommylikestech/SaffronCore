@@ -1,0 +1,5 @@
+---
+type: job
+name: saffron-bootloader
+interface: python
+script: main.py

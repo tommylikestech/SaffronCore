@@ -1,0 +1,64 @@
+#!/usr/bin/python3 -I
+"""Reverify downloaded input in private root staging before package execution."""
+import hashlib
+import json
+import os
+import fcntl
+import stat
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+sys.path.insert(0, '/usr/share/saffron-recovery-update')
+from online import verify_envelope, LIMIT
+
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C')
+try:
+    if os.geteuid() != 0 or len(sys.argv) != 2:
+        raise ValueError('Administrator authentication and a downloaded update folder are required.')
+    source = Path(sys.argv[1])
+    lock = open('/run/lock/saffron-online-install.lock', 'w')
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    if any(os.path.lexists(path) for path in ('/system-update', '/etc/system-update')):
+        raise ValueError('An offline update is already scheduled. Finish or cancel it first.')
+    with tempfile.TemporaryDirectory(prefix='saffron-online-', dir='/var/tmp') as temp:
+        target = Path(temp)
+        for name, maximum in [('envelope.json', 131072), ('update.deb', LIMIT)]:
+            fd = os.open(source / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, 'rb') as incoming:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    raise ValueError('Update input must be a regular file.')
+                content = incoming.read(maximum + 1)
+            if len(content) > maximum:
+                raise ValueError('Oversized update input.')
+            (target / name).write_bytes(content)
+        meta = verify_envelope((target / 'envelope.json').read_bytes())
+        package = target / 'update.deb'
+        if package.stat().st_size != meta['size'] or hashlib.sha256(package.read_bytes()).hexdigest() != meta['sha256']:
+            raise ValueError('Downloaded package checksum mismatch.')
+        state = Path('/var/lib/saffron-offline-update')
+        state.mkdir(exist_ok=True)
+        highest = state / 'online-sequence'
+        if highest.exists() and meta['sequence'] <= int(highest.read_text()):
+            raise ValueError('This online update has already been applied or is older than an accepted update.')
+        for field, expected in [('Package', 'saffron-recovery-update'), ('Version', meta['version']), ('Architecture', 'all')]:
+            actual = subprocess.check_output(['dpkg-deb', '-f', str(package), field], text=True).strip()
+            if actual != expected:
+                raise ValueError('Unexpected package ' + field)
+        current = subprocess.check_output(['dpkg-query', '-W', '-f=${Version}', 'saffron-recovery-update'], text=True)
+        if subprocess.run(['dpkg', '--compare-versions', meta['version'], 'gt', current]).returncode:
+            raise ValueError('The installed updater is already this version or newer.')
+        # Check before any mutation; only the recovery package may change here.
+        plan = subprocess.check_output(['apt-get', '--simulate', '--no-remove', 'install', str(package)], text=True)
+        for line in plan.splitlines():
+            parts = line.split()
+            if parts and parts[0] in ('Inst', 'Conf', 'Remv') and (parts[0] == 'Remv' or parts[1].split(':')[0] != meta['package']):
+                raise ValueError('Other packages need attention. Use the USB procedure after repairing dependencies.')
+        subprocess.run(['dpkg', '--force-confold', '--install', str(package)], check=True)
+        subprocess.run(['/usr/libexec/saffron-offline-update', 'prepare'], check=True)
+        pending = state / '.online-sequence'
+        pending.write_text(str(meta['sequence']) + '\n'); os.replace(pending, highest)
+        print('Verified update installed and prepared. Save your work, then restart to finish the desktop update.')
+except Exception as error:
+    print('Online installation stopped:', error, file=sys.stderr)
+    sys.exit(1)

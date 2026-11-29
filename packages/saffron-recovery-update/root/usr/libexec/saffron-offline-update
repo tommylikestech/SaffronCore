@@ -1,0 +1,268 @@
+#!/usr/bin/python3
+"""Fixed-payload offline updater. Privileged operations require root/Polkit."""
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import uuid
+
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C')
+DATA = Path('/usr/share/saffron-recovery-update')
+STATE = Path('/var/lib/saffron-offline-update')
+PENDING = STATE / 'pending'
+MARKERS = (Path('/system-update'), Path('/etc/system-update'))
+LOG = Path('/var/log/saffron-offline-update.log')
+
+
+def command(args, check=True, timeout=120):
+    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+    if check and result.returncode:
+        raise RuntimeError(result.stdout.strip() or f'{args[0]} exited {result.returncode}')
+    return result.stdout.strip()
+
+
+def atomic(path, content, mode=0o644):
+    fd, temp = tempfile.mkstemp(prefix='.write-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as output:
+            os.fchmod(output.fileno(), mode)
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temp, path)
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+
+def status():
+    try:
+        value = json.loads((STATE / 'status.json').read_text())
+        if value.get('phase') == 'running' and value.get('boot_id') != Path('/proc/sys/kernel/random/boot_id').read_text().strip():
+            value.update(phase='failed', message='The last update was interrupted. Normal startup was restored. View the update log before retrying.')
+        return value
+    except FileNotFoundError:
+        return {'phase': 'ready', 'message': 'The bundled update is ready to prepare.'}
+
+
+def record(phase, message, attempt=None):
+    STATE.mkdir(mode=0o755, parents=True, exist_ok=True)
+    current = status()
+    value = {'phase': phase, 'message': message, 'attempt': attempt or current.get('attempt', ''),
+             'boot_id': Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+             'time': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    atomic(STATE / 'status.json', json.dumps(value, indent=2) + '\n')
+
+
+def owned_marker(path):
+    return path.is_symlink() and os.readlink(path) == str(PENDING)
+
+
+def package_field(package, field):
+    return command(['dpkg-deb', '-f', str(package), field])
+
+
+def verify(package):
+    meta = json.loads((DATA / 'payload.json').read_text())
+    if hashlib.sha256(package.read_bytes()).hexdigest() != meta['sha256']:
+        raise RuntimeError('Update package is damaged. Reinstall the recovery-update .deb.')
+    for key, field in [('name', 'Package'), ('version', 'Version'), ('architecture', 'Architecture')]:
+        if package_field(package, field) != meta[key]:
+            raise RuntimeError(f'Unexpected update package {field}.')
+    return meta
+
+
+def preflight(package):
+    meta = verify(package)
+    release = dict(line.split('=', 1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
+    installed = command(['dpkg-query', '-W', '-f=${Version}', 'saffron-desktop'], check=False)
+    has_package = subprocess.run(['dpkg-query', '-W', 'saffron-desktop'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if release.get('ID', '').strip('"') != 'saffron' and not (release.get('ID', '').strip('"') == 'debian' and has_package):
+        raise RuntimeError('This updater requires an existing Saffron installation.')
+    if command(['dpkg', '--print-architecture']) != 'amd64' or not Path('/etc/debian_version').read_text().startswith('13'):
+        raise RuntimeError('This package requires 64-bit Intel/AMD Saffron on Debian 13.')
+    if 'boot=live' in Path('/proc/cmdline').read_text().split() or Path('/run/live/medium/live/filesystem.squashfs').exists():
+        raise RuntimeError('You are in a temporary live session. Start the Saffron installed on the internal drive first.')
+    if Path('/proc/1/comm').read_text().strip() != 'systemd':
+        raise RuntimeError('Start the installed system normally before preparing an offline update.')
+    if has_package and subprocess.run(['dpkg', '--compare-versions', installed, 'gt', meta['version']]).returncode == 0:
+        raise RuntimeError(f'Installed Saffron {installed} is newer than this update; refusing a downgrade.')
+    if shutil.disk_usage('/var').free < 64 * 1024 * 1024:
+        raise RuntimeError('At least 64 MB of free space is required on /var.')
+    plan = command(['apt-get', '--simulate', '--no-remove', '--reinstall', 'install', str(package)])
+    for line in plan.splitlines():
+        parts = line.split()
+        if parts and parts[0] in ('Inst', 'Conf', 'Remv'):
+            if parts[0] == 'Remv' or parts[1].split(':')[0] != 'saffron-desktop':
+                raise RuntimeError('Other Debian packages need attention before this update:\n' + plan)
+    return meta, plan
+
+
+def prepare():
+    for marker in MARKERS:
+        if os.path.lexists(marker) and not owned_marker(marker):
+            raise RuntimeError('Another offline update is scheduled. Complete or cancel it in Software first.')
+    meta, plan = preflight(DATA / 'saffron-desktop.deb')
+    PENDING.mkdir(mode=0o755, parents=True, exist_ok=True)
+    staging = PENDING / '.package-new.deb'
+    shutil.copyfile(DATA / 'saffron-desktop.deb', staging)
+    staging.chmod(0o644)
+    with staging.open('rb') as data:
+        os.fsync(data.fileno())
+    verify(staging)
+    os.replace(staging, PENDING / 'saffron-desktop.deb')
+    atomic(PENDING / 'plan.txt', plan + '\n')
+    record('prepared', f'Saffron {meta["version"]} is stored on the internal drive. Save your work and restart to install.', uuid.uuid4().hex)
+    if not MARKERS[0].is_symlink():
+        os.symlink(PENDING, MARKERS[0])
+    os.sync()
+    print(status()['message'])
+
+
+def cancel():
+    removed = False
+    for marker in MARKERS:
+        if owned_marker(marker):
+            marker.unlink()
+            removed = True
+    if removed:
+        record('cancelled', 'The scheduled Saffron update was cancelled. Normal startup is selected.')
+        os.sync()
+    print('No Saffron update is scheduled.' if not removed else status()['message'])
+
+
+def announce(message):
+    print(message, flush=True)
+    if shutil.which('plymouth'):
+        try:
+            command(['plymouth', 'display-message', '--text=' + message], check=False, timeout=3)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def offline():
+    if not any(owned_marker(path) for path in MARKERS):
+        return  # Another offline updater owns this boot.
+    if not os.environ.get('INVOCATION_ID'):
+        raise RuntimeError('Offline installation must be launched by systemd at boot; use prepare-reboot.')
+    # Consume before doing any work: even a failed or interrupted update cannot
+    # repeatedly send the next boot back into this updater.
+    for marker in MARKERS:
+        if owned_marker(marker):
+            marker.unlink()
+    os.sync()
+    STATE.mkdir(mode=0o755, parents=True, exist_ok=True)
+    with LOG.open('a') as log:
+        os.chmod(LOG, 0o600)
+        os.dup2(log.fileno(), sys.stdout.fileno())
+        os.dup2(log.fileno(), sys.stderr.fileno())
+        try:
+            record('running', 'Installing Saffron before the desktop starts.')
+            announce('Saffron is installing the update. Keep power connected.')
+            package = PENDING / 'saffron-desktop.deb'
+            meta, plan = preflight(package)
+            backup = Path('/var/backups/saffron') / ('offline-' + status()['attempt'])
+            backup.mkdir(mode=0o700, parents=True, exist_ok=False)
+            paths = command(['dpkg-query', '-W', '-f=${Conffiles}', 'saffron-desktop'], check=False)
+            conf_paths = [line.split()[0] for line in paths.splitlines() if line.strip().startswith('/')]
+            conf_paths += ['/etc/os-release', '/usr/lib/os-release', '/etc/saffron-release']
+            for item in dict.fromkeys(conf_paths):
+                path = Path(item)
+                if path.exists() or path.is_symlink():
+                    command(['cp', '-a', '--parents', '--', item, str(backup)])
+            atomic(backup / 'package-plan.txt', plan + '\n', 0o600)
+            print('Configuration backup:', backup, flush=True)
+            env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
+            # The plan permits only the bundled package. Direct dpkg avoids
+            # APT's local-file reinstall bug for an unpacked same-version .deb.
+            subprocess.run(['dpkg', '--force-confold', '--force-confmiss', '--install', str(package)],
+                           env=env, check=True, timeout=600)
+            installed = command(['dpkg-query', '-W', '-f=${db:Status-Status} ${Version}', 'saffron-desktop'])
+            if installed != 'installed ' + meta['version']:
+                raise RuntimeError('The desktop package did not finish configuring.')
+            verification = command(['dpkg', '--verify', 'saffron-desktop'])
+            for line in verification.splitlines():
+                parts = line.split()
+                if parts[0] == 'missing' or len(parts) < 2 or parts[1] != 'c':
+                    raise RuntimeError('Installed file verification failed: ' + line)
+            release = Path('/etc/saffron-release')
+            lines = release.read_text().splitlines() if release.exists() else []
+            lines = [line for line in lines if not line.startswith('SAFFRON_VERSION=')]
+            atomic(release, 'SAFFRON_VERSION=' + meta['version'] + '\n' + '\n'.join(lines) + '\n')
+            record('complete', f'Saffron {meta["version"]} was installed successfully. Your personal settings were kept.')
+            announce('Saffron update complete. Restarting into your desktop.')
+        except Exception as error:
+            print('UPDATE FAILED:', error, flush=True)
+            record('failed', 'The update could not finish. Open Saffron System Update and choose View update log.')
+            announce('Saffron update stopped. Restarting to normal startup; the error log was saved.')
+        finally:
+            log.flush()
+            os.fsync(log.fileno())
+            os.sync()
+            command(['systemctl', '--no-block', 'reboot'])
+
+
+def hardware():
+    for name in ('sys_vendor', 'product_name', 'product_version', 'bios_vendor', 'bios_version', 'bios_date'):
+        path = Path('/sys/class/dmi/id') / name
+        print(f'{name}: {path.read_text().strip() if path.exists() else "unavailable"}')
+    print('boot_mode:', 'UEFI' if Path('/sys/firmware/efi').exists() else 'Legacy BIOS')
+    print('kernel:', os.uname().release)
+    for line in Path('/proc/cpuinfo').read_text().splitlines():
+        if line.startswith('model name'):
+            print('cpu:', line.split(':', 1)[1].strip())
+            break
+    print('firmware_setup:', command(['busctl', 'call', 'org.freedesktop.login1', '/org/freedesktop/login1',
+          'org.freedesktop.login1.Manager', 'CanRebootToFirmwareSetup'], check=False))
+
+
+def main():
+    action = sys.argv[1] if len(sys.argv) == 2 else ''
+    if action == 'status':
+        print(json.dumps(status(), indent=2)); return
+    if action == 'hardware':
+        hardware(); return
+    if os.geteuid() != 0:
+        raise RuntimeError('Administrator authentication is required.')
+    if action == 'log':
+        print(LOG.read_text()[-100000:] if LOG.exists() else 'No offline update has run yet.'); return
+    with open('/run/lock/saffron-offline-update.lock', 'w') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('Another Saffron update operation is running.') from None
+        if action in ('prepare', 'prepare-reboot'):
+            prepare()
+            if action == 'prepare-reboot':
+                command(['systemctl', 'reboot'])
+        elif action == 'cancel':
+            cancel()
+        elif action == 'run':
+            offline()
+        elif action == 'firmware':
+            if not Path('/sys/firmware/efi').exists():
+                raise RuntimeError('This session was booted in Legacy BIOS mode; firmware restart requires UEFI.')
+            if any(os.path.lexists(path) for path in MARKERS):
+                raise RuntimeError('Cancel or finish the pending offline update before entering firmware settings.')
+            command(['systemctl', 'reboot', '--firmware-setup'])
+        else:
+            raise RuntimeError('Unknown operation.')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(1)

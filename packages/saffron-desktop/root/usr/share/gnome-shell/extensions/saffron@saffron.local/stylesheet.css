@@ -1,0 +1,67 @@
+/* Additive styling: GNOME keeps ownership of its base theme and accessibility. */
+#panel.saffron-panel {
+    background-color: rgba(24, 35, 30, 0.56);
+    border-bottom: 1px solid rgba(255, 224, 196, 0.10);
+    height: 38px;
+    font-family: Inter, Cantarell, sans-serif;
+    font-size: 10pt;
+    font-weight: 500;
+    color: #f8efe5;
+}
+.saffron-brand { font-weight: 700; spacing: 8px; }
+.saffron-launcher { padding: 0 9px; border-radius: 10px; }
+.saffron-launcher:hover, .saffron-launcher:focus { background-color: rgba(245, 190, 128, 0.15); }
+.saffron-launch-glyph { color: #bfd1ba; padding-left: 10px; }
+.saffron-space-label { color: #c4b7cc; font-size: 9pt; padding: 0 12px; border-left: 1px solid rgba(255, 220, 190, 0.17); }
+.saffron-focus-pill { spacing: 7px; padding: 4px 11px; border: 1px solid rgba(255, 220, 190, 0.17); border-radius: 20px; }
+.saffron-focus-active .saffron-focus-pill { color: #ffd29b; background-color: rgba(211, 145, 76, 0.18); border-color: rgba(245, 190, 128, 0.4); }
+.saffron-menu-heading { font-weight: 700; color: #f3c99e; padding-top: 12px; padding-bottom: 12px; }
+#panel.saffron-panel .panel-button { -natural-hpadding: 10px; -minimum-hpadding: 6px; }
+#panel.saffron-panel .panel-button:hover { background-color: rgba(255, 211, 160, 0.12); border-radius: 9px; }
+#dashtodockContainer .dash-background {
+    border-radius: 24px;
+    border: 1px solid rgba(255, 235, 216, 0.24);
+    box-shadow: 0 8px 28px 0 rgba(12, 8, 19, 0.38);
+    margin-bottom: 10px;
+    padding: 9px;
+}
+#dashtodockContainer .dash-item-container .overview-icon { border-radius: 16px; }
+.popup-menu-content {
+    border-radius: 20px;
+    border: 1px solid rgba(255, 224, 196, 0.16);
+    box-shadow: 0 12px 35px 0 rgba(12, 8, 19, 0.35);
+}
+.quick-settings { border-radius: 24px; }
+.notification-banner { border-radius: 20px; }
+
+/* Compass is an original shell surface, with native keyboard focus and app activation. */
+.saffron-compass {
+    width: 660px;
+    padding: 28px;
+    background-color: rgba(245, 247, 242, 0.98);
+    border: 1px solid rgba(255, 216, 172, 0.3);
+    border-radius: 28px;
+    color: #263b30;
+    box-shadow: 0 20px 70px 0 rgba(7, 5, 12, 0.5);
+    font-family: Inter, Cantarell, sans-serif;
+}
+.saffron-compass .modal-dialog-content-box { spacing: 0; }
+.compass-masthead { spacing: 15px; margin-bottom: 20px; }
+.compass-eyebrow { font-size: 8pt; font-weight: 800; letter-spacing: 3px; color: #bfd1ba; }
+.compass-title { font-size: 25pt; font-weight: 800; }
+.compass-close { padding: 9px; border-radius: 24px; color: #a99eb4; }
+.compass-close:hover, .compass-close:focus { background-color: #dce7d7; color: #263b30; }
+.compass-search { padding: 16px; border-radius: 16px; background-color: #ffffff; border: 1px solid #c7d4c4; font-size: 12pt; color: #263b30; }
+.compass-search:focus { border-color: #779278; box-shadow: none; }
+.compass-search StIcon { color: #58735b; }
+.compass-section { font-size: 8pt; font-weight: 700; letter-spacing: 2px; color: #617665; margin: 20px 8px 9px; }
+.compass-results { spacing: 4px; }
+.compass-result { padding: 11px 14px; border-radius: 14px; border: 1px solid transparent; text-align: left; }
+.compass-result:hover, .compass-result:focus, .compass-result.selected { background-color: #dce7d7; border-color: rgba(242, 190, 136, 0.25); }
+.compass-result-line { spacing: 15px; }
+.compass-action-icon { color: #4a6a50; }
+.compass-result-title { font-weight: 700; font-size: 11pt; }
+.compass-result-detail { color: #5c7161; font-size: 9pt; padding-top: 3px; }
+.compass-result-kind { font-size: 7pt; letter-spacing: 1px; color: #617665; padding-left: 12px; }
+.compass-hint { margin-top: 19px; font-size: 8pt; color: #617665; text-align: center; }
+.compass-empty { padding: 35px 12px; color: #617665; }

@@ -1,0 +1,62 @@
+SAFFRON — PASSWORD REJECTED, NO ISO REQUIRED
+
+A wrong-password message does not by itself identify a BIOS problem. First
+check Caps Lock and the keyboard layout selected on the login screen.
+
+IF ANOTHER ADMINISTRATOR ACCOUNT WORKS
+
+From its Terminal, replace YOUR_USERNAME with the login name of the account:
+
+  sudo passwd YOUR_USERNAME
+  sudo chage -E -1 -I -1 YOUR_USERNAME
+
+Type a new password twice. It will not appear on screen. These commands keep
+your files. The new recovery package also provides the equivalent helper:
+
+  sudo saffron-account-repair YOUR_USERNAME
+
+IF YOU CANNOT AUTHENTICATE TO ANY ACCOUNT
+
+Use the installed system's GRUB boot menu. This is separate from the Acer BIOS
+and does not require booting an ISO or installing this update package first.
+
+1. Restart. Tap Esc just after the Acer logo to show GRUB; on a Legacy BIOS
+   installation, holding Shift may show it. Select the normal Saffron entry.
+2. Press e to edit that entry for this one boot.
+3. Find the line starting with linux (not initrd). Keep the existing root=...
+   and other disk arguments. Remove quiet and splash, change ro to rw, and
+   append this at the end of that same line:
+
+     init=/bin/bash
+
+4. Press Ctrl+X or F10 to boot. If your disk is encrypted, its normal unlock
+   password is still required. A root shell should appear.
+5. Run:
+
+     mount -o remount,rw /
+     ls /home
+
+   Use your actual login name shown under /home, then run:
+
+     passwd YOUR_USERNAME
+     chage -E -1 -I -1 YOUR_USERNAME
+
+   Type your new password twice, and wait for "password updated successfully".
+   Use a strong password you can type consistently with the displayed layout.
+6. Run:
+
+     sync
+     exec /sbin/init
+
+   Let normal startup continue and sign in with the new password. The GRUB
+   edit was temporary; normal subsequent boots use the original entry.
+
+Do not run passwd -d: it would delete the password. Do not enable root login
+or edit PAM to bypass authentication. An encrypted login keyring may continue
+to need its old password after a reset; this procedure does not delete it.
+
+If no GRUB menu appears, editing is password-protected, or the shell does not
+appear, report that exact screen/error. These steps cannot bypass an unknown
+disk-encryption or firmware password.
+
+After login works, install the recovery .deb and use Saffron System Update.

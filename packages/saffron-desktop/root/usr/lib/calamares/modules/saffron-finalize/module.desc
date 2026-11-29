@@ -1,0 +1,5 @@
+---
+type: job
+name: saffron-finalize
+interface: python
+script: main.py

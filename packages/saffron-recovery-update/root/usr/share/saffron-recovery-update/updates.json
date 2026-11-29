@@ -1,0 +1,6 @@
+{
+  "channels": {
+    "testing": "https://api.github.com/repos/tommylikestech/saffron/contents/updates/testing.json?ref=main",
+    "stable": "https://api.github.com/repos/tommylikestech/saffron/contents/updates/stable.json?ref=main"
+  }
+}

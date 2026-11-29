@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="64" viewBox="0 0 270 64">
+ <defs><linearGradient id="g" x2=".8" y2="1"><stop stop-color="#ffd394"/><stop offset="1" stop-color="#e58639"/></linearGradient></defs>
+ <g transform="translate(0 1) scale(.48)">
+  <path d="M65 20C95 20 106 48 73 64C106 79 94 108 65 108C67 86 58 78 47 70C25 56 28 23 57 22C54 42 57 49 67 55C80 45 81 30 65 20Z" fill="url(#g)"/>
+  <path d="M62 60C47 76 43 90 42 105" fill="none" stroke="#ffd394" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <text x="70" y="47" fill="#ffdfb6" font-family="sans-serif" font-weight="600" font-size="44">Saffron</text>
+</svg>

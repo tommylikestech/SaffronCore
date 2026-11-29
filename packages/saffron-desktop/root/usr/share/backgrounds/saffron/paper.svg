@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+<defs><linearGradient id="sphere" x2=".8" y2="1"><stop stop-color="#efcfa9"/><stop offset="1" stop-color="#eeeae4"/></linearGradient><linearGradient id="land" x2="0" y2="1"><stop stop-color="#d5c6b7"/><stop offset="1" stop-color="#eeeae4"/></linearGradient></defs>
+<path fill="#eeeae4" d="M0 0h3840v2160H0z"/><circle cx="2790" cy="880" r="520" fill="url(#sphere)"/>
+<path d="M0 1730Q900 1470 1920 1690T3840 1560V2160H0Z" fill="url(#land)" opacity=".55"/>
+<path d="M0 1900Q1190 1610 2460 1830T3840 1770V2160H0Z" fill="#eeeae4" opacity=".7"/></svg>
