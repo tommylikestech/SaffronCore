@@ -12,4 +12,4 @@ SaffronCore combines original integration with unmodified packages downloaded fr
 
 Original SaffronCore SVG artwork, GTK app, extension, scripts and integration files are licensed GPL-3.0-or-later. There are no Apple assets, fonts or proprietary macOS components in this project. Debian, GNOME, Intel and AMD names describe compatibility and upstream software, not endorsement.
 
-Before public binary distribution, retain package copyright notices and provide the corresponding source for GPL-covered binaries, including the exact Debian source versions and SaffronCore changes, according to their license requirements. This local build is not a public release or a completed source-mirror service.
+Package copyright notices remain in the image. The public binary release includes the exact Debian source archives and SaffronCore integration source described in [CORRESPONDING-SOURCE.md](CORRESPONDING-SOURCE.md). Those archives cover the upstream versions in all three published Version 1 ISOs.
