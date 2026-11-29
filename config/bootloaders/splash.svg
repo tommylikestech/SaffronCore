@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
  <defs>
-  <linearGradient id="b" x2="1" y2="1"><stop stop-color="#17121f"/><stop offset="1" stop-color="#412b40"/></linearGradient>
-  <linearGradient id="a" x2="1" y2="0"><stop stop-color="#875266"/><stop offset="1" stop-color="#f6ca8a"/></linearGradient>
+  <linearGradient id="b" x2="1" y2="1"><stop stop-color="#17261f"/><stop offset="1" stop-color="#354a3c"/></linearGradient>
+  <linearGradient id="a" x2="1" y2="0"><stop stop-color="#516d56"/><stop offset="1" stop-color="#b9cbb0"/></linearGradient>
  </defs>
  <path fill="url(#b)" d="M0 0h640v480H0z"/>
  <path fill="none" stroke="url(#a)" stroke-width="45" d="M370 550C420 400 610 500 710 245" opacity=".8"/>
  <path fill="none" stroke="#ffd497" stroke-width="2" d="M360 550C410 400 600 500 700 245" opacity=".5"/>
- <text x="48" y="70" fill="#ffdeb3" font-family="DejaVu Sans" font-size="31" font-weight="bold">Saffron</text>
- <text x="50" y="96" fill="#b8a3b6" font-family="DejaVu Sans" font-size="11">1.1 SOLSTICE  /  INTEL + AMD</text>
- <text x="48" y="416" fill="#b8a3b6" font-family="DejaVu Sans" font-size="10">A little warmth. A lot of possibility.</text>
+ <text x="48" y="70" fill="#f0f3e8" font-family="DejaVu Sans" font-size="31" font-weight="bold">Saffron</text>
+ <text x="50" y="96" fill="#b9cbb0" font-family="DejaVu Sans" font-size="11">VERSION ONE  /  INTEL + AMD</text>
+ <text x="48" y="416" fill="#b9cbb0" font-family="DejaVu Sans" font-size="10">A quieter desktop. Built on Debian.</text>
 </svg>

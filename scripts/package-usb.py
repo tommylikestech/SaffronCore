@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Package the complete local updater and human instructions for an ordinary USB."""
+import argparse
+import hashlib
+from pathlib import Path
+import re
+import subprocess
+import zipfile
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('package',type=Path); p.add_argument('output',type=Path)
+a=p.parse_args(); root=Path(__file__).resolve().parents[1]
+name=subprocess.check_output(['dpkg-deb','-f',str(a.package),'Package'],text=True).strip()
+version=subprocess.check_output(['dpkg-deb','-f',str(a.package),'Version'],text=True).strip()
+if name!='saffron-recovery-update' or not re.fullmatch(r'1\.2\.[0-9]+-[0-9]+',version): p.error('Expected a Version One recovery package')
+filename=f'saffron-recovery-update_{version}_all.deb'
+files={filename:a.package.read_bytes(),'RISK-NOTICE.txt':(root/'RISK-NOTICE.txt').read_bytes(),
+ 'LOGIN-RECOVERY.txt':(root/'docs/recovery/LOGIN-RECOVERY.txt').read_bytes(),
+ 'PRIVATE-OTA.md':(root/'docs/PRIVATE-OTA.md').read_bytes(),
+ 'START-HERE.txt':(root/'docs/recovery/START-HERE.txt').read_text().replace('saffron-recovery-update_1.2.0-1_all.deb',filename).encode()}
+files['INSTALL-USB.sh']=f'''#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${{BASH_SOURCE[0]}}")"
+sha256sum -c SHA256SUMS
+sudo dpkg -i "./{filename}"
+printf '\\nOpen Saffron System Update. Save your work and choose Restart & install.\\n'
+'''.encode()
+files['SHA256SUMS']=''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n' for name,data in sorted(files.items())).encode()
+a.output.parent.mkdir(parents=True,exist_ok=True)
+with zipfile.ZipFile(a.output,'w',compression=zipfile.ZIP_DEFLATED) as archive:
+ for name,data in files.items():
+  info=zipfile.ZipInfo(name); info.create_system=3; info.external_attr=(0o100755 if name.endswith('.sh') else 0o100644)<<16
+  archive.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED)
+print(f'Complete USB bundle: {a.output} ({len(files)} files)')

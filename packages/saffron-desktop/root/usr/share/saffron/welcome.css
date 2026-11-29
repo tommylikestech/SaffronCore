@@ -35,3 +35,6 @@ window.saffron { background: #f3f4f0; color: #242d2b; }
 .saffron.night .card, .saffron.night .focus-card { background: #28382e; }
 .saffron.night .launch-card { background: #354d3d; }
 .saffron.night .launch-title, .saffron.night .metric, .saffron.night .focus-clock { color: #b9d5b6; }
+.saffron.night .subtitle, .saffron.night .caption, .saffron.night .footer, .saffron.night .eyebrow { color: #bfd0c2; }
+.saffron.night .hero-copy, .saffron.night .hero-title { color: #e5ece5; }
+.saffron.night button.soft, .saffron.night .keycap { background: #3b4d40; color: #e5ece5; }

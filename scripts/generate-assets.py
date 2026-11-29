@@ -27,6 +27,6 @@ for destination, width, height, source in [
     (branding / 'logo.png', 128, 128, share / 'icons/hicolor/scalable/apps/saffron.svg'),
     (plymouth / 'logo.png', 96, 96, share / 'icons/hicolor/scalable/apps/saffron.svg'),
     (share / 'saffron/wordmark.png', 270, 64, share / 'saffron/wordmark.svg'),
-    (wallpapers / 'boot.png', 1280, 800, wallpapers / 'paper.svg'),
+    (wallpapers / 'boot.png', 1280, 800, wallpapers / 'night.svg'),
 ]:
     subprocess.run(['rsvg-convert', '-w', str(width), '-h', str(height), '-o', str(destination), str(source)], check=True)

@@ -10,7 +10,7 @@ Testing and Stable read different fixed JSON files under `updates/`. The client 
 
 Publishing a Testing build does not change Stable. Promotion requires a deliberate maintainer commit to `updates/stable.json`, signed for the stable channel with a new increasing sequence. The private repository remains private unless its owner changes visibility. Making it public later is a separate decision.
 
-The base release uses desktop package **1.2.0** and updater **1.2.0-1**. These internal versions increase past preview 1.0/1.1; the product name is **Version One**. The current private OTA exercise uses **1.2.2 / 1.2.2-1**. It is a maintenance test of the same desktop, allowing a real version upgrade to be tested. The earlier 1.2.1 test is retained as a private prerelease history.
+The base release uses desktop package **1.2.0** and updater **1.2.0-1**. These internal versions increase past preview 1.0/1.1; the product name is **Version One**. The current private OTA exercise uses **1.2.3 / 1.2.3-1**. It is a maintenance test of the same desktop, allowing a real version upgrade to be tested. Earlier tests are retained as private prerelease history.
 
 ## Maintainer release procedure
 

@@ -26,6 +26,7 @@ updater="saffron-recovery-update_${updater_version}_all.deb"
 mkdir -p "$BUILD/config/packages.chroot"
 bash "$SOURCE/scripts/package.sh" "$OUTPUT/$desktop"
 python3 "$SOURCE/scripts/package-recovery.py" "$OUTPUT/$desktop" "$OUTPUT/$updater"
+python3 "$SOURCE/scripts/package-usb.py" "$OUTPUT/$updater" "$OUTPUT/Saffron-Version-One-USB.zip"
 cp "$OUTPUT/$desktop" "$OUTPUT/$updater" "$BUILD/config/packages.chroot/"
 cd "$BUILD"
 lb config
@@ -35,5 +36,5 @@ ISO=$(find "$BUILD" -maxdepth 1 -name '*.hybrid.iso' -print -quit)
 cp "$ISO" "$OUTPUT/saffron-one-generic-amd64.iso"
 cp chroot/usr/share/saffron/package-manifest.tsv "$OUTPUT/package-manifest.tsv"
 cd "$OUTPUT"
-sha256sum saffron-one-generic-amd64.iso "$desktop" "$updater" > SHA256SUMS
+sha256sum saffron-one-generic-amd64.iso "$desktop" "$updater" Saffron-Version-One-USB.zip > SHA256SUMS
 echo "Saffron image ready: $OUTPUT/saffron-one-generic-amd64.iso"
