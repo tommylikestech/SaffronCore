@@ -1,5 +1,7 @@
 # Version One verification
 
+Historical record for the original 1.2.0 image and 1.2.4 private test. See [current Version 1 verification](VERIFICATION-TEXT-UPDATES.md) for the text-file updater and the current release.
+
 Validated on 2026-11-29 using disposable QEMU/KVM disks, SeaBIOS and OVMF with Microsoft Secure Boot keys. The physical Acer Aspire 14 AI has not been tested.
 
 | Check | Observed result |

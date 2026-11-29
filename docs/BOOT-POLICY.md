@@ -8,7 +8,9 @@ On UEFI, the job checks the mounted target and EFI System Partition, backs up an
 
 An empty fallback directory receives signed shim as `BOOTX64.EFI`, signed GRUB, MokManager if available, and the GRUB locator configuration. Saffron does not deploy shim's fallback registration executable. An existing fallback directory is preserved. This trades automatic boot priority for preserving another installation's boot path: select `EFI/Saffron/shimx64.efi` in an existing boot manager when necessary.
 
-Legacy BIOS installation writes GRUB to the disk selected in the installer's reviewed partition plan. It does not flash motherboard firmware. Installed updates never run `grub-install`, `efibootmgr`, or firmware flashing tools; they only regenerate the GRUB menu when it already exists.
+Legacy BIOS installation writes GRUB to the disk selected in the installer's reviewed partition plan. It does not flash motherboard firmware. Saffron's bundled desktop update only regenerates an existing GRUB menu; it does not run `grub-install`, `efibootmgr`, or a firmware flasher.
+
+The combined online update also runs Debian APT maintenance. Debian package scripts can update kernels and bootloader files. Before that maintenance, Saffron reasserts `grub2/update_nvram=false` and `grub2/force_efi_extra_removable=false`, preserving the configured no-NVRAM/no-forced-fallback policy. Package holds are respected and removals are refused. The package-update VM tests retained every EFI file and Boot-variable hash, but did not force a new GRUB/kernel version. Physical firmware behavior and future package scripts cannot be guaranteed by those tests.
 
 The explicit firmware-settings button requests `systemctl reboot --firmware-setup`. This uses the UEFI setup request when supported, so it is a deliberate firmware-variable request by the user, separate from installation/update. No promise is made that broken or unsupported firmware will honor it.
 
