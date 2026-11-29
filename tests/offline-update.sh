@@ -22,9 +22,10 @@ prepare)
     if runuser -u pilot -- /usr/libexec/saffron-offline-update prepare >/tmp/nonroot.log 2>&1; then exit 1; fi
     saffron-system-update --prepare
     test "$(dpkg-query -W -f='${Version}' saffron-desktop)" = "$before"
-    test "$(readlink /system-update)" = /var/lib/saffron-offline-update/pending
+    test "$(readlink /etc/system-update)" = /var/lib/saffron-offline-update/pending
     saffron-system-update --cancel
     test ! -L /system-update
+    test ! -L /etc/system-update
     saffron-system-update --prepare
     # The transfer source is deliberately removed before the reboot.
     rm -- /tmp/saffron-recovery-update.deb
@@ -40,6 +41,7 @@ assert s['boot_id'] != Path('/proc/sys/kernel/random/boot_id').read_text().strip
 print(s)
 PY
     test ! -L /system-update
+    test ! -L /etc/system-update
     test "$(dpkg-query -W -f='${Version}' saffron-desktop)" = "${SAFFRON_EXPECTED_VERSION:-1.2.0}"
     test "$(dpkg-query -W -f='${db:Status-Status}' saffron-desktop)" = installed
     test -s /usr/share/saffron/welcome.py
@@ -64,6 +66,7 @@ PY
     test ! -L /system-update
     systemctl is-active --quiet gdm.service
     grep -q 'Update package is damaged' /var/log/saffron-offline-update.log
+    test ! -L /etc/system-update
     test -z "$(dpkg --audit)"
     printf 'PASS: corrupted staged payload rejected, normal startup restored, no update loop\n'
     ;;

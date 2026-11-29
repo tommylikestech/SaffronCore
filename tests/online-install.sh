@@ -3,7 +3,7 @@
 # Copy it into /tmp/ota again after reboot, since /tmp is cleared at boot.
 set -euo pipefail
 helper=/usr/libexec/saffron-online-install
-expected=${2:-1.2.3}
+expected=${2:-1.2.4}
 case ${1:?prepare or verify} in
 prepare)
     before=$(dpkg-query -W -f='${Version}' saffron-recovery-update)
@@ -21,12 +21,15 @@ prepare)
     "$helper" /tmp/ota
     test "$(dpkg-query -W -f='${Version}' saffron-recovery-update)" = "$expected-1"
     test "$(dpkg-query -W -f='${Version}' saffron-desktop)" = "$before_desktop"
-    test -L /system-update
+    test -L /etc/system-update
+    pkcon offline-cancel
+    test "$(readlink /etc/system-update)" = /var/lib/saffron-offline-update/pending
     echo 'PASS: damaged and nonregular input rejected before mutation; verified online package installed and offline phase prepared'
     ;;
 verify)
     test "$(dpkg-query -W -f='${Version}' saffron-desktop)" = "$expected"
     test ! -L /system-update
+    test ! -L /etc/system-update
     test -z "$(dpkg --audit)"
     systemctl is-active --quiet gdm.service
     python3 -c 'import json; s=json.load(open("/var/lib/saffron-offline-update/status.json")); assert s["phase"]=="complete"; print(s)'

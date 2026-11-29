@@ -10,7 +10,9 @@ Testing and Stable read different fixed JSON files under `updates/`. The client 
 
 Publishing a Testing build does not change Stable. Promotion requires a deliberate maintainer commit to `updates/stable.json`, signed for the stable channel with a new increasing sequence. The private repository remains private unless its owner changes visibility. Making it public later is a separate decision.
 
-The base release uses desktop package **1.2.0** and updater **1.2.0-1**. These internal versions increase past preview 1.0/1.1; the product name is **Version One**. The current private OTA exercise uses **1.2.3 / 1.2.3-1**. It is a maintenance test of the same desktop, allowing a real version upgrade to be tested. Earlier tests are retained as private prerelease history.
+The base release uses desktop package **1.2.0** and updater **1.2.0-1**. These internal versions increase past preview 1.0/1.1; the product name is **Version One**. The current private OTA exercise uses **1.2.4 / 1.2.4-1**. It is a maintenance test of the same desktop, allowing a real version upgrade to be tested. Earlier tests are superseded private prereleases; do not install them.
+
+Saffron schedules its restart through `/etc/system-update`, a path [supported by systemd](https://www.freedesktop.org/software/systemd/man/262/systemd.offline-updates.html). This avoids PackageKit clearing the older `/system-update` marker during desktop update activity. If another updater schedules its own work afterward, Saffron preserves that marker and yields without installing concurrently. Finish that update, then prepare Saffron again. If a restart marker disappears, the app reports that it must be prepared again instead of claiming it is still scheduled.
 
 ## Maintainer release procedure
 
