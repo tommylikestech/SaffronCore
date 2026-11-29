@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sys
 import zipfile
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packages/saffron-recovery-update/root/usr/share/saffron-recovery-update'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packages/saffroncore-recovery-update/root/usr/share/saffroncore-recovery-update'))
 from online import verify_catalog
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -32,9 +32,9 @@ args.output.mkdir(parents=True, exist_ok=True)
 for location, source in verified.items():
     shutil.copyfile(source, args.output / location)
 (args.output / 'releases.txt').write_bytes(data)
-readme = ('Saffron Version 1 — static update files\n\n'
+readme = ('SaffronCore Version 1 First Release — static update files\n\n'
           'Keep private until the owner authorizes publication. Serve this directory\n'
-          'over HTTPS. Enter https://YOUR-HOST/releases.txt in Saffron System Update.\n'
+          'over HTTPS. Enter https://YOUR-HOST/releases.txt in SaffronCore System Update.\n'
           'No GitHub API, CGI, database or application server is needed. If protected,\n'
           'configure your web server to require a bearer token for the entire directory.\n'
           'Never put the signing private key or hosting credentials in this directory.\n'

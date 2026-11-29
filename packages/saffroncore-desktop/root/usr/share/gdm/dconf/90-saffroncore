@@ -1,0 +1,11 @@
+# GDM presentation only. Authentication remains provided by Debian GDM and PAM.
+[org/gnome/shell]
+enabled-extensions=['saffroncore@saffroncore.local']
+disable-user-extensions=false
+
+[org/gnome/desktop/interface]
+icon-theme='SaffronCore'
+font-name='Inter 10'
+
+[org/gnome/login-screen]
+logo='/usr/share/saffroncore/wordmark.png'

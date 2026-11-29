@@ -1,21 +1,21 @@
 #!/usr/bin/python3
 """Run as the graphical VM user; test Home's Python-to-shell Focus bridge."""
 import sys
-sys.path.insert(0, '/usr/share/saffron')
-from welcome import Saffron
+sys.path.insert(0, '/usr/share/saffroncore')
+from welcome import SaffronCore
 from gi.repository import Gio, GLib
 
-class Bridge(Saffron):
+class Bridge(SaffronCore):
     def command_line(self, *_):
         return 0
 
 
 app = Bridge()
-app.set_application_id('org.saffron.HomeBridgeTest')
+app.set_application_id('org.saffroncore.HomeBridgeTest')
 app.register(None)
 errors = []
 app.notify = errors.append
-focus = Gio.Settings.new('org.gnome.shell.extensions.saffron')
+focus = Gio.Settings.new('org.gnome.shell.extensions.saffroncore')
 banners = Gio.Settings.new('org.gnome.desktop.notifications')
 original = banners.get_boolean('show-banners')
 
@@ -43,4 +43,4 @@ finally:
     settle()
     banners.set_boolean('show-banners', original)
     Gio.Settings.sync()
-    app.run(['saffron-home-bridge-test'])
+    app.run(['saffroncore-home-bridge-test'])

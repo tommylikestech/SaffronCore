@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore Home
+Exec=saffroncore-welcome --first-run
+Icon=saffroncore
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

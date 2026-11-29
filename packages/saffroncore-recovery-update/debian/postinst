@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    python3 - <<'PY'
+import shutil
+from pathlib import Path
+old, new = Path('/var/lib/saffron-offline-update'), Path('/var/lib/saffroncore-offline-update')
+new.mkdir(mode=0o755, parents=True, exist_ok=True)
+# Carry forward the monotonic signature/replay guards, never a legacy payload.
+for name in ('online-sequence', 'catalog-sequence'):
+    source, target = old / name, new / name
+    if source.is_file() and not source.is_symlink():
+        value = int(source.read_text())
+        if not target.exists() or value > int(target.read_text()):
+            target.write_text(str(value) + '\n')
+PY
+fi
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+fi

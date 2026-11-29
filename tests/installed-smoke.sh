@@ -6,7 +6,7 @@ TEST_USER=${1:-pilot}
 export LC_ALL=C
 test "$(findmnt -n -o FSTYPE /)" = ext4
 if grep -qw 'boot=live' /proc/cmdline; then exit 1; fi
-if getent passwd saffron; then exit 1; fi
+if getent passwd saffroncore; then exit 1; fi
 test "$(passwd -S "$TEST_USER" | awk '{print $2}')" = P
 test "$(passwd -S root | awk '{print $2}')" = L
 if grep -Rqs 'NOPASSWD' /etc/sudoers /etc/sudoers.d; then exit 1; fi
@@ -24,7 +24,7 @@ grep -Rq 'trixie-updates' /etc/apt/sources.list /etc/apt/sources.list.d
 findmnt -o TARGET,SOURCE,FSTYPE --target /
 swapon --show
 if [[ -d /sys/firmware/efi ]]; then
-    test -s /boot/efi/EFI/Saffron/shimx64.efi
+    test -s /boot/efi/EFI/SaffronCore/shimx64.efi || test -s /boot/efi/EFI/Saffron/shimx64.efi
     mokutil --sb-state
     cat /sys/kernel/security/lockdown
     findmnt -o TARGET,SOURCE,FSTYPE --target /boot/efi

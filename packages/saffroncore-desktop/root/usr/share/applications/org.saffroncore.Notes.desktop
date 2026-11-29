@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=SaffronCore Notes
+Comment=Local notes and a simple daily checklist
+Exec=saffroncore-notes
+Icon=saffroncore-notes
+Terminal=false
+Type=Application
+Categories=GTK;Office;Utility;
+Keywords=notes;tasks;checklist;productivity;
+StartupNotify=true

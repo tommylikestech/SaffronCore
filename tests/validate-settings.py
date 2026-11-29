@@ -6,7 +6,7 @@ os.environ['GSETTINGS_BACKEND'] = 'memory'
 from gi.repository import Gio, GLib
 
 config = configparser.ConfigParser(interpolation=None)
-config.read('/etc/dconf/db/saffron.d/00-desktop')
+config.read('/etc/dconf/db/saffroncore.d/00-desktop')
 source = Gio.SettingsSchemaSource.get_default()
 source = Gio.SettingsSchemaSource.new_from_directory('/usr/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas', source, False)
 errors = []

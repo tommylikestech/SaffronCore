@@ -1,0 +1,63 @@
+#!/bin/sh
+set -eu
+# Keep Debian's maintained installer sequence, replacing its online bootloader
+# package switch with binaries already present on the live filesystem.
+python3 - <<'PY'
+from pathlib import Path
+p = Path('/etc/calamares/settings.conf')
+s = p.read_text().replace('branding: debian', 'branding: saffroncore')
+s = s.replace('  - saffroncore-finalize\n', '')
+s = s.replace('  - bootloader\n', '  - saffroncore-bootloader\n')
+for module in ('sources-media', 'sources-media-unmount', 'sources-final', 'bootloader-config'):
+    s = s.replace('  - ' + module + '\n', '')
+s = s.replace('  - umount\n', '  - saffroncore-finalize\n  - umount\n')
+s = s.replace('prompt-install: false', 'prompt-install: true')
+p.write_text(s)
+p = Path('/etc/calamares/modules/packages.conf')
+p.write_text('backend: apt\nupdate_db: false\noperations:\n  - remove:\n      - live-boot\n      - live-config\n      - live-config-systemd\n      - calamares-settings-debian\n      - calamares\n')
+p = Path('/etc/calamares/modules/welcome.conf')
+p.write_text('showSupportUrl: false\nshowKnownIssuesUrl: false\nshowReleaseNotesUrl: false\nrequirements:\n  requiredStorage: 25\n  requiredRam: 3.0\n  check: [storage, ram, power, root]\n  required: [storage, ram, root]\n')
+p = Path('/etc/calamares/modules/partition.conf')
+p.write_text('efi:\n  mountPoint: /boot/efi\n  recommendedSize: 512MiB\n  minimumSize: 300MiB\n  label: SAFFRONCORE_EFI\nuserSwapChoices: [small, none]\ninitialSwapChoice: small\ninitialPartitioningChoice: none\ndefaultFileSystemType: ext4\n')
+# Debian's installer disables screen locking through a packaged override. Its
+# removal on installation restores the standard schema; dconf stays unlocked.
+p = Path('/usr/share/applications/calamares-install-debian.desktop')
+s = p.read_text()
+s = s.replace('StartupNotify=True', 'StartupNotify=true')
+# Avoid duplicate localized Debian names taking precedence.
+s = '\n'.join(line for line in s.splitlines() if not line.startswith(('Name[', 'Comment['))) + '\n'
+s = '\n'.join('Name=Install SaffronCore' if line.startswith('Name=') else 'Icon=saffroncore' if line.startswith('Icon=') else line for line in s.splitlines()) + '\n'
+p.write_text(s)
+# Keep GDM's packaged configuration and replace only its vendor logo.
+p = Path('/etc/gdm3/greeter.dconf-defaults')
+s = p.read_text().replace("logo='/usr/share/images/vendor-logos/logo-text-version-64.png'", "logo='/usr/share/saffroncore/wordmark.png'")
+p.write_text(s)
+PY
+mkdir -p /etc/skel/.config
+printf 'yes\n' > /etc/skel/.config/gnome-initial-setup-done
+printf 'SaffronCore Version 1 First Release \\n \\l\n' > /etc/issue
+printf 'SaffronCore Version 1 First Release\n' > /etc/issue.net
+mkdir -p /etc/default/grub.d
+printf 'GRUB_DISTRIBUTOR="SaffronCore"\nGRUB_TIMEOUT_STYLE=menu\nGRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX_DEFAULT="quiet splash"\nGRUB_BACKGROUND="/usr/share/backgrounds/saffroncore/boot.png"\nGRUB_COLOR_NORMAL="light-gray/black"\nGRUB_COLOR_HIGHLIGHT="white/dark-gray"\n' > /etc/default/grub.d/saffroncore.cfg
+# thermald already performs an Intel CPU check; this explicit condition keeps
+# unsupported AMD hosts quiet without replacing kernel power management.
+mkdir -p /etc/systemd/system/thermald.service.d
+printf '[Unit]\nConditionVirtualization=false\n[Service]\nExecCondition=/usr/bin/grep -q GenuineIntel /proc/cpuinfo\n' > /etc/systemd/system/thermald.service.d/saffroncore.conf
+systemctl enable NetworkManager.service gdm3.service fstrim.timer power-profiles-daemon.service
+printf '/usr/sbin/gdm3\n' > /etc/X11/default-display-manager
+ln -sf /usr/lib/systemd/system/gdm.service /etc/systemd/system/display-manager.service
+systemctl set-default graphical.target
+plymouth-set-default-theme saffroncore
+dconf update
+# A generic image must carry both vendors' early microcode, independently of
+# the CPU (or unmounted /proc) on its build host. The kernel selects its vendor.
+printf 'AMD64UCODE_INITRAMFS=early\n' > /etc/default/amd64-microcode
+printf 'IUCODE_TOOL_INITRAMFS=early\nIUCODE_TOOL_SCANCPUS=no\n' > /etc/default/intel-microcode
+update-initramfs -u -k all
+python3 -m py_compile /usr/share/saffroncore/welcome.py /usr/share/saffroncore/hardware.py
+glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+python3 /usr/lib/saffroncore-build/validate-settings.py
+rm /usr/lib/saffroncore-build/validate-settings.py
+rmdir /usr/lib/saffroncore-build
+chmod 1777 /tmp /var/tmp
+dpkg-query -W -f='${Package}\t${Version}\n' > /usr/share/saffroncore/package-manifest.tsv

@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+"""Reset one local human account interactively, without handling its password."""
+import os
+from pathlib import Path
+import pwd
+import subprocess
+import sys
+
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C')
+if os.geteuid() != 0:
+    sys.exit('Run: sudo saffroncore-account-repair YOUR_USERNAME')
+if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
+    sys.exit('Usage: sudo saffroncore-account-repair YOUR_USERNAME')
+name = sys.argv[1]
+try:
+    user = pwd.getpwnam(name)
+except KeyError:
+    sys.exit('No such local account. Find your login name with: ls /home')
+local_names = [line.split(':', 1)[0] for line in Path('/etc/passwd').read_text().splitlines()]
+if name not in local_names or not 1000 <= user.pw_uid < 65534 or user.pw_shell not in ('/bin/bash', '/usr/bin/bash', '/bin/sh', '/usr/bin/zsh', '/bin/zsh', '/usr/bin/fish'):
+    sys.exit('This tool only repairs local human login accounts, not root or service accounts.')
+print(f'Resetting the password and clearing account expiry for {name}. Home files are kept.')
+print('Type the new password twice when passwd asks. The password is never saved by this tool.')
+result = subprocess.run(['passwd', name])
+if result.returncode:
+    sys.exit('Password was not changed successfully; account expiry was not modified.')
+subprocess.run(['chage', '-E', '-1', '-I', '-1', name], check=True)
+if Path('/usr/sbin/faillock').exists():
+    subprocess.run(['/usr/sbin/faillock', '--user', name, '--reset'], check=True)
+subprocess.run(['passwd', '-S', name], check=True)
+print('Account reset complete. Sign in using the new password and the same keyboard layout.')
+print('An existing encrypted login keyring may still ask for its old password; it was not deleted.')

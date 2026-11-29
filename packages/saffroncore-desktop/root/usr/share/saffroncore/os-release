@@ -1,0 +1,13 @@
+PRETTY_NAME="SaffronCore Version 1 First Release"
+NAME="SaffronCore"
+VERSION_ID="1"
+VERSION="Version 1 First Release"
+VERSION_CODENAME=trixie
+ID=saffroncore
+ID_LIKE=debian
+DEBIAN_VERSION_FULL=13
+HOME_URL="https://www.debian.org/"
+DOCUMENTATION_URL="https://www.debian.org/doc/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+LOGO=saffroncore

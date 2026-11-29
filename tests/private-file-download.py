@@ -16,7 +16,7 @@ token = sys.stdin.buffer.readline().strip()
 if not token:
     raise SystemExit('A private repository read token is required on stdin')
 qga = state / 'qga.sock'
-command = ['/usr/share/saffron-recovery-update/online.py', '--channel', 'testing', '--token-stdin', '--download', '/tmp/ota']
+command = ['/usr/share/saffroncore-recovery-update/online.py', '--channel', 'testing', '--token-stdin', '--download', '/tmp/ota']
 launched = vm.request(qga, {'execute': 'guest-exec', 'arguments': {
     'path': '/usr/bin/python3', 'arg': command, 'input-data': base64.b64encode(token + b'\n').decode(), 'capture-output': True}})
 del token

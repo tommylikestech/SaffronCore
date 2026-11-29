@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=SaffronCore System Update
+Comment=Install the bundled update on restart and access recovery tools
+Exec=saffroncore-system-update
+Icon=saffroncore-update
+Terminal=false
+Type=Application
+Categories=GTK;System;Settings;
+StartupNotify=true

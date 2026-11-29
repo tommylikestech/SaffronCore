@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=Saffron Update Result
-Exec=saffron-system-update --result
-Icon=system-software-update
-Terminal=false
-Type=Application
-OnlyShowIn=GNOME;
-NoDisplay=true

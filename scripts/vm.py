@@ -51,7 +51,7 @@ def request(path, payload, qmp=False, timeout=30):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--state', type=Path, default=Path('/root/saffron-vm'))
+    parser.add_argument('--state', type=Path, default=Path('/root/saffroncore-vm'))
     sub = parser.add_subparsers(dest='action', required=True)
     boot = sub.add_parser('boot')
     boot.add_argument('--iso', type=Path)
@@ -94,7 +94,7 @@ def main():
         for path in (qmp, qga):
             if path.exists():
                 raise RuntimeError(f'Control socket already exists: {path}. Stop the existing VM first.')
-        cmd = ['qemu-system-x86_64', '-name', 'Saffron QA', '-enable-kvm', '-cpu', args.cpu,
+        cmd = ['qemu-system-x86_64', '-name', 'SaffronCore QA', '-enable-kvm', '-cpu', args.cpu,
                '-m', '6144', '-smp', '4', '-display', 'none', '-vga', 'virtio',
                '-device', 'qemu-xhci', '-device', 'usb-tablet',
                '-drive', f'file={disk},format=qcow2,if=virtio',
@@ -172,7 +172,7 @@ def main():
             request(qga, {'execute': 'guest-file-close', 'arguments': {'handle': handle}})
         print(args.destination)
     elif args.action in ('exec', 'run-script'):
-        cmd = ['/bin/bash', '-c', args.script.read_text(), 'saffron-test', *args.script_args] if args.action == 'run-script' else args.command
+        cmd = ['/bin/bash', '-c', args.script.read_text(), 'saffroncore-test', *args.script_args] if args.action == 'run-script' else args.command
         if cmd and cmd[0] == '--':
             cmd = cmd[1:]
         if not cmd:

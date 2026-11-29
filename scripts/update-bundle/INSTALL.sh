@@ -9,4 +9,4 @@ if ! sha256sum --check SHA256SUMS; then
     exit 1
 fi
 if [ "$#" -eq 0 ]; then set -- --repair; fi
-exec /bin/bash "$BUNDLE_DIR/install-saffron.sh" "$@"
+exec /bin/bash "$BUNDLE_DIR/install-saffroncore.sh" "$@"

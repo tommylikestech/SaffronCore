@@ -1,0 +1,2 @@
+#!/bin/sh
+gdbus call --session --dest org.gnome.Shell --object-path /org/saffroncore/Shell --method org.saffroncore.Shell.OpenCompass >/dev/null 2>&1 || exec ask-saffroncore

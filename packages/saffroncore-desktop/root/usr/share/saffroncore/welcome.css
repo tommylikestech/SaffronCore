@@ -1,0 +1,40 @@
+window.saffroncore { background: #f4f5fa; color: #29344c; }
+.saffroncore headerbar { background: #e9ecf5; box-shadow: none; border-bottom: 1px solid alpha(#efd7be,.08); }
+.saffroncore .sidebar { background: #e9ecf5; border-right: 1px solid alpha(#efd7be,.08); }
+.saffroncore .sidebar list { background: transparent; }
+.saffroncore .sidebar row { margin: 3px 12px; padding: 13px 12px; border-radius: 12px; }
+.saffroncore .sidebar row:selected { background: #dce2f4; color: #3a456a; }
+.saffroncore .sidebar row:hover { background: alpha(#efd7be,.07); }
+.saffroncore .brand { font-size: 21px; font-weight: 750; letter-spacing: -.6px; }
+.saffroncore .eyebrow { font-size: 10px; font-weight: 750; letter-spacing: 2px; color: #6b7895; }
+.saffroncore .hero-title { font-size: 42px; font-weight: 800; letter-spacing: -1.8px; color: #29344c; }
+.saffroncore .hero-copy { font-size: 15px; color: #566382; }
+.saffroncore .page-title { font-size: 30px; font-weight: 750; letter-spacing: -1px; }
+.saffroncore .subtitle { color: #6c7690; font-size: 13px; }
+.saffroncore .section-title { font-size: 16px; font-weight: 700; }
+.saffroncore .card { background: #ffffff; border: 1px solid alpha(#efd7be,.09); border-radius: 26px; padding: 20px; }
+.saffroncore .card-heading { font-size: 15px; font-weight: 700; }
+.saffroncore .metric { font-size: 26px; font-weight: 750; color: #566aa5; }
+.saffroncore .caption { color: #6c7690; font-size: 11px; }
+.saffroncore .pill { background: alpha(#e8ac73,.12); color: #6070a3; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 650; }
+.saffroncore .hero { border-radius: 20px; border: 1px solid alpha(#ffd4ac,.18); }
+.saffroncore button.suggested-action { background: #6879b0; color: #ffffff; border-radius: 11px; font-weight: 700; padding: 10px 16px; }
+.saffroncore button.soft { background: alpha(#e5c8b5,.09); border: 1px solid alpha(#e5c8b5,.10); border-radius: 11px; padding: 10px 16px; }
+.saffroncore .keycap { background: #e4e8f4; border: 1px solid alpha(#fff,.12); border-bottom-width: 3px; border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+.saffroncore .fact { padding: 12px 0; border-bottom: 1px solid alpha(#efd7be,.07); }
+.saffroncore .link { color: #6070a3; }
+.saffroncore .footer { color: #6c7690; font-size: 10px; }
+.saffroncore .launch-card { background: #e0e6f9; border: 1px solid #e0e6f9; border-radius: 28px; padding: 24px; }
+.saffroncore .launch-title { font-size: 35px; font-weight: 800; letter-spacing: -1.3px; color: #29344c; }
+.saffroncore .focus-card { background: #ffffff; border: 1px solid #ffffff; border-radius: 28px; padding: 24px; }
+.saffroncore .focus-clock { font-size: 48px; font-weight: 300; letter-spacing: -2px; color: #566aa5; font-feature-settings: 'tnum'; }
+.saffroncore .system-strip { border-top: 1px solid alpha(#efd7be,.12); padding: 26px 2px 0; }
+
+.saffroncore.night { background: #192135; color: #e6edff; }
+.saffroncore.night headerbar, .saffroncore.night .sidebar { background: #202a42; }
+.saffroncore.night .card, .saffroncore.night .focus-card { background: #29344f; }
+.saffroncore.night .launch-card { background: #354566; }
+.saffroncore.night .launch-title, .saffroncore.night .metric, .saffroncore.night .focus-clock { color: #c1cff5; }
+.saffroncore.night .subtitle, .saffroncore.night .caption, .saffroncore.night .footer, .saffroncore.night .eyebrow { color: #bdc9e7; }
+.saffroncore.night .hero-copy, .saffroncore.night .hero-title { color: #e6edff; }
+.saffroncore.night button.soft, .saffroncore.night .keycap { background: #3a496b; color: #e6edff; }

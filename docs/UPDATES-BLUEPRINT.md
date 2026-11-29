@@ -1,4 +1,4 @@
-# Saffron editions and updates · design only
+# SaffronCore editions and updates · design only
 
 This file records the requested future direction. No updater, remote URL, timer, publishing workflow, or GitHub integration is enabled in version 1.
 
@@ -35,7 +35,7 @@ Host a small `stable.json` and a detached Ed25519 signature on static HTTPS host
       "debian_base": "trixie",
       "minimum_updater": "1.0.0",
       "delivery": "apt-repository",
-      "repository": "https://updates.example.invalid/saffron",
+      "repository": "https://updates.example.invalid/saffroncore",
       "suite": "solstice",
       "notes": "https://updates.example.invalid/notes/1.1.0",
       "reboot_required": false
@@ -52,7 +52,7 @@ The client verifies the signature against an embedded release key **before trust
 
 Use the signed manifest for discovery and the edition decision. Use a signed APT repository for installation, dependencies and package transaction recovery. A full ISO is for new installations/recovery, not something to write over a running laptop. Each downloaded package is verified by APT; optional offline bundles also need signed metadata, byte length and SHA-256.
 
-Saffron-specific changes should ship as normal Debian packages such as `saffron-desktop`, `saffron-edition-intel` and `saffron-edition-amd`. Preserve Debian security sources. Cross-base migrations need a separate, tested upgrade flow. Interrupted downloads are resumable; interrupted package transactions offer a clear repair route. Keep a previously working kernel in GRUB.
+SaffronCore-specific changes should ship as normal Debian packages such as `saffroncore-desktop`, `saffroncore-edition-intel` and `saffroncore-edition-amd`. Preserve Debian security sources. Cross-base migrations need a separate, tested upgrade flow. Interrupted downloads are resumable; interrupted package transactions offer a clear repair route. Keep a previously working kernel in GRUB.
 
 ## Deliberately noticeable reminders
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>SaffronCore</vendor>
+  <action id="org.saffroncore.update.manage">
+    <description>Prepare a SaffronCore update or restart into firmware settings</description>
+    <message>Authentication is required to manage SaffronCore system updates.</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/saffroncore-offline-update</annotate>
+  </action>
+</policyconfig>

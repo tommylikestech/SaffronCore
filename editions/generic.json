@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "generic",
-  "name": "Saffron Generic",
+  "name": "SaffronCore Generic",
   "version": "1.1.0",
   "architecture": "amd64",
   "debian_base": "trixie",

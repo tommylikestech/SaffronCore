@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+# Preserve locally modified legacy conffiles before dpkg replaces their package.
+python3 - <<'PY'
+import hashlib, json, shutil, subprocess
+from pathlib import Path
+base = Path('/var/backups/saffroncore/rename')
+result = subprocess.run(['dpkg-query', '-W', '-f=${Conffiles}', 'saffron-desktop'], capture_output=True, text=True)
+changed = []
+for row in result.stdout.splitlines():
+    fields = row.split()
+    if len(fields) < 2 or not fields[0].startswith('/etc/'):
+        continue
+    path = Path(fields[0])
+    if path.is_file() and not path.is_symlink() and hashlib.md5(path.read_bytes()).hexdigest() != fields[1]:
+        backup = base / path.relative_to('/')
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        if not backup.exists():
+            shutil.copy2(path, backup)
+        changed.append(str(path))
+if changed:
+    base.mkdir(parents=True, exist_ok=True)
+    (base / 'modified.json').write_text(json.dumps(changed) + '\n')
+PY

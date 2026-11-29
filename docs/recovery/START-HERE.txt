@@ -1,4 +1,4 @@
-SAFFRON VERSION 1 — USB UPDATE (RECOMMENDED)
+SAFFRONCORE VERSION 1 FIRST RELEASE — USB UPDATE (RECOMMENDED)
 
 Use at your own risk. Experimental; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
@@ -6,33 +6,39 @@ data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
 OTA updates are experimental and may not work; USB is recommended.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
-stick or directly onto the Saffron laptop. No bootable USB or BIOS change is
-needed. It includes the entire Saffron Version One desktop payload.
+stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
+needed. It includes the entire SaffronCore Version 1 First Release desktop payload.
+It also migrates the earlier Saffron-branded installation to SaffronCore.
+Use this USB/local package once for the name change; the old online client
+cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffron-recovery-update_1.2.7-1_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_1.2.10-1_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.7-1_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.2.10-1_all.deb
 
-3. Open "Saffron System Update" in the app menu. Save your work and connect
+3. Open "SaffronCore System Update" in the app menu. Save your work and connect
    the charger, then choose "Restart & install" and authenticate.
 4. The package is copied to the internal drive. The computer restarts into
-   update mode, installs it, then restarts into Saffron. The USB is no longer
+   update mode, installs it, then restarts into SaffronCore. The USB is no longer
    needed after preparation. You do not select it from a boot menu.
 
 Terminal alternative after installing the package:
 
-   sudo saffron-system-update --restart
+   sudo saffroncore-system-update --restart
 
-Prepare without restarting: sudo saffron-system-update --prepare
-Cancel before restarting:  sudo saffron-system-update --cancel
-See update status:         saffron-system-update --status
-See update log:            sudo saffron-system-update --log
+Prepare without restarting: sudo saffroncore-system-update --prepare
+Cancel before restarting:  sudo saffroncore-system-update --cancel
+See update status:         saffroncore-system-update --status
+See update log:            sudo saffroncore-system-update --log
 
-The update repairs Saffron desktop files, including missing configuration,
+The update repairs SaffronCore desktop files, including missing configuration,
 and preserves existing configuration edits and personal settings. This kit
-expects an installed x86-64 Saffron 1.0/1.1, Debian 13 and GNOME 48 with its
+expects an installed x86-64 SaffronCore or legacy Saffron 1.0/1.1, Debian 13 and GNOME 48 with its
 existing Debian dependencies. It is not a replacement for the whole OS.
+Usernames, account passwords, existing EFI directories, firmware boot labels
+and other operating systems' entries are preserved. An old firmware label
+can therefore still show the former name; it remains the working boot route.
 
 FIRMWARE ACCESS (ACER)
 
@@ -48,7 +54,7 @@ of firmware that refuses both entry routes.
 
 To collect the exact model and current BIOS version without serial numbers:
 
-   saffron-system-update --report
+   saffroncore-system-update --report
 
 An Aspire 14 AI product name and CPU description alone are not enough to pick
 a BIOS image. No Acer firmware image is included in this update.
@@ -60,21 +66,21 @@ is rejected. The updater does not automatically reset or disable passwords.
 
 If an update fails, its one-time boot marker is removed and normal startup
 is requested. Open the app to read its saved log. Configuration backups are
-under /var/backups/saffron/. These are not full disk snapshots; package
+under /var/backups/saffroncore/. These are not full disk snapshots; package
 installation is not an atomic filesystem rollback.
 
 PRIVATE OTA TESTING
 
-Open Saffron System Update, then Online updates. Choose Testing and enter a
-GitHub token with Contents read access for tommylikestech/saffron. The private
+Open SaffronCore System Update, then Online updates. Choose Testing and enter a
+GitHub token with Contents read access for tommylikestech/SaffronCore. The private
 raw-file HTTPS URL is already configured. No GitHub API is used. The same
-"Update Saffron & Debian packages" action checks the text file, downloads a
-new Saffron build if available, refreshes Debian package lists and upgrades
+"Update SaffronCore & Debian packages" action checks the text file, downloads a
+new SaffronCore build if available, refreshes Debian package lists and upgrades
 installed Debian packages. Save work before starting; package updates run
-now. Restart manually afterward to finish any staged Saffron desktop update.
+now. Restart manually afterward to finish any staged SaffronCore desktop update.
 Stable never receives Testing automatically. The release list and packages
 are fetched as ordinary files from raw.githubusercontent.com. The repository
 remains private; the access token stays in memory and is never saved.
-"Update Debian packages only" works even without a Saffron release host.
+"Update Debian packages only" works even without a SaffronCore release host.
 USB updates do not require an online feed or automatically run APT upgrades.
 See PRIVATE-OTA.md included in the USB bundle for hosting and release steps.

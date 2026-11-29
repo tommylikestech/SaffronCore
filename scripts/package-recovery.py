@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -16,40 +17,43 @@ args = parser.parse_args()
 source = Path(__file__).resolve().parent.parent
 def field(name):
     return subprocess.check_output(['dpkg-deb', '-f', str(args.desktop), name], text=True).strip()
-if field('Package') != 'saffron-desktop' or not field('Version').startswith('1.2.') or field('Architecture') != 'all':
-    parser.error('Expected the Saffron desktop Version One all-architecture package')
-with tempfile.TemporaryDirectory(prefix='saffron-recovery-build-') as temp:
+if field('Package') != 'saffroncore-desktop' or not field('Version').startswith('1.2.') or field('Architecture') != 'all':
+    parser.error('Expected the SaffronCore desktop Version One all-architecture package')
+with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     root = Path(temp)
-    package = source / 'packages/saffron-recovery-update'
+    package = source / 'packages/saffroncore-recovery-update'
     shutil.copytree(package / 'root', root, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copytree(package / 'debian', root / 'DEBIAN')
     if args.version:
-        import re
         if not re.fullmatch(r'1\.2\.[0-9]+-[0-9]+', args.version):
             parser.error('Expected 1.2.PATCH-REVISION')
         control = root / 'DEBIAN/control'
         control.write_text(re.sub(r'^Version: .*$', 'Version: ' + args.version, control.read_text(), flags=re.M))
-    data = root / 'usr/share/saffron-recovery-update'
-    shutil.copyfile(args.desktop, data / 'saffron-desktop.deb')
+    data = root / 'usr/share/saffroncore-recovery-update'
+    shutil.copyfile(args.desktop, data / 'saffroncore-desktop.deb')
     (data / 'payload.json').write_text(json.dumps({'name': field('Package'), 'version': field('Version'),
         'architecture': field('Architecture'), 'sha256': hashlib.sha256(args.desktop.read_bytes()).hexdigest()}, indent=2) + '\n')
-    docs = root / 'usr/share/doc/saffron-recovery-update'
+    docs = root / 'usr/share/doc/saffroncore-recovery-update'
     docs.mkdir(parents=True)
     for name in ('START-HERE.txt', 'LOGIN-RECOVERY.txt'):
         shutil.copyfile(source / 'docs/recovery' / name, docs / name)
+    built_version = re.search(r'^Version: (.+)$', (root / 'DEBIAN/control').read_text(), flags=re.M).group(1)
+    guide = docs / 'START-HERE.txt'
+    guide.write_text(re.sub(r'saffroncore-recovery-update_[0-9A-Za-z.+:~\-]+_all\.deb',
+        f'saffroncore-recovery-update_{built_version}_all.deb', guide.read_text()))
     shutil.copyfile(source / 'LICENSE', docs / 'copyright')
     shutil.copyfile(source / 'RISK-NOTICE.txt', docs / 'RISK-NOTICE.txt')
     wants = root / 'usr/lib/systemd/system/system-update.target.wants'
     wants.mkdir()
-    (wants / 'saffron-offline-update.service').symlink_to('../saffron-offline-update.service')
+    (wants / 'saffroncore-offline-update.service').symlink_to('../saffroncore-offline-update.service')
     for path in root.rglob('*'):
         if path.is_symlink():
             continue
         path.chmod(0o755 if path.is_dir() else 0o644)
-    for name in ('DEBIAN/postinst', 'DEBIAN/prerm', 'usr/bin/saffron-system-update',
-                 'usr/sbin/saffron-account-repair', 'usr/libexec/saffron-offline-update', 'usr/libexec/saffron-online-install'):
+    for name in ('DEBIAN/postinst', 'DEBIAN/prerm', 'usr/bin/saffroncore-system-update',
+                 'usr/sbin/saffroncore-account-repair', 'usr/libexec/saffroncore-offline-update', 'usr/libexec/saffroncore-online-install'):
         (root / name).chmod(0o755)
-    (root / 'DEBIAN/conffiles').write_text('/etc/xdg/autostart/org.saffron.UpdateResult.desktop\n')
+    (root / 'DEBIAN/conffiles').write_text('/etc/xdg/autostart/org.saffroncore.UpdateResult.desktop\n')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['dpkg-deb', '--root-owner-group', '--build', str(root), str(args.output)], check=True)
 args.output.with_name(args.output.name + '.sha256').write_text(

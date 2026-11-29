@@ -4,7 +4,7 @@ set -euo pipefail
 TEST_USER=${1:-pilot}
 TEST_UID=$(id -u "$TEST_USER")
 user() { runuser -u "$TEST_USER" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$TEST_UID/bus" "$@"; }
-schema=org.gnome.shell.extensions.saffron
+schema=org.gnome.shell.extensions.saffroncore
 original=$(user gsettings get org.gnome.desktop.notifications show-banners)
 trap 'user gsettings set "$schema" focus-until 0; user gsettings set org.gnome.desktop.notifications show-banners "$original"' EXIT
 user gsettings set org.gnome.desktop.notifications show-banners true
@@ -14,8 +14,8 @@ sleep 1
 loginctl lock-sessions
 sleep 3
 user gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive | grep -q true
-for method in OpenCompass ToggleFocus; do
-    user gdbus call --session --dest org.gnome.Shell --object-path /org/saffron/Shell --method "org.saffron.Shell.$method" >/dev/null
+for method in OpenCompass OpenLibrary ToggleFocus; do
+    user gdbus call --session --dest org.gnome.Shell --object-path /org/saffroncore/Shell --method "org.saffroncore.Shell.$method" >/dev/null
 done
 test "$(user gsettings get "$schema" focus-until)" = "int64 $deadline"
 test "$(user gsettings get org.gnome.desktop.notifications show-banners)" = false

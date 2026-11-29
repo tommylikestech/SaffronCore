@@ -1,0 +1,173 @@
+/* Additive styling: GNOME keeps ownership of its base theme and accessibility. */
+#panel.saffroncore-panel {
+    background-color: rgba(24, 35, 30, 0.56);
+    border-bottom: 1px solid rgba(255, 224, 196, 0.10);
+    height: 38px;
+    font-family: Inter, Cantarell, sans-serif;
+    font-size: 10pt;
+    font-weight: 500;
+    color: #f8efe5;
+}
+.saffroncore-brand { font-weight: 700; spacing: 8px; }
+.saffroncore-launcher { padding: 0 9px; border-radius: 10px; }
+.saffroncore-launcher:hover, .saffroncore-launcher:focus { background-color: rgba(245, 190, 128, 0.15); }
+.saffroncore-launch-glyph { color: #bfd1ba; padding-left: 10px; }
+.saffroncore-space-label { color: #c4b7cc; font-size: 9pt; padding: 0 12px; border-left: 1px solid rgba(255, 220, 190, 0.17); }
+.saffroncore-focus-pill { spacing: 7px; padding: 4px 11px; border: 1px solid rgba(255, 220, 190, 0.17); border-radius: 20px; }
+.saffroncore-focus-active .saffroncore-focus-pill { color: #ffd29b; background-color: rgba(211, 145, 76, 0.18); border-color: rgba(245, 190, 128, 0.4); }
+.saffroncore-menu-heading { font-weight: 700; color: #f3c99e; padding-top: 12px; padding-bottom: 12px; }
+#panel.saffroncore-panel .panel-button { -natural-hpadding: 10px; -minimum-hpadding: 6px; }
+#panel.saffroncore-panel .panel-button:hover { background-color: rgba(255, 211, 160, 0.12); border-radius: 9px; }
+#dashtodockContainer .dash-background {
+    border-radius: 24px;
+    border: 1px solid rgba(255, 235, 216, 0.24);
+    box-shadow: 0 8px 28px 0 rgba(12, 8, 19, 0.38);
+    margin-bottom: 10px;
+    padding: 9px;
+}
+#dashtodockContainer .dash-item-container .overview-icon { border-radius: 16px; }
+.popup-menu-content {
+    border-radius: 20px;
+    border: 1px solid rgba(255, 224, 196, 0.16);
+    box-shadow: 0 12px 35px 0 rgba(12, 8, 19, 0.35);
+}
+.quick-settings { border-radius: 24px; }
+.notification-banner { border-radius: 20px; }
+
+/* Compass is an original shell surface, with native keyboard focus and app activation. */
+.saffroncore-compass {
+    width: 660px;
+    padding: 28px;
+    background-color: rgba(245, 247, 242, 0.98);
+    border: 1px solid rgba(255, 216, 172, 0.3);
+    border-radius: 28px;
+    color: #263b30;
+    box-shadow: 0 20px 70px 0 rgba(7, 5, 12, 0.5);
+    font-family: Inter, Cantarell, sans-serif;
+}
+.saffroncore-compass .modal-dialog-content-box { spacing: 0; }
+.compass-masthead { spacing: 15px; margin-bottom: 20px; }
+.compass-eyebrow { font-size: 8pt; font-weight: 800; letter-spacing: 3px; color: #bfd1ba; }
+.compass-title { font-size: 25pt; font-weight: 800; }
+.compass-close { padding: 9px; border-radius: 24px; color: #a99eb4; }
+.compass-close:hover, .compass-close:focus { background-color: #dce7d7; color: #263b30; }
+.compass-search { padding: 16px; border-radius: 16px; background-color: #ffffff; border: 1px solid #c7d4c4; font-size: 12pt; color: #263b30; }
+.compass-search:focus { border-color: #779278; box-shadow: none; }
+.compass-search StIcon { color: #58735b; }
+.compass-section { font-size: 8pt; font-weight: 700; letter-spacing: 2px; color: #617665; margin: 20px 8px 9px; }
+.compass-results { spacing: 4px; }
+.compass-result { padding: 11px 14px; border-radius: 14px; border: 1px solid transparent; text-align: left; }
+.compass-result:hover, .compass-result:focus, .compass-result.selected { background-color: #dce7d7; border-color: rgba(242, 190, 136, 0.25); }
+.compass-result-line { spacing: 15px; }
+.compass-action-icon { color: #4a6a50; }
+.compass-result-title { font-weight: 700; font-size: 11pt; }
+.compass-result-detail { color: #5c7161; font-size: 9pt; padding-top: 3px; }
+.compass-result-kind { font-size: 7pt; letter-spacing: 1px; color: #617665; padding-left: 12px; }
+.compass-hint { margin-top: 19px; font-size: 8pt; color: #617665; text-align: center; }
+.compass-empty { padding: 35px 12px; color: #617665; }
+
+/* Signature desktop: one bottom shelf, quiet glass, and original app tiles. */
+#panel.saffroncore-panel.saffroncore-bottom {
+    height: 60px;
+    background-color: rgba(24, 30, 49, 0.78);
+    border-top: 1px solid rgba(212, 221, 255, 0.18);
+    border-bottom: none;
+    color: #edf0ff;
+    font-size: 10pt;
+}
+.saffroncore-bottom .saffroncore-brand { spacing: 8px; font-weight: 500; }
+.saffroncore-bottom .saffroncore-launch-glyph { padding-left: 0; color: #bbc6df; }
+.saffroncore-bottom .saffroncore-space-label { border: none; padding: 0 4px; font-size: 18pt; color: #c4cde3; }
+.saffroncore-bottom .saffroncore-launcher { padding: 11px 12px; border-radius: 16px; }
+.saffroncore-bottom .saffroncore-launcher:hover { background-color: rgba(209, 220, 255, 0.12); }
+#panel.saffroncore-bottom .panel-button { -natural-hpadding: 7px; -minimum-hpadding: 3px; }
+#panel.saffroncore-bottom .panel-button:hover { background-color: rgba(209, 220, 255, 0.10); border-radius: 14px; }
+.saffroncore-shelf-apps { spacing: 4px; padding: 0 4px; }
+.saffroncore-shelf-strip { spacing: 0; }
+.saffroncore-shelf-button { width: 44px; height: 49px; padding: 0 2px; border-radius: 13px; }
+.saffroncore-shelf-button:hover, .saffroncore-shelf-button:focus { background-color: rgba(220, 225, 255, 0.16); }
+.saffroncore-shelf-button.active { background-color: rgba(220, 225, 255, 0.10); }
+.saffroncore-shelf-icon { spacing: 3px; padding-top: 4px; }
+.saffroncore-running-dot { width: 4px; height: 3px; border-radius: 3px; background-color: #f5d7bc; }
+.saffroncore-shelf-button.active .saffroncore-running-dot { width: 13px; background-color: #d4dcff; }
+
+.saffroncore-library {
+    padding: 28px 36px 24px;
+    border-radius: 32px;
+    border: 1px solid rgba(207, 220, 255, 0.22);
+    background-color: rgba(22, 30, 52, 0.97);
+    color: #f0f3ff;
+    box-shadow: 0 24px 70px 0 rgba(0, 4, 16, 0.6);
+    font-family: Inter, Cantarell, sans-serif;
+}
+.saffroncore-library .modal-dialog-content-box { spacing: 0; }
+.library-top { margin-bottom: 22px; }
+.library-eyebrow { color: #aab8d7; font-size: 8pt; letter-spacing: 3px; font-weight: 600; }
+.library-title { font-size: 27pt; font-weight: 600; padding-top: 4px; }
+.library-close { padding: 9px; border-radius: 24px; color: #c2cde3; height: 20px; }
+.library-close:hover, .library-close:focus { background-color: rgba(217, 225, 255, 0.12); }
+.library-search { background-color: rgba(230, 236, 255, 0.09); color: #f0f3ff; border: 1px solid rgba(204, 218, 255, 0.13); border-radius: 16px; padding: 14px 18px; font-size: 11pt; }
+.library-search:focus { border-color: #98a9e4; box-shadow: none; }
+.library-search StIcon { color: #b9c7e5; }
+.library-grid { margin-top: 26px; margin-bottom: 16px; }
+.library-app { border-radius: 20px; padding: 0; }
+.library-app:hover, .library-app:focus { background-color: rgba(217, 225, 255, 0.10); }
+.library-app-content { spacing: 10px; }
+.library-app-name { font-size: 9pt; font-weight: 500; text-align: center; color: #e0e7f8; }
+.library-footer { spacing: 12px; border-top: 1px solid rgba(217, 225, 255, 0.09); padding-top: 14px; }
+.library-page-label { font-size: 9pt; color: #abb9d7; }
+.library-page-button { padding: 3px 14px; font-size: 17pt; border-radius: 12px; }
+.library-page-button:hover, .library-page-button:focus, .library-ask:hover, .library-ask:focus { background-color: rgba(217, 225, 255, 0.12); }
+.library-ask { font-size: 10pt; color: #d1d9ff; border-radius: 12px; padding: 10px 14px; }
+.library-empty { padding: 36px 10px; color: #b9c7e5; }
+
+.saffroncore-cards { spacing: 14px; width: 306px; font-family: Inter, Cantarell, sans-serif; }
+.saffroncore-card-pair { spacing: 14px; }
+.saffroncore-desktop-card { border-radius: 26px; padding: 21px; border: 1px solid rgba(241, 243, 255, 0.18); text-align: left; box-shadow: 0 8px 28px 0 rgba(3, 8, 20, 0.12); }
+.saffroncore-desktop-card:hover, .saffroncore-desktop-card:focus { border-color: rgba(241, 243, 255, 0.7); }
+.saffroncore-card-content { spacing: 7px; }
+.saffroncore-clock-card { background-color: #e6eaff; color: #303e69; width: 104px; height: 130px; }
+.saffroncore-calendar-card { background-color: #f5e7db; color: #645147; width: 104px; height: 130px; }
+.saffroncore-card-eyebrow { font-size: 7pt; font-weight: 700; letter-spacing: 1px; }
+.saffroncore-card-clock { font-size: 25pt; font-weight: 500; padding-top: 17px; padding-bottom: 8px; font-feature-settings: "tnum"; }
+.saffroncore-card-day { font-size: 9pt; }
+.saffroncore-card-date { font-size: 43pt; font-weight: 400; }
+.saffroncore-card-caption { font-size: 9pt; }
+.saffroncore-focus-card { background-color: rgba(43, 58, 93, 0.86); color: #e4eaff; padding: 23px; }
+.saffroncore-card-focus-time { font-size: 37pt; font-weight: 400; padding-top: 10px; padding-bottom: 6px; font-feature-settings: "tnum"; }
+.saffroncore-personalize-card { background-color: rgba(42, 49, 74, 0.68); color: #c9d2eb; padding: 18px 23px; }
+.saffroncore-card-personalize { font-size: 10pt; }
+
+.saffroncore-compass { background-color: #f0f2fa; color: #29344c; border-color: #d8def1; }
+.compass-eyebrow, .compass-section, .compass-hint { color: #6b7895; }
+.compass-search { border-color: #d8def1; color: #29344c; }
+.compass-search:focus { border-color: #929ed1; }
+.compass-result:hover, .compass-result:focus, .compass-result.selected { background-color: #dfe5f7; border-color: #d4dcf1; }
+.compass-result-detail, .compass-result-kind { color: #66758e; }
+.compass-action-icon, .compass-search StIcon { color: #747eb2; }
+
+.saffroncore-greeting-theme #lockDialogGroup {
+    background-color: #11182e;
+    background-image: url("file:///usr/share/backgrounds/saffroncore/orbit.svg");
+    background-size: cover;
+}
+.saffroncore-greeting-theme .login-dialog { background-color: transparent; }
+.saffroncore-auth-header { spacing: 12px; margin-bottom: 24px; }
+.saffroncore-auth-clock { width: 310px; height: 116px; }
+.saffroncore-auth-glass { background-color: rgba(217, 229, 255, 0.10); border: 1px solid rgba(235, 242, 255, 0.35); border-radius: 30px; box-shadow: 0 12px 40px 0 rgba(0, 3, 12, 0.22); }
+.saffroncore-auth-time { font-size: 58pt; font-weight: 300; color: #f3f5ff; text-shadow: 0 2px 14px rgba(255, 255, 255, 0.2); }
+.saffroncore-auth-date { color: #ced7ec; font-size: 10pt; margin-top: 4px; }
+.saffroncore-auth-hello { color: #f1f3fb; font-size: 23pt; font-weight: 500; margin-top: 16px; max-width: 450px; }
+.saffroncore-auth StEntry { border-radius: 17px; padding: 15px 19px; background-color: rgba(227, 235, 255, 0.12); border: 1px solid rgba(227, 235, 255, 0.3); color: #f6f8ff; }
+.saffroncore-auth StEntry:focus { border-color: #c1ceff; box-shadow: none; }
+.saffroncore-greeting-theme .unlock-dialog-clock-time { color: #edf2ff; font-weight: 300; text-shadow: 0 2px 16px rgba(208, 223, 255, 0.28); }
+.saffroncore-greeting-theme .login-dialog-user-list { background-color: rgba(45, 56, 84, 0.76); border: 1px solid rgba(227, 235, 255, 0.16); padding: 16px; border-radius: 26px; }
+
+.saffroncore-productivity { background-color: rgba(27, 35, 56, 0.90); color: #e5ebff; border: 1px solid rgba(202, 218, 255, 0.2); border-radius: 22px; padding: 9px 12px; spacing: 10px; box-shadow: 0 7px 24px 0 rgba(4, 9, 25, 0.18); font-family: Inter, Cantarell, sans-serif; }
+.productivity-clock { font-size: 12pt; font-weight: 600; padding: 0 12px 0 2px; border-right: 1px solid rgba(202, 218, 255, 0.16); }
+.productivity-title { font-size: 9pt; font-weight: 600; }
+.productivity-detail { font-size: 8pt; color: #aebcdb; padding-top: 3px; }
+.productivity-control { padding: 8px 4px; border-radius: 12px; }
+.productivity-control:hover, .productivity-control:focus, .productivity-action:hover, .productivity-action:focus { background-color: rgba(202, 218, 255, 0.15); }
+.productivity-action { padding: 7px; border-radius: 12px; font-size: 9pt; }
+.saffroncore-welcome-toast { color: #eff2ff; background-color: rgba(27, 35, 56, 0.85); border: 1px solid rgba(202, 218, 255, 0.22); border-radius: 22px; padding: 15px 22px; font-size: 18pt; font-weight: 500; }

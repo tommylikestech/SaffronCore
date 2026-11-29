@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore desktop setup
+Exec=/usr/bin/python3 /usr/share/saffroncore/session.py
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

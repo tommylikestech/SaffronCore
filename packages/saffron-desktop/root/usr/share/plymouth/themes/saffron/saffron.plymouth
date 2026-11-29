@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=Saffron
-Description=A quiet, warm boot screen
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/saffron
-ScriptFile=/usr/share/plymouth/themes/saffron/saffron.script

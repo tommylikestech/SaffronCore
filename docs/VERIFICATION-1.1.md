@@ -1,14 +1,14 @@
-# Saffron 1.1 verification record
+# SaffronCore 1.1 verification record
 
-November 22, 2026 (America/Chicago). This record covers Saffron's new desktop and the 1.1 generic x86-64 image. It does not establish physical laptop compatibility.
+November 22, 2026 (America/Chicago). This record covers SaffronCore's new desktop and the 1.1 generic x86-64 image. It does not establish physical laptop compatibility.
 
 ## Artifact
 
-- Image: `out/1.1/saffron-1.1-generic-amd64.iso`
+- Image: `out/1.1/saffroncore-1.1-generic-amd64.iso`
 - Size: 2,126,544,896 bytes (about 2.13 GB / 1.98 GiB).
 - SHA-256: `9754ea5d2125e73e2b1ffceed3b66f10f570b8e4573a1de9787667e86e2b976c`.
 - The delivered copy matches the hash of the Linux build image used for boot tests.
-- Debian 13; Linux `6.12.117+deb13-amd64`; GNOME Shell `48.7-0+deb13u2`; Saffron desktop `1.1.0`.
+- Debian 13; Linux `6.12.117+deb13-amd64`; GNOME Shell `48.7-0+deb13u2`; SaffronCore desktop `1.1.0`.
 - Fresh live-build completed successfully. All 71 desktop defaults passed schema/type/range validation.
 - Checksum, exact package manifest and build log are alongside the image. The original 1.0 image and record remain available.
 
@@ -22,10 +22,10 @@ November 22, 2026 (America/Chicago). This record covers Saffron's new desktop an
 | Home-to-shell integration on the final image | Passed |
 | Focus lifecycle tests on the final image | All five scenarios passed |
 | Offline installation | Passed: Calamares completed on a blank 40 GiB UEFI/GPT disk with the virtual network adapter disconnected |
-| Disk-only boot | Passed: ISO detached; installed disk reached the Saffron-branded GDM login |
-| Installed Secure Boot | Enabled, with integrity lockdown and Saffron's installed Debian-signed shim |
+| Disk-only boot | Passed: ISO detached; installed disk reached the SaffronCore-branded GDM login |
+| Installed Secure Boot | Enabled, with integrity lockdown and SaffronCore's installed Debian-signed shim |
 | Installed-account policy and cleanup | Passed: chosen account has a password, root is locked, live account/passwordless sudo removed, installer/live packages removed |
-| Installed filesystem and bootloader | Passed: ext4 root on `/dev/vda2`, EFI partition, Saffron firmware entry, disk swap and zram |
+| Installed filesystem and bootloader | Passed: ext4 root on `/dev/vda2`, EFI partition, SaffronCore firmware entry, disk swap and zram |
 | Login and installed desktop | Passed: chosen password, active Wayland session, Home autostart, all four extensions and the complete system smoke checks |
 | Installed Home-to-shell integration | Passed start/stop and notification restoration checks |
 | Debian update access after installation | `apt-get update` succeeded against Trixie, Trixie updates and Trixie security HTTPS repositories |

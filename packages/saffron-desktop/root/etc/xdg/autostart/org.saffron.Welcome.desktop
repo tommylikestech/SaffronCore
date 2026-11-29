@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Saffron Home
-Exec=saffron-welcome --first-run
-Icon=saffron
-OnlyShowIn=GNOME;
-X-GNOME-Autostart-enabled=true
-X-GNOME-Autostart-Delay=3

@@ -1,0 +1,49 @@
+#!/usr/bin/python3
+"""One-time user-session migration to the Version 1 signature desktop."""
+import json
+import sys
+from pathlib import Path
+from gi.repository import Gio, GLib
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from migration import migrate
+migrate()
+
+state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'signature-desktop.json'
+force = '--apply' in sys.argv
+if state.exists() and not force:
+    raise SystemExit(0)
+
+interface = Gio.Settings.new('org.gnome.desktop.interface')
+background = Gio.Settings.new('org.gnome.desktop.background')
+shell = Gio.Settings.new('org.gnome.shell')
+old = {
+    'icon-theme': interface.get_string('icon-theme'),
+    'picture-uri': background.get_string('picture-uri'),
+    'picture-uri-dark': background.get_string('picture-uri-dark'),
+    'enabled-extensions': shell.get_strv('enabled-extensions'),
+    'favorite-apps': shell.get_strv('favorite-apps'),
+}
+# Persist before changing extension order: GNOME may reload this extension.
+state.parent.mkdir(parents=True, exist_ok=True)
+if not state.exists():
+    state.write_text(json.dumps({'version': 1, 'previous': old}, indent=2) + '\n')
+    state.chmod(0o600)
+
+if force or old['icon-theme'] in ('Papirus', 'Papirus-Dark', 'Adwaita'):
+    interface.set_string('icon-theme', 'SaffronCore')
+for key in ('picture-uri', 'picture-uri-dark'):
+    if force or old[key].startswith('file:///usr/share/backgrounds/saffroncore/'):
+        background.set_string(key, 'file:///usr/share/backgrounds/saffroncore/orbit.svg')
+if force:
+    Gio.Settings.new('org.gnome.shell.extensions.saffroncore').set_boolean('show-desktop-cards', True)
+favorites = ['org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop', 'org.gnome.Calendar.desktop',
+             'org.gnome.Software.desktop', 'org.gnome.Settings.desktop']
+previous_defaults = ['org.saffroncore.Ask.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop',
+                     'org.saffroncore.Welcome.desktop', 'org.saffroncore.SystemUpdate.desktop']
+if force or old['favorite-apps'] == previous_defaults:
+    shell.set_strv('favorite-apps', favorites)
+extensions = [item for item in old['enabled-extensions'] if item != 'dash-to-dock@micxgx.gmail.com']
+if force and 'saffroncore@saffroncore.local' not in extensions:
+    extensions.append('saffroncore@saffroncore.local')
+shell.set_strv('enabled-extensions', extensions)
+Gio.Settings.sync()

@@ -1,4 +1,4 @@
-SAFFRON — PASSWORD REJECTED, NO ISO REQUIRED
+SAFFRONCORE — PASSWORD REJECTED, NO ISO REQUIRED
 
 A wrong-password message does not by itself identify a BIOS problem. First
 check Caps Lock and the keyboard layout selected on the login screen.
@@ -13,7 +13,7 @@ From its Terminal, replace YOUR_USERNAME with the login name of the account:
 Type a new password twice. It will not appear on screen. These commands keep
 your files. The new recovery package also provides the equivalent helper:
 
-  sudo saffron-account-repair YOUR_USERNAME
+  sudo saffroncore-account-repair YOUR_USERNAME
 
 IF YOU CANNOT AUTHENTICATE TO ANY ACCOUNT
 
@@ -21,7 +21,7 @@ Use the installed system's GRUB boot menu. This is separate from the Acer BIOS
 and does not require booting an ISO or installing this update package first.
 
 1. Restart. Tap Esc just after the Acer logo to show GRUB; on a Legacy BIOS
-   installation, holding Shift may show it. Select the normal Saffron entry.
+   installation, holding Shift may show it. Select the normal SaffronCore entry.
 2. Press e to edit that entry for this one boot.
 3. Find the line starting with linux (not initrd). Keep the existing root=...
    and other disk arguments. Remove quiet and splash, change ro to rw, and
@@ -59,4 +59,4 @@ If no GRUB menu appears, editing is password-protected, or the shell does not
 appear, report that exact screen/error. These steps cannot bypass an unknown
 disk-encryption or firmware password.
 
-After login works, install the recovery .deb and use Saffron System Update.
+After login works, install the recovery .deb and use SaffronCore System Update.

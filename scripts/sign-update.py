@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packages/saffron-recovery-update/root/usr/share/saffron-recovery-update'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packages/saffroncore-recovery-update/root/usr/share/saffroncore-recovery-update'))
 from online import FIELDS, package_url, verify_catalog
 
 
@@ -34,8 +34,8 @@ def main():
     release = None
     if not args.renew:
         package_url(args.url)
-        if field('Package') != 'saffron-recovery-update' or field('Architecture') != 'all':
-            parser.error('Expected a complete saffron-recovery-update all-architecture .deb')
+        if field('Package') != 'saffroncore-recovery-update' or field('Architecture') != 'all':
+            parser.error('Expected a complete saffroncore-recovery-update all-architecture .deb')
         release = dict(channel=args.channel, sequence=args.sequence, version=field('Version'), architecture='all',
                        size=args.package.stat().st_size, sha256=hashlib.sha256(args.package.read_bytes()).hexdigest(),
                        url=args.url, status=args.status)
@@ -54,7 +54,7 @@ def main():
         if release:
             releases.append(release)
         expires = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=90)).isoformat()
-        lines = ['SAFFRON-RELEASES 2', 'sequence\t' + str(args.sequence), 'expires\t' + expires,
+        lines = ['SAFFRONCORE-RELEASES 2', 'sequence\t' + str(args.sequence), 'expires\t' + expires,
                  '# release\t' + '\t'.join(FIELDS)]
         lines += ['release\t' + '\t'.join(str(item[key]) for key in FIELDS) for item in releases]
         payload = ('\n'.join(lines) + '\n').encode()

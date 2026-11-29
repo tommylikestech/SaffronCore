@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Ask SaffronCore
+Comment=Send a request to your web browser
+Exec=saffroncore-compass
+Icon=saffroncore-compass
+Terminal=false
+Type=Application
+Categories=Utility;
+Keywords=ask;search;web;browser;

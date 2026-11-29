@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Orbit · SaffronCore</name>
+    <filename>/usr/share/backgrounds/saffroncore/orbit.svg</filename>
+    <filename-dark>/usr/share/backgrounds/saffroncore/orbit.svg</filename-dark>
+    <options>zoom</options><pcolor>#0d142c</pcolor><scolor>#0d142c</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Solstice · SaffronCore</name>
+    <filename>/usr/share/backgrounds/saffroncore/solstice.svg</filename>
+    <filename-dark>/usr/share/backgrounds/saffroncore/solstice.svg</filename-dark>
+    <options>zoom</options>
+    <pcolor>#17121f</pcolor><scolor>#17121f</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Daybreak · SaffronCore</name>
+    <filename>/usr/share/backgrounds/saffroncore/daybreak.svg</filename>
+    <options>zoom</options>
+    <pcolor>#f1d4b8</pcolor><scolor>#f1d4b8</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Cinder · SaffronCore</name>
+    <filename>/usr/share/backgrounds/saffroncore/cinder.svg</filename>
+    <options>zoom</options>
+    <pcolor>#0b0f13</pcolor><scolor>#202a30</scolor>
+  </wallpaper>
+</wallpapers>

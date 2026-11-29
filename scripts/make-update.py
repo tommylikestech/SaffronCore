@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a single Bash update file from a reviewed Saffron desktop package."""
+"""Create a single Bash update file from a reviewed SaffronCore desktop package."""
 import argparse
 import base64
 import hashlib
@@ -17,16 +17,16 @@ args = parser.parse_args()
 package = args.package.resolve()
 def field(name):
     return subprocess.check_output(['dpkg-deb', '-f', str(package), name], text=True).strip()
-if field('Package') != 'saffron-desktop' or field('Architecture') != 'all':
-    parser.error('Expected an architecture-independent saffron-desktop package')
+if field('Package') != 'saffroncore-desktop' or field('Architecture') != 'all':
+    parser.error('Expected an architecture-independent saffroncore-desktop package')
 version = field('Version')
 if not re.fullmatch(r'[0-9][0-9A-Za-z.+:~\-]*', version):
     parser.error('Invalid Debian version')
 payload = package.read_bytes()
 template = Path(__file__).with_name('update-local.sh.in').read_text()
 content = template.replace('@VERSION@', version).replace('@SHA256@', hashlib.sha256(payload).hexdigest())
-embedded = "    base64 --decode > \"$PACKAGE\" <<'SAFFRON_DEB_BASE64'\n"
-embedded += base64.encodebytes(payload).decode().rstrip() + '\nSAFFRON_DEB_BASE64'
+embedded = "    base64 --decode > \"$PACKAGE\" <<'SAFFRONCORE_DEB_BASE64'\n"
+embedded += base64.encodebytes(payload).decode().rstrip() + '\nSAFFRONCORE_DEB_BASE64'
 content = content.replace('@UNPACK_PAYLOAD@', embedded)
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(content, newline='\n')
@@ -35,22 +35,22 @@ subprocess.run(['bash', '-n', str(args.output)], check=True)
 checksum = hashlib.sha256(args.output.read_bytes()).hexdigest()
 args.output.with_name(args.output.name + '.sha256').write_text(f'{checksum}  {args.output.name}\n')
 print(f'Created {args.output} ({args.output.stat().st_size:,} bytes)')
-print(f'Contains saffron-desktop {version}; SHA-256 {checksum}')
+print(f'Contains saffroncore-desktop {version}; SHA-256 {checksum}')
 
 if args.bundle:
     folder = args.bundle.resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    package_name = f'saffron-desktop_{version}_all.deb'
+    package_name = f'saffroncore-desktop_{version}_all.deb'
     shutil.copyfile(package, folder / package_name)
     external = template.replace('@VERSION@', version).replace('@SHA256@', hashlib.sha256(payload).hexdigest())
     external = external.replace('@UNPACK_PAYLOAD@', f'    cp -- "$SCRIPT_DIR/{package_name}" "$PACKAGE"')
-    (folder / 'install-saffron.sh').write_text(external, newline='\n')
+    (folder / 'install-saffroncore.sh').write_text(external, newline='\n')
     for name in ('INSTALL.sh', 'CHECK.sh', 'DIAGNOSE.sh', 'README.txt'):
         shutil.copyfile(Path(__file__).with_name('update-bundle') / name, folder / name)
     shutil.copyfile(Path(__file__).resolve().parent.parent / 'LICENSE', folder / 'LICENSE')
     contents = subprocess.check_output(['dpkg-deb', '--contents', str(package)], text=True)
     (folder / 'PACKAGE-FILES.txt').write_text(contents, newline='\n')
-    expected = {package_name, 'install-saffron.sh', 'INSTALL.sh', 'CHECK.sh', 'DIAGNOSE.sh',
+    expected = {package_name, 'install-saffroncore.sh', 'INSTALL.sh', 'CHECK.sh', 'DIAGNOSE.sh',
                 'README.txt', 'LICENSE', 'PACKAGE-FILES.txt', 'SHA256SUMS'}
     unexpected = {p.name for p in folder.iterdir()} - expected
     if unexpected:

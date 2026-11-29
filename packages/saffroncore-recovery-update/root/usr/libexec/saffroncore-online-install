@@ -1,0 +1,120 @@
+#!/usr/bin/python3 -I
+"""Reverify the release list, update Debian, and stage SaffronCore for restart."""
+import hashlib
+import os
+import fcntl
+import stat
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+sys.path.insert(0, '/usr/share/saffroncore-recovery-update')
+from online import verify_catalog, select_release, newer, LIMIT, CATALOG_LIMIT
+from package_updates import platform_check, upgrade_packages, ENV
+
+os.environ.clear()
+os.environ.update(ENV)
+STATE = Path('/var/lib/saffroncore-offline-update')
+LOG = Path('/var/log/saffroncore-offline-update.log')
+
+
+def atomic(path, value):
+    fd, name = tempfile.mkstemp(prefix='.sequence-', dir=path.parent)
+    with os.fdopen(fd, 'w') as output:
+        output.write(str(value) + '\n'); output.flush(); os.fsync(output.fileno())
+    os.replace(name, path)
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def stage(source, target):
+    for name, maximum in [('releases.txt', CATALOG_LIMIT), ('channel.txt', 16), ('update.deb', LIMIT)]:
+        fd = os.open(source / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as incoming:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise ValueError('Update input must be a regular file.')
+            content = incoming.read(maximum + 1)
+        if len(content) > maximum:
+            raise ValueError('Oversized update input.')
+        (target / name).write_bytes(content)
+    catalog = verify_catalog((target / 'releases.txt').read_bytes())
+    meta = select_release(catalog, (target / 'channel.txt').read_text().strip())
+    if meta is None:
+        raise ValueError('The selected channel has no active release.')
+    highest = STATE / 'online-sequence'
+    previous_catalog = STATE / 'catalog-sequence'
+    if ((highest.exists() and meta['sequence'] <= int(highest.read_text()))
+            or (previous_catalog.exists() and catalog['sequence'] < int(previous_catalog.read_text()))):
+        raise ValueError('This online update has already been applied or is older than an accepted update.')
+    package = target / 'update.deb'
+    if package.stat().st_size != meta['size'] or hashlib.sha256(package.read_bytes()).hexdigest() != meta['sha256']:
+        raise ValueError('Downloaded package checksum mismatch.')
+    for field, expected in [('Package', meta['package']), ('Version', meta['version']), ('Architecture', 'all')]:
+        actual = subprocess.check_output(['dpkg-deb', '-f', str(package), field], text=True).strip()
+        if actual != expected:
+            raise ValueError('Unexpected package ' + field)
+    current = subprocess.check_output(['dpkg-query', '-W', '-f=${Version}', meta['package']], text=True).strip()
+    if not newer(meta['version'], current):
+        raise ValueError('The installed updater is already this version or newer.')
+    return meta, package
+
+
+def install_plan(package, name):
+    plan = subprocess.check_output(['apt-get', '--simulate', '--no-remove', 'install', str(package)], text=True)
+    for line in plan.splitlines():
+        parts = line.split()
+        if parts and parts[0] in ('Inst', 'Conf', 'Remv') and (parts[0] == 'Remv' or parts[1].split(':')[0] != name):
+            raise ValueError('The SaffronCore package needs dependency repairs. Check the update log before retrying.')
+
+
+def main():
+    if os.geteuid() != 0 or len(sys.argv) != 2:
+        raise ValueError('Administrator authentication and an update folder or --packages-only are required.')
+    source = None if sys.argv[1] == '--packages-only' else Path(sys.argv[1])
+    with open('/run/lock/saffroncore-online-install.lock', 'w') as lock, open('/run/lock/saffroncore-offline-update.lock', 'w') as offline_lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(offline_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        platform_check()
+        if any(os.path.lexists(path) for path in ('/system-update', '/etc/system-update')):
+            raise ValueError('An offline update is already scheduled. Finish or cancel it first.')
+        STATE.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='saffroncore-online-', dir='/var/tmp') as temp:
+            meta, package = stage(source, Path(temp)) if source else (None, None)
+            # All untrusted input is checked before APT makes any change.
+            if package:
+                install_plan(package, meta['package'])
+            fd = os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'a') as log:
+                os.fchmod(log.fileno(), 0o600)
+                message = upgrade_packages(log)
+                if package:
+                    install_plan(package, meta['package'])
+                    result = subprocess.run(['dpkg', '--force-confold', '--install', str(package)],
+                                            stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+                    if result.returncode:
+                        raise RuntimeError('Debian updates finished, but the SaffronCore updater installation failed. Check the update log.')
+                    # The child prepare command uses this same lock.
+                    fcntl.flock(offline_lock, fcntl.LOCK_UN)
+                    result = subprocess.run(['/usr/libexec/saffroncore-offline-update', 'prepare'],
+                                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    log.write(result.stdout); log.flush(); os.fsync(log.fileno())
+                    if result.returncode:
+                        raise RuntimeError('Debian updates finished and the SaffronCore updater was installed, '
+                                           'but restart preparation failed. Open System Update to prepare it again. ' + result.stdout.strip())
+                    atomic(STATE / 'online-sequence', meta['sequence'])
+                    atomic(STATE / 'catalog-sequence', meta['catalog_sequence'])
+                    message += '\nSaffronCore is prepared. Save your work and restart to finish its desktop update.'
+                else:
+                    message += '\nNo SaffronCore build was installed. Save your work and restart to use any updated kernel/services.'
+                print(message)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print('Update stopped:', error, file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=SaffronCore Update Result
+Exec=saffroncore-system-update --result
+Icon=system-software-update
+Terminal=false
+Type=Application
+OnlyShowIn=GNOME;
+NoDisplay=true

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+    --prepare) action=prepare ;;
+    --restart) action=prepare-reboot ;;
+    --cancel) action=cancel ;;
+    --firmware) action=firmware ;;
+    --report) exec /usr/libexec/saffroncore-offline-update hardware ;;
+    --status) exec /usr/libexec/saffroncore-offline-update status ;;
+    --log) action=log ;;
+    ''|--result) exec /usr/bin/python3 /usr/share/saffroncore-recovery-update/app.py "$@" ;;
+    *) echo 'Use --restart, --prepare, --cancel, --firmware, --report, --status or --log.' >&2; exit 2 ;;
+esac
+if [ "$(id -u)" = 0 ]; then
+    exec /usr/libexec/saffroncore-offline-update "$action"
+fi
+exec /usr/bin/pkexec /usr/libexec/saffroncore-offline-update "$action"

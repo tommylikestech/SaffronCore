@@ -5,18 +5,18 @@ from pathlib import Path
 for folder in ('boot/grub', 'isolinux', 'syslinux'):
     for path in Path(folder).glob('*.cfg'):
         text = path.read_text()
-        text = text.replace('Debian GNU/Linux', 'Saffron Version 1').replace('Debian Live', 'Saffron Version 1')
-        text = text.replace('Live system', 'Start Saffron').replace('live system', 'Start Saffron')
+        text = text.replace('Debian GNU/Linux', 'SaffronCore Version 1 First Release').replace('Debian Live', 'SaffronCore Version 1 First Release')
+        text = text.replace('Live system', 'Start SaffronCore').replace('live system', 'Start SaffronCore')
         text = text.replace('play 960 440 1 0 4 440 1', '# Silent boot menu')
         path.write_text(text)
 theme = Path('boot/grub/live-theme/theme.txt')
 if theme.exists():
     theme.write_text('\n'.join('title-text: ""' if line.startswith('title-text:') else line for line in theme.read_text().splitlines()) + '\n')
-Path('SAFFRON.txt').write_text(
-    'Saffron Version 1 — Generic x86-64\n'
+Path('SAFFRONCORE.txt').write_text(
+    'SaffronCore Version 1 First Release — Generic x86-64\n'
     'Based on Debian 13 / GNOME 48. Supports Intel and AMD CPUs.\n'
-    'Boot this USB, explore the desktop, and use Install Saffron when ready.\n'
-    'The live account is saffron, password live. Installation creates your own account.\n'
+    'Boot this USB, explore the desktop, and use Install SaffronCore when ready.\n'
+    'The live account is saffroncore, password live. Installation creates your own account.\n'
     'Live changes are temporary. Back up your files before installing.\n'
 )
 PY

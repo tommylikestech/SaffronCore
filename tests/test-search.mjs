@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rankMatches} from '../packages/saffron-desktop/root/usr/share/gnome-shell/extensions/saffron@saffron.local/search.js';
+import {rankMatches} from '../packages/saffroncore-desktop/root/usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/search.js';
 
 const apps = [
     {title: 'Calculator Plus', detail: 'Scientific tools'},

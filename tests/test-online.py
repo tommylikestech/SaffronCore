@@ -16,7 +16,7 @@ from unittest.mock import patch
 import urllib.request
 
 root = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('online', root / 'packages/saffron-recovery-update/root/usr/share/saffron-recovery-update/online.py')
+spec = importlib.util.spec_from_file_location('online', root / 'packages/saffroncore-recovery-update/root/usr/share/saffroncore-recovery-update/online.py')
 online = importlib.util.module_from_spec(spec); spec.loader.exec_module(online)
 
 
@@ -34,7 +34,7 @@ class TrustTests(unittest.TestCase):
                               sha256='0' * 64, url='https://updates.example.test/test.deb', status='active')]
 
     def signed(self):
-        lines = ['SAFFRON-RELEASES 2', 'sequence\t9', 'expires\t' + self.expires]
+        lines = ['SAFFRONCORE-RELEASES 2', 'sequence\t9', 'expires\t' + self.expires]
         lines += ['release\t' + '\t'.join(str(r[f]) for f in online.FIELDS) for r in self.releases]
         data = ('\n'.join(lines) + '\n').encode()
         (self.folder / 'payload').write_bytes(data)
@@ -57,7 +57,7 @@ class TrustTests(unittest.TestCase):
         self.assertIsNone(online.select_release(self.verify(), 'testing'))
 
     def test_tamper_and_unsigned(self):
-        data = self.signed().replace(b'1.2.5-1', b'1.2.9-1')
+        data = self.signed().replace(b'1.2.5-1', b'1.2.10-1')
         with self.assertRaisesRegex(ValueError, 'signature'): online.verify_catalog(data, self.public)
         with self.assertRaisesRegex(ValueError, 'signature'): online.verify_catalog(b'no signature', self.public)
 

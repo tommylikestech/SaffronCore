@@ -3,7 +3,7 @@ import pathlib
 import unittest
 from unittest.mock import patch
 
-module_path = pathlib.Path(__file__).resolve().parents[1] / 'packages/saffron-desktop/root/usr/share/saffron/hardware.py'
+module_path = pathlib.Path(__file__).resolve().parents[1] / 'packages/saffroncore-desktop/root/usr/share/saffroncore/hardware.py'
 spec = importlib.util.spec_from_file_location('hardware', module_path)
 hardware = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hardware)
@@ -28,7 +28,7 @@ class HardwareTests(unittest.TestCase):
         self.assertEqual(self.facts('VirtualCPU')['vendor'], 'VirtualCPU')
 
     def test_missing_command_does_not_crash_dashboard(self):
-        self.assertEqual(hardware.command(['/no/such/saffron-command']), 'Unavailable')
+        self.assertEqual(hardware.command(['/no/such/saffroncore-command']), 'Unavailable')
 
 
 if __name__ == '__main__':

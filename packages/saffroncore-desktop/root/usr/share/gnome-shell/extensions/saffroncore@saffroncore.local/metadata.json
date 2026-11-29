@@ -1,0 +1,9 @@
+{
+  "uuid": "saffroncore@saffroncore.local",
+  "name": "SaffronCore Desktop",
+  "description": "SaffronCore's app library, shelf, desktop cards, personalized greeter and productivity surfaces.",
+  "shell-version": ["48"],
+  "version": 3,
+  "settings-schema": "org.gnome.shell.extensions.saffroncore",
+  "session-modes": ["user", "unlock-dialog", "gdm"]
+}

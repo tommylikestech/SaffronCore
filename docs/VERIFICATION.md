@@ -1,7 +1,7 @@
 # Verification records
 
-The current release is [Saffron 1.1](VERIFICATION-1.1.md), including the Compass, Spaces, Focus and Home checks. Consult that record for the exact image and completed installation tests.
+The current release is **SaffronCore Version 1 First Release**. Use the [current verification report](VERIFICATION-SIGNATURE.md) for completed checks, tested environments and limitations.
 
-The preserved [Saffron 1.0 record](VERIFICATION-1.0.md) applies to the original image in `out/`.
+Earlier verification reports describe legacy previews. They are historical evidence, not a claim that the latest ISO or a physical Acer was tested by those earlier runs. See [name migration](NAME-MIGRATION.md) for preserved boot-path and signed-history identities.
 
 Physical laptop checks are in [LAPTOP-TEST.md](LAPTOP-TEST.md).
