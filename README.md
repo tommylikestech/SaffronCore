@@ -4,9 +4,11 @@ A quiet, minimalist desktop built on Debian 13 and GNOME 48 for 64-bit Intel and
 
 **Experimental. Use at your own risk. USB updates are recommended; OTA updates may not work.** Back up before installation or updating. Saffron is provided without warranty. To the extent permitted by law, its authors are not responsible for data loss, boot failure or a bricked device. Read [RISK-NOTICE.txt](RISK-NOTICE.txt).
 
+![Saffron Home in the final live image](docs/screenshots/home.png)
+
 ## Install or update
 
-- **Existing Saffron:** copy `saffron-recovery-update_1.2.0-1_all.deb` from this private repository's Version One release onto an ordinary USB. Copy it to the laptop's Downloads folder, then run `sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.0-1_all.deb`. Open **Saffron System Update → Restart & install**. No ISO boot is needed. [Complete instructions](docs/recovery/START-HERE.txt).
+- **Existing Saffron:** download `Saffron-Version-One-USB.zip` and extract every file. It contains the complete updater and guides. Copy `saffron-recovery-update_1.2.0-1_all.deb` to the laptop's Downloads folder, then run `sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.0-1_all.deb`. Open **Saffron System Update → Restart & install**. An ordinary USB can carry these files; no ISO boot is needed. [Complete instructions](docs/recovery/START-HERE.txt).
 - **Fresh installation:** write `saffron-one-generic-amd64.iso` to an 8 GB or larger USB using an ISO imaging tool. This erases that USB. Boot it, try the desktop, then choose **Install Saffron**. Review the selected disk and partitions carefully. The live account is `saffron`, password `live`; the installed account uses the password you choose.
 - **Private OTA test:** choose **Online updates → Testing** in System Update. Testing and Stable have separate signed feeds. GitHub access is required while the repository is private. [Private testing instructions](docs/PRIVATE-OTA.md).
 - **Password rejected:** use the [local account recovery guide](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
