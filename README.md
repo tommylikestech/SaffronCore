@@ -8,12 +8,12 @@ A quiet, minimalist desktop built on Debian 13 and GNOME 48 for 64-bit Intel and
 
 ## Install or update
 
-- **Existing Saffron:** download `Saffron-Version-One-USB.zip` and extract every file. It contains the complete updater and guides. Copy `saffron-recovery-update_1.2.5-1_all.deb` to the laptop's Downloads folder, then run `sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.5-1_all.deb`. Open **Saffron System Update → Restart & install**. An ordinary USB can carry these files; no ISO boot is needed. [Complete instructions](docs/recovery/START-HERE.txt).
+- **Existing Saffron:** download `Saffron-Version-One-USB.zip` and extract every file. It contains the complete updater and guides. Copy `saffron-recovery-update_1.2.7-1_all.deb` to the laptop's Downloads folder, then run `sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.7-1_all.deb`. Open **Saffron System Update → Restart & install**. An ordinary USB can carry these files; no ISO boot is needed. [Complete instructions](docs/recovery/START-HERE.txt).
 - **Fresh installation:** write `saffron-one-generic-amd64.iso` to an 8 GB or larger USB using an ISO imaging tool. This erases that USB. Boot it, try the desktop, then choose **Install Saffron**. Review the selected disk and partitions carefully. The live account is `saffron`, password `live`; the installed account uses the password you choose.
-- **Online updates:** choose **Online updates → Testing** in System Update. One signed HTTPS `releases.txt` lists all releases; Testing and Stable remain separate. The same update button refreshes and upgrades Debian packages, even when Saffron is current. No GitHub API calls are used. The private HTTPS hosting URL still needs to be configured; Debian-only and USB updates work without it. [Setup and testing instructions](docs/PRIVATE-OTA.md).
+- **Online updates:** choose **Online updates → Testing** in System Update. One signed HTTPS `releases.txt` lists all releases; Testing and Stable remain separate. The same update button refreshes and upgrades Debian packages, even when Saffron is current. The private raw-file URL is preconfigured; enter a GitHub token with repository Contents read access. Files are fetched directly from `raw.githubusercontent.com`, with no GitHub API calls. [Setup and testing instructions](docs/PRIVATE-OTA.md).
 - **Password rejected:** use the [local account recovery guide](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
 
-The product is called **Saffron Version 1**. This maintenance build uses internal versions 1.2.5 / 1.2.5-1 to upgrade correctly from earlier previews and tests. The generic `amd64` image supports Intel and AMD x86-64 processors; 32-bit PCs are unsupported.
+The product is called **Saffron Version 1**. This maintenance build uses internal versions 1.2.7 / 1.2.7-1 to upgrade correctly from earlier previews and tests. The generic `amd64` image supports Intel and AMD x86-64 processors; 32-bit PCs are unsupported.
 
 ## Everyday features
 

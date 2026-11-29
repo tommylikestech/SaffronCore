@@ -3,7 +3,7 @@
 # Copy it into /tmp/ota again after reboot, since /tmp is cleared at boot.
 set -euo pipefail
 helper=/usr/libexec/saffron-online-install
-expected=${2:-1.2.6}
+expected=${2:-1.2.8}
 case ${1:?prepare or verify} in
 prepare)
     before=$(dpkg-query -W -f='${Version}' saffron-recovery-update)

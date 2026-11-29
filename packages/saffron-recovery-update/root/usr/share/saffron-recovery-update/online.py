@@ -158,7 +158,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--channel', choices=['testing', 'stable'], default='testing')
     parser.add_argument('--url', help='HTTPS URL of releases.txt')
-    parser.add_argument('--token-stdin', action='store_true', help='Optional hosting bearer token; never a GitHub API token')
+    parser.add_argument('--token-stdin', action='store_true', help='Private hosting access token, sent only to the release-list origin')
     parser.add_argument('--download', type=Path)
     args = parser.parse_args()
     import sys
