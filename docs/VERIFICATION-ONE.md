@@ -4,7 +4,7 @@ Validated on 2026-11-29 using disposable QEMU/KVM disks, SeaBIOS and OVMF with M
 
 | Check | Observed result |
 | --- | --- |
-| Final ISO | Every embedded file checksum passed. Final desktop/updater versions are 1.2.0 / 1.2.0-1; the updater files and pinned public key passed integrity checks. |
+| Final ISO | Both final BIOS and UEFI Secure Boot live sessions passed desktop smoke checks. Every embedded file checksum passed. Final desktop/updater versions are 1.2.0 / 1.2.0-1; the updater files and pinned public key passed integrity checks. |
 | Fresh BIOS and UEFI installations | Offline Calamares installations completed on empty virtual disks. Both booted from disk, accepted the chosen account password, retained locked root/no passwordless sudo, and passed installed-system checks. |
 | Secure Boot fallback | The installed UEFI disk booted with fresh Microsoft-key firmware variables, without a Saffron-specific boot entry. Secure Boot remained enabled and kernel lockdown was active. |
 | Existing EFI paths | A second real signed GRUB install preserved an existing fallback directory, unrelated EFI files and every Boot-variable hash. |
