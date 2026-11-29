@@ -1,15 +1,15 @@
 #!/bin/bash
-# Disposable installed VM only. Input is the actual GitHub download.
+# Disposable installed VM only. Input is a verified ordinary HTTPS download.
 # Copy it into /tmp/ota again after reboot, since /tmp is cleared at boot.
 set -euo pipefail
 helper=/usr/libexec/saffron-online-install
-expected=${2:-1.2.4}
+expected=${2:-1.2.6}
 case ${1:?prepare or verify} in
 prepare)
     before=$(dpkg-query -W -f='${Version}' saffron-recovery-update)
     before_desktop=$(dpkg-query -W -f='${Version}' saffron-desktop)
     mkdir -p /tmp/ota-bad
-    cp /tmp/ota/envelope.json /tmp/ota-bad/envelope.json
+    cp /tmp/ota/releases.txt /tmp/ota/channel.txt /tmp/ota-bad/
     printf damaged > /tmp/ota-bad/update.deb
     if "$helper" /tmp/ota-bad >/tmp/ota-reject.log 2>&1; then exit 1; fi
     grep -q 'checksum mismatch' /tmp/ota-reject.log

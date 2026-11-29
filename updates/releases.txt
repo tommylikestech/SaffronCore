@@ -1,0 +1,12 @@
+SAFFRON-RELEASES 2
+sequence	2026113002
+expires	2027-02-27T18:31:38.285960+00:00
+# release	channel	sequence	version	architecture	size	sha256	url	status
+release	stable	2026112901	1.2.0-1	all	120148	f8041edeb171f6a7b611c628c27e33aabdd5a5fca2ab451f10fe7f1dc154e5d7	packages/saffron-recovery-update_1.2.0-1_all.deb	active
+release	testing	2026112902	1.2.1-1	all	112080	4050f5031fef0600ffcd3d1ce9f1e270a06ddeda5fda68d7814ae4a02dc90c50	packages/saffron-recovery-update_1.2.1-1_all.deb	withdrawn
+release	testing	2026112903	1.2.2-1	all	112090	0deb70eea6c39ec8b8a34abd55c71c91bc12323f98eab3505918299377b3a4d1	packages/saffron-recovery-update_1.2.2-1_all.deb	withdrawn
+release	testing	2026112904	1.2.3-1	all	119952	e2530545d8e44453dec458cf2b74bb6ad9fc19d092d71172662ff027a7672f02	packages/saffron-recovery-update_1.2.3-1_all.deb	withdrawn
+release	testing	2026112905	1.2.4-1	all	120142	0f161ee3b3fbb4f3c60e2a1796a42846b39af83472b1177ad5bc48b946589a16	packages/saffron-recovery-update_1.2.4-1_all.deb	withdrawn
+release	stable	2026113001	1.2.5-1	all	122618	56eff295bdc35fcafe55362fc91fdd55d35b0eda92770bc6d31da1b2cab3257b	packages/saffron-recovery-update_1.2.5-1_all.deb	active
+release	testing	2026113002	1.2.6-1	all	122622	22e661c99eb9be6dc0e2f8a4c9a5e6962961e99de05098c36c72e99cf3ec1192	packages/saffron-recovery-update_1.2.6-1_all.deb	active
+signature	3bkwMgy6CnkY8fj376kcH+sNX/TD4JfPILDFd9Qhmbw/63cpubSgMHHVk8ruJYIL6jyKBnTwW9XJfzeGUhGJBg==

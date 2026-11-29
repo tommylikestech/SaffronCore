@@ -1,4 +1,4 @@
-# Saffron · Version One
+# Saffron · Version 1
 
 A quiet, minimalist desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs. Original Paper, Cloud and Night scenes, rounded native controls, frosted shell surfaces, a compact dock and an uncluttered Home app give Saffron its own identity.
 
@@ -8,12 +8,12 @@ A quiet, minimalist desktop built on Debian 13 and GNOME 48 for 64-bit Intel and
 
 ## Install or update
 
-- **Existing Saffron:** download `Saffron-Version-One-USB.zip` and extract every file. It contains the complete updater and guides. Copy `saffron-recovery-update_1.2.0-1_all.deb` to the laptop's Downloads folder, then run `sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.0-1_all.deb`. Open **Saffron System Update → Restart & install**. An ordinary USB can carry these files; no ISO boot is needed. [Complete instructions](docs/recovery/START-HERE.txt).
+- **Existing Saffron:** download `Saffron-Version-One-USB.zip` and extract every file. It contains the complete updater and guides. Copy `saffron-recovery-update_1.2.5-1_all.deb` to the laptop's Downloads folder, then run `sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.5-1_all.deb`. Open **Saffron System Update → Restart & install**. An ordinary USB can carry these files; no ISO boot is needed. [Complete instructions](docs/recovery/START-HERE.txt).
 - **Fresh installation:** write `saffron-one-generic-amd64.iso` to an 8 GB or larger USB using an ISO imaging tool. This erases that USB. Boot it, try the desktop, then choose **Install Saffron**. Review the selected disk and partitions carefully. The live account is `saffron`, password `live`; the installed account uses the password you choose.
-- **Private OTA test:** choose **Online updates → Testing** in System Update. Testing and Stable have separate signed feeds. GitHub access is required while the repository is private. [Private testing instructions](docs/PRIVATE-OTA.md).
+- **Online updates:** choose **Online updates → Testing** in System Update. One signed HTTPS `releases.txt` lists all releases; Testing and Stable remain separate. The same update button refreshes and upgrades Debian packages, even when Saffron is current. No GitHub API calls are used. The private HTTPS hosting URL still needs to be configured; Debian-only and USB updates work without it. [Setup and testing instructions](docs/PRIVATE-OTA.md).
 - **Password rejected:** use the [local account recovery guide](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
 
-The product is called **Version One**. Internal package versions start at 1.2.0 to upgrade correctly from the earlier 1.0/1.1 previews. The generic `amd64` image supports Intel and AMD x86-64 processors; 32-bit PCs are unsupported.
+The product is called **Saffron Version 1**. This maintenance build uses internal versions 1.2.5 / 1.2.5-1 to upgrade correctly from earlier previews and tests. The generic `amd64` image supports Intel and AMD x86-64 processors; 32-bit PCs are unsupported.
 
 ## Everyday features
 
@@ -27,7 +27,7 @@ Intel and AMD microcode, Intel media drivers, Mesa graphics, Wi-Fi/audio firmwar
 
 Saffron includes **no Acer BIOS image** and does not flash firmware. The UEFI installer uses Debian's signed shim/GRUB chain with `grub-install --no-nvram`, preserves existing EFI fallback files, and records Boot-variable hashes before and after installation. It populates the fallback path only when it is empty. GRUB's normal menu remains visible for five seconds. Future Debian GRUB package updates are configured not to rewrite NVRAM or force replacement of the fallback loader.
 
-Preserving another operating system's fallback can mean the existing OS stays first. In that case an existing boot manager or the firmware's file picker must select `EFI/Saffron/shimx64.efi`. Saffron deliberately does not rearrange BootOrder. The updater changes desktop packages and the GRUB menu, not firmware or bootloader binaries.
+Preserving another operating system's fallback can mean the existing OS stays first. In that case an existing boot manager or the firmware's file picker must select `EFI/Saffron/shimx64.efi`. Saffron deliberately does not rearrange BootOrder. The USB payload updates the desktop and GRUB menu. Online Debian maintenance can also update kernels and bootloader files while reasserting the no-NVRAM/no-forced-fallback policy. No BIOS image is flashed.
 
 System Update offers an explicit **Restart into firmware settings** action where UEFI supports it. Software cannot guarantee access to malfunctioning firmware or repair an unknown Acer BIOS problem. The actual Acer Aspire 14 AI has not been physically tested here. [Boot policy and evidence](docs/BOOT-POLICY.md).
 
@@ -41,7 +41,9 @@ sudo bash scripts/build.sh
 
 Outputs are under `out/one/`: ISO, both Debian packages, SHA256SUMS, package manifest and build log. Set `SAFFRON_BUILD_DIR` to a dedicated Linux directory and `SAFFRON_OUTPUT_DIR` to change destinations. A reused live-build tree must be cleaned before rebuilding changed inputs. Debian's signed archives provide the base; this is a repeatable recipe, not a byte-identical reproducibility claim.
 
-The recovery package contains its complete desktop payload. OTA feeds are signed with an external Ed25519 private key; only the public key ships in the repository and OS. No credentials belong in source, images or update packages. See [private OTA maintenance](docs/PRIVATE-OTA.md) and [Version One verification](docs/VERIFICATION-ONE.md).
+The recovery package contains its complete desktop payload. `scripts/package-update-site.py` assembles `releases.txt` and every referenced package into a portable static hosting ZIP, checking the signature and hashes first. No server has to call GitHub on the client's behalf. OTA feeds are signed with an external Ed25519 private key; only the public key ships in the repository and OS. No credentials belong in source, images or update packages. See [update setup](docs/PRIVATE-OTA.md) and [current verification](docs/VERIFICATION-TEXT-UPDATES.md).
+
+For a package-only maintenance image, `scripts/refresh-live-image.py ORIGINAL.iso DESKTOP.deb UPDATER.deb OUTPUT.iso --workdir EMPTY-LINUX-DIRECTORY` refreshes the trusted existing ISO and replays its hybrid boot layout. Use the full live-build recipe above for Debian base, kernel or package-list changes. Both routes need fresh boot verification; the maintenance script retains its work directory for inspection.
 
 Earlier verification documents describe earlier preview releases. Only checks explicitly recorded in the Version One record apply to this build. Hardware-specific Wi-Fi, suspend, fingerprint and battery behavior require laptop testing.
 

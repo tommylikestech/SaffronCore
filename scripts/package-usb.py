@@ -17,7 +17,7 @@ filename=f'saffron-recovery-update_{version}_all.deb'
 files={filename:a.package.read_bytes(),'RISK-NOTICE.txt':(root/'RISK-NOTICE.txt').read_bytes(),
  'LOGIN-RECOVERY.txt':(root/'docs/recovery/LOGIN-RECOVERY.txt').read_bytes(),
  'PRIVATE-OTA.md':(root/'docs/PRIVATE-OTA.md').read_bytes(),
- 'START-HERE.txt':(root/'docs/recovery/START-HERE.txt').read_text().replace('saffron-recovery-update_1.2.0-1_all.deb',filename).encode()}
+ 'START-HERE.txt':re.sub(r'saffron-recovery-update_[0-9A-Za-z.+:~\-]+_all\.deb',filename,(root/'docs/recovery/START-HERE.txt').read_text()).encode()}
 files['INSTALL-USB.sh']=f'''#!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${{BASH_SOURCE[0]}}")"

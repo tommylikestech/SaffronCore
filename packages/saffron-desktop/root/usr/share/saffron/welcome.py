@@ -143,7 +143,7 @@ class Saffron(Adw.Application):
         sidebar.append(spacer)
         footer = box(spacing=7)
         margins(footer, 24)
-        footer.append(label('VERSION ONE', 'eyebrow'))
+        footer.append(label('VERSION 1', 'eyebrow'))
         footer.append(label('Intel + AMD · x86-64', 'footer'))
         footer.append(label('Built on Debian 13', 'footer'))
         footer.append(label('Experimental · use at your own risk', 'footer'))
@@ -259,7 +259,7 @@ class Saffron(Adw.Application):
             bottom.append(words)
             bottom.append(self.button('Install Saffron', lambda: self.launch(['calamares-install-debian']), True))
         else:
-            words.append(label('Saffron Version One', 'card-heading'))
+            words.append(label('Saffron Version 1', 'card-heading'))
             words.append(label('USB updates recommended. Online updates are experimental.', 'caption'))
             bottom.append(words)
             bottom.append(self.button('Software & updates', lambda: self.launch(['saffron-system-update'])))

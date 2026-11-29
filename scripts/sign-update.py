@@ -1,29 +1,72 @@
 #!/usr/bin/env python3
-"""Sign a static update envelope using the maintainer's external Ed25519 key."""
+"""Append a release to a signed, readable releases.txt without using any API."""
 import argparse
 import base64
 import datetime
 import hashlib
-import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packages/saffron-recovery-update/root/usr/share/saffron-recovery-update'))
+from online import FIELDS, package_url, verify_catalog
 
-p = argparse.ArgumentParser(description=__doc__)
-p.add_argument('package', type=Path); p.add_argument('output', type=Path)
-p.add_argument('--key', required=True, type=Path); p.add_argument('--url', required=True)
-p.add_argument('--channel', choices=['testing', 'stable'], required=True)
-p.add_argument('--sequence', type=int, required=True)
-a = p.parse_args()
-field = lambda name: subprocess.check_output(['dpkg-deb', '-f', str(a.package), name], text=True).strip()
-meta = {'schema': 1, 'channel': a.channel, 'sequence': a.sequence, 'package': field('Package'),
-        'version': field('Version'), 'architecture': field('Architecture'), 'url': a.url,
-        'size': a.package.stat().st_size, 'sha256': hashlib.sha256(a.package.read_bytes()).hexdigest(),
-        'expires': (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=90)).isoformat()}
-payload = json.dumps(meta, sort_keys=True, separators=(',', ':')).encode()
-with tempfile.TemporaryDirectory() as temp:
-    f = Path(temp); (f / 'payload').write_bytes(payload)
-    subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(a.key), '-rawin', '-in', str(f / 'payload'), '-out', str(f / 'sig')], check=True)
-    envelope = {'payload': base64.b64encode(payload).decode(), 'signature': base64.b64encode((f / 'sig').read_bytes()).decode()}
-a.output.parent.mkdir(parents=True, exist_ok=True)
-a.output.write_text(json.dumps(envelope, indent=2) + '\n')
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('package', type=Path, nargs='?')
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--key', required=True, type=Path)
+    parser.add_argument('--url', help='Direct HTTPS .deb URL or packages/NAME.deb relative to releases.txt')
+    parser.add_argument('--channel', choices=['testing', 'stable'])
+    parser.add_argument('--sequence', type=int, required=True)
+    parser.add_argument('--history', type=Path, help='Previously signed releases.txt to retain')
+    parser.add_argument('--withdraw', action='append', default=[], metavar='CHANNEL:VERSION')
+    parser.add_argument('--status', choices=['active', 'withdrawn'], default='active')
+    parser.add_argument('--renew', action='store_true', help='Renew the signed history without appending a release')
+    args = parser.parse_args()
+    if args.renew and not args.history:
+        parser.error('--renew requires --history')
+    if not args.renew and not (args.package and args.url and args.channel):
+        parser.error('A package, --url and --channel are required to append a release')
+    def field(name):
+        return subprocess.check_output(['dpkg-deb', '-f', str(args.package), name], text=True).strip()
+    release = None
+    if not args.renew:
+        package_url(args.url)
+        if field('Package') != 'saffron-recovery-update' or field('Architecture') != 'all':
+            parser.error('Expected a complete saffron-recovery-update all-architecture .deb')
+        release = dict(channel=args.channel, sequence=args.sequence, version=field('Version'), architecture='all',
+                       size=args.package.stat().st_size, sha256=hashlib.sha256(args.package.read_bytes()).hexdigest(),
+                       url=args.url, status=args.status)
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        subprocess.run(['openssl', 'pkey', '-in', str(args.key), '-pubout', '-out', str(folder / 'public')], check=True, capture_output=True)
+        releases = []
+        if args.history:
+            prior = verify_catalog(args.history.read_bytes(), folder / 'public', allow_expired=True)
+            if args.sequence <= prior['sequence']:
+                parser.error('Sequence must be greater than the previous catalog sequence')
+            releases = prior['releases']
+        for item in releases:
+            if item['channel'] + ':' + item['version'] in args.withdraw:
+                item['status'] = 'withdrawn'
+        if release:
+            releases.append(release)
+        expires = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=90)).isoformat()
+        lines = ['SAFFRON-RELEASES 2', 'sequence\t' + str(args.sequence), 'expires\t' + expires,
+                 '# release\t' + '\t'.join(FIELDS)]
+        lines += ['release\t' + '\t'.join(str(item[key]) for key in FIELDS) for item in releases]
+        payload = ('\n'.join(lines) + '\n').encode()
+        (folder / 'payload').write_bytes(payload)
+        subprocess.run(['openssl', 'pkeyutl', '-sign', '-inkey', str(args.key), '-rawin',
+                        '-in', str(folder / 'payload'), '-out', str(folder / 'signature')], check=True)
+        data = payload + b'signature\t' + base64.b64encode((folder / 'signature').read_bytes()) + b'\n'
+        verify_catalog(data, folder / 'public')
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_bytes(data)
+        print('Signed release history:', args.output)
+
+
+if __name__ == '__main__':
+    main()

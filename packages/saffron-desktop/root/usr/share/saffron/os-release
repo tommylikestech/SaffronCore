@@ -1,7 +1,7 @@
-PRETTY_NAME="Saffron Version One"
+PRETTY_NAME="Saffron Version 1"
 NAME="Saffron"
 VERSION_ID="1"
-VERSION="Version One"
+VERSION="Version 1"
 VERSION_CODENAME=trixie
 ID=saffron
 ID_LIKE=debian

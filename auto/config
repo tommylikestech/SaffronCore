@@ -22,7 +22,7 @@ lb config noauto \
   --mirror-binary https://deb.debian.org/debian/ \
   --mirror-chroot-security https://security.debian.org/debian-security/ \
   --mirror-binary-security https://security.debian.org/debian-security/ \
-  --iso-application "Saffron Version One" \
+  --iso-application "Saffron Version 1" \
   --iso-publisher "Saffron Project" \
   --iso-volume "SAFFRON_ONE" \
   --image-name saffron-one-generic \

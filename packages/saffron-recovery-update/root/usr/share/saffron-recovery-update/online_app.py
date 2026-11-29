@@ -1,78 +1,119 @@
 #!/usr/bin/python3
-"""Private testing UI; credentials stay in this process's memory."""
+"""Native release-list and Debian package updater."""
 from pathlib import Path
+import json
+import os
 import subprocess
 import sys
 import threading
+import tempfile
+import urllib.parse
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio, GLib, Gtk
-from online import check, download
+from online import check, download, feed_url, newer, verify_catalog, https_url
 
 
 class Online(Adw.Application):
     def __init__(self):
         super().__init__(application_id='org.saffron.OnlineUpdate', flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.connect('activate', self.activate)
-        self.buttons = []
+        self.widgets = []
+        self.busy = False
+        self.settings = Path(GLib.get_user_config_dir()) / 'saffron-updates' / 'settings.json'
 
     def activate(self, *_):
-        window = Adw.ApplicationWindow(application=self, title='Online updates · experimental', default_width=620, default_height=630)
+        try:
+            settings = json.loads(self.settings.read_text())
+            if not isinstance(settings, dict):
+                settings = {}
+        except (OSError, ValueError):
+            settings = {}
+        window = Adw.ApplicationWindow(application=self, title='Saffron Version 1 · Updates', default_width=660, default_height=720)
+        window.connect('close-request', lambda *_: self.busy)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(Adw.HeaderBar())
         scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for side in ('top', 'bottom', 'start', 'end'):
             getattr(content, 'set_margin_' + side)(28)
-        content.append(Gtk.Label(label='Try it here first', xalign=0, css_classes=['title-1']))
-        content.append(Gtk.Label(label='Testing has its own signed feed. Stable users do not receive testing builds. This repository is private, so only accounts with access can download. USB updates are recommended; OTA may not work.', wrap=True, xalign=0))
+        def label(text, **kwargs):
+            widget = Gtk.Label(label=text, wrap=True, xalign=0, **kwargs)
+            content.append(widget)
+            return widget
+        label('Keep Saffron up to date', css_classes=['title-1'])
+        label('One update action checks the signed release list and updates your Debian packages. USB is recommended for Saffron builds; online updates are experimental and may not work.')
         self.channel = Gtk.DropDown.new_from_strings(['Testing', 'Stable'])
+        self.channel.set_selected(1 if settings.get('channel') == 'stable' else 0)
         content.append(self.channel)
-        content.append(Gtk.Label(label='Private GitHub token · Contents: read for this repository', wrap=True, xalign=0))
+        label('Testing stays separate from Stable. A testing release is never promoted automatically.', css_classes=['caption'])
+        label('HTTPS release list · releases.txt')
+        self.url = Gtk.Entry(placeholder_text='https://your-update-host/releases.txt', text=str(settings.get('url', feed_url())))
+        content.append(self.url)
+        label('Optional private-host access token')
         self.token = Gtk.PasswordEntry(show_peek_icon=True)
         content.append(self.token)
-        content.append(Gtk.Label(label='Kept in memory only. Sent only to api.github.com. Never saved in settings, logs or the downloaded update.', wrap=True, xalign=0, css_classes=['caption']))
-        self.message = Gtk.Label(label='Check for an update when you are ready.', wrap=True, xalign=0, selectable=True)
-        content.append(self.message)
-        for title, action in [('Check for update', 'check'), ('Download verified update', 'download'), ('Install & prepare restart', 'install')]:
+        label('Kept in memory only, sent only to the release-list host. No GitHub API requests.', css_classes=['caption'])
+        self.message = label('Choose a release list, or update Debian packages on their own.', selectable=True)
+        self.widgets = [self.channel, self.url, self.token]
+        for title, action in [('Check Saffron releases', 'check'), ('Update Saffron & Debian packages', 'update'), ('Update Debian packages only', 'packages')]:
             button = Gtk.Button(label=title)
+            if action == 'update':
+                button.add_css_class('suggested-action')
             button.connect('clicked', lambda _, a=action: self.start(a))
-            self.buttons.append(button); content.append(button)
-        self.buttons[-1].set_sensitive(False)
-        self.channel.connect('notify::selected', lambda *_: self.buttons[-1].set_sensitive(False))
-        content.append(Gtk.Label(label='Use at your own risk. No warranty. Back up and connect power first. Installing prepares an offline update; save your work and restart manually to finish.', wrap=True, xalign=0))
+            self.widgets.append(button); content.append(button)
+        label('Save your work and connect power first. Debian packages update now; a new Saffron desktop installs after you restart. Administrator authentication is required. Use at your own risk; no warranty.', css_classes=['caption'])
         scroll.set_child(content); box.append(scroll); window.set_content(box); window.present()
 
     def start(self, action):
         channel = ['testing', 'stable'][self.channel.get_selected()]
-        token = self.token.get_text().strip()
+        token, url = self.token.get_text().strip(), self.url.get_text().strip()
         destination = Path(GLib.get_user_cache_dir()) / 'saffron-update' / channel
-        for widget in self.buttons + [self.channel, self.token]:
+        self.busy = True
+        for widget in self.widgets:
             widget.set_sensitive(False)
-        self.message.set_text('Working…' if action != 'install' else 'Waiting for administrator authentication…')
+        self.message.set_text('Checking releases…' if action == 'check' else 'Checking and updating… Authentication may be requested. Package updates can take several minutes; keep this window open.')
         def work():
-            okay = False
             try:
-                if action == 'install':
-                    result = subprocess.run(['pkexec', '/usr/libexec/saffron-online-install', str(destination)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                    message = result.stdout.strip() or ('Authentication cancelled.' if result.returncode else 'Prepared. Save your work and restart.')
-                else:
-                    meta = download(channel, token, destination) if action == 'download' else check(channel, token)[0]
+                if action != 'packages':
+                    https_url(url)
+                    # Query strings can contain secrets; keep those URLs in memory only.
+                    if not urllib.parse.urlsplit(url).query:
+                        self.settings.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                        fd, name = tempfile.mkstemp(dir=self.settings.parent)
+                        with os.fdopen(fd, 'w') as output:
+                            json.dump({'url': url, 'channel': channel}, output)
+                        os.replace(name, self.settings)
+                argument = '--packages-only'
+                if action != 'packages':
+                    meta, data = check(channel, token, url)
                     current = subprocess.check_output(['dpkg-query', '-W', '-f=${Version}', 'saffron-recovery-update'], text=True).strip()
-                    newer = subprocess.run(['dpkg', '--compare-versions', meta['version'], 'gt', current]).returncode == 0
-                    message = (('Download verified. Ready to install.' if action == 'download' else 'An update is available.') if newer else 'You already have this version or a newer one.') + '\nChannel: ' + channel + '\nPackage: ' + meta['version']
-                    okay = newer and action == 'download'
-                GLib.idle_add(self.finish, message, okay)
+                    available = meta is not None and newer(meta['version'], current)
+                    if action == 'check':
+                        history = verify_catalog(data)['releases']
+                        rows = [r for r in history if r['channel'] == channel]
+                        message = ('Saffron ' + meta['version'] + ' is available.' if available else 'Saffron is current for this channel.')
+                        message += '\nDebian package updates are checked when you choose Update.\nRelease history (' + channel + '):\n'
+                        message += '\n'.join(r['version'] + ' · ' + r['status'] for r in rows) or 'No releases yet.'
+                        GLib.idle_add(self.finish, message)
+                        return
+                    if available:
+                        download(channel, token, destination, url)
+                        argument = str(destination)
+                result = subprocess.run(['pkexec', '/usr/libexec/saffron-online-install', argument],
+                                        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                message = result.stdout.strip() or ('Authentication cancelled.' if result.returncode else 'Update finished.')
+                GLib.idle_add(self.finish, message)
             except Exception as error:
-                GLib.idle_add(self.finish, str(error), False)
+                GLib.idle_add(self.finish, str(error) + '\nNo automatic fallback was used. You can still choose Debian packages only or use USB.')
         threading.Thread(target=work, daemon=True).start()
 
-    def finish(self, message, downloaded):
+    def finish(self, message):
+        self.busy = False
         self.message.set_text(message)
-        for widget in self.buttons + [self.channel, self.token]:
+        for widget in self.widgets:
             widget.set_sensitive(True)
-        self.buttons[-1].set_sensitive(downloaded)
         return False
 
 

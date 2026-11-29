@@ -10,7 +10,7 @@ strings:
   shortProductName: Saffron
   version: 'One'
   shortVersion: 'One'
-  versionedName: Saffron Version One — use at your own risk
+  versionedName: Saffron Version 1 — use at your own risk
   shortVersionedName: Saffron One
   bootloaderEntryName: Saffron
   productUrl: https://www.debian.org/

@@ -1,4 +1,4 @@
-SAFFRON VERSION ONE — USB UPDATE (RECOMMENDED)
+SAFFRON VERSION 1 — USB UPDATE (RECOMMENDED)
 
 Use at your own risk. Experimental; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
@@ -9,10 +9,10 @@ This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the Saffron laptop. No bootable USB or BIOS change is
 needed. It includes the entire Saffron Version One desktop payload.
 
-1. Put saffron-recovery-update_1.2.0-1_all.deb in the laptop's Downloads folder.
+1. Put saffron-recovery-update_1.2.5-1_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.0-1_all.deb
+   sudo dpkg -i ~/Downloads/saffron-recovery-update_1.2.5-1_all.deb
 
 3. Open "Saffron System Update" in the app menu. Save your work and connect
    the charger, then choose "Restart & install" and authenticate.
@@ -65,8 +65,14 @@ installation is not an atomic filesystem rollback.
 
 PRIVATE OTA TESTING
 
-Open Saffron System Update, then Online updates. Choose Testing and use a
-GitHub token with Contents: read for tommylikestech/saffron. Check, download,
-then Install & prepare restart. Save work and restart manually. Stable has
-a separate signed feed. Testing builds are never promoted automatically.
-The token is kept in memory only. See docs/PRIVATE-OTA.md in the repository.
+Open Saffron System Update, then Online updates. Choose Testing and enter
+the HTTPS URL of your signed releases.txt. No GitHub API is used. The same
+"Update Saffron & Debian packages" action checks the text file, downloads a
+new Saffron build if available, refreshes Debian package lists and upgrades
+installed Debian packages. Save work before starting; package updates run
+now. Restart manually afterward to finish any staged Saffron desktop update.
+Stable never receives Testing automatically. Private static hosting still
+needs to be configured; the GitHub repository has not been made public.
+"Update Debian packages only" works even without a Saffron release host.
+USB updates do not require an online feed or automatically run APT upgrades.
+See PRIVATE-OTA.md included in the USB bundle for hosting and release steps.
