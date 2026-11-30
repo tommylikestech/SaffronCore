@@ -24,6 +24,8 @@ Both ZIPs passed archive integrity, exact file-list and per-file SHA-256 checks.
 
 The physical Acer Aspire 14 AI has not been tested. These VM checks cannot guarantee Acer firmware access, Wi-Fi, sleep, fingerprint support or battery behavior. Updates are not atomic disk snapshots. USB remains recommended and online updates remain experimental.
 
-![The actual update button completed Debian maintenance while SaffronCore was current](screenshots/text-file-updates.png)
+Historical screenshots from the private-host test; see the [current gallery](SCREENSHOTS.md) for the public SaffronCore 1.1 updater.
 
-![Final updater with the private raw-file URL preconfigured](screenshots/private-file-updates.png)
+![Historical test: the update button completed Debian maintenance](screenshots/archive/text-file-updates.png)
+
+![Historical test: the updater with the private raw-file URL preconfigured](screenshots/archive/private-file-updates.png)

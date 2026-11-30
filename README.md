@@ -6,7 +6,9 @@ A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs.
 
 **Experimental. Use at your own risk. USB updates are recommended; OTA updates may not work.** Back up before installation or updating. SaffronCore is provided without warranty. To the extent permitted by law, its authors are not responsible for data loss, boot failure or a bricked device. Read [RISK-NOTICE.txt](RISK-NOTICE.txt).
 
-![SaffronCore signature desktop](docs/screenshots/signature-desktop.png)
+![SaffronCore 1.1 desktop with the compact Productivity Bar](docs/screenshots/1.1-desktop.png)
+
+Shown: **1.1 Testing**. [View the current screenshot gallery](docs/SCREENSHOTS.md) for customization, multitasking, sign-in and updates.
 
 ## Install or update
 

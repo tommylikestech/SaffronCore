@@ -24,6 +24,8 @@ The final desktop changes following the disk-install tests were boot-artwork/Nig
 
 Earlier private prereleases 1–3 are superseded; use test 4. Earlier preview verification documents refer to those older builds. Updates are not atomic disk snapshots: configuration backups do not replace personal backups. Wi-Fi, sleep, fingerprint readers, battery behavior and the actual Acer firmware still require physical testing.
 
-![SaffronCore Home](screenshots/home.png)
+Historical screenshots from this test run; see the [current gallery](SCREENSHOTS.md) for SaffronCore 1.1.
 
-![Firmware setup reached in the disposable UEFI VM](screenshots/firmware-qa.png)
+![Historical SaffronCore Home test](screenshots/archive/home.png)
+
+![Firmware setup reached in the disposable UEFI VM during the historical test](screenshots/archive/firmware-qa.png)
