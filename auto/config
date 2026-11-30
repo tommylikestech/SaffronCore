@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+VERSION=${SAFFRONCORE_BUILD_VERSION:?Build through scripts/build.sh to set the product version}
 lb config noauto \
   --mode debian \
   --distribution trixie \
@@ -22,10 +23,10 @@ lb config noauto \
   --mirror-binary https://deb.debian.org/debian/ \
   --mirror-chroot-security https://security.debian.org/debian-security/ \
   --mirror-binary-security https://security.debian.org/debian-security/ \
-  --iso-application "SaffronCore Version 1 First Release" \
+  --iso-application "SaffronCore $VERSION" \
   --iso-publisher "SaffronCore Project" \
-  --iso-volume "SAFFRONCORE_ONE" \
-  --image-name saffroncore-one-generic \
+  --iso-volume "SAFFRONCORE_$VERSION" \
+  --image-name "saffroncore-$VERSION-generic" \
   --bootappend-live "boot=live components quiet splash username=saffroncore hostname=saffroncore locales=en_US.UTF-8 keyboard-layouts=us timezone=America/Chicago" \
   --checksums sha256 \
   --chroot-squashfs-compression-type xz \

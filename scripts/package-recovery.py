@@ -17,16 +17,16 @@ args = parser.parse_args()
 source = Path(__file__).resolve().parent.parent
 def field(name):
     return subprocess.check_output(['dpkg-deb', '-f', str(args.desktop), name], text=True).strip()
-if field('Package') != 'saffroncore-desktop' or not field('Version').startswith('1.2.') or field('Architecture') != 'all':
-    parser.error('Expected the SaffronCore desktop Version One all-architecture package')
+if field('Package') != 'saffroncore-desktop' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', field('Version')) or field('Architecture') != 'all':
+    parser.error('Expected a SaffronCore desktop MAJOR.MINOR.PATCH all-architecture package')
 with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     root = Path(temp)
     package = source / 'packages/saffroncore-recovery-update'
     shutil.copytree(package / 'root', root, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copytree(package / 'debian', root / 'DEBIAN')
     if args.version:
-        if not re.fullmatch(r'1\.2\.[0-9]+-[0-9]+', args.version):
-            parser.error('Expected 1.2.PATCH-REVISION')
+        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9]+)?', args.version):
+            parser.error('Expected MAJOR.MINOR.PATCH')
         control = root / 'DEBIAN/control'
         control.write_text(re.sub(r'^Version: .*$', 'Version: ' + args.version, control.read_text(), flags=re.M))
     data = root / 'usr/share/saffroncore-recovery-update'
@@ -38,6 +38,8 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     for name in ('START-HERE.txt', 'LOGIN-RECOVERY.txt'):
         shutil.copyfile(source / 'docs/recovery' / name, docs / name)
     built_version = re.search(r'^Version: (.+)$', (root / 'DEBIAN/control').read_text(), flags=re.M).group(1)
+    if not args.version and built_version != field('Version'):
+        parser.error('Desktop and updater versions must match')
     guide = docs / 'START-HERE.txt'
     guide.write_text(re.sub(r'saffroncore-recovery-update_[0-9A-Za-z.+:~\-]+_all\.deb',
         f'saffroncore-recovery-update_{built_version}_all.deb', guide.read_text()))

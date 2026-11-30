@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=SaffronCore Home
-GenericName=Desktop & System Controls
-Comment=Your space, your pace
+GenericName=Desktop Customization
+Comment=Customize your SaffronCore desktop, taskbar, widgets and search
 Exec=saffroncore-welcome
 Icon=saffroncore
 Terminal=false

@@ -24,7 +24,7 @@ export class Focus {
     }
     toggle() {
         if (this.active) this.stop();
-        else this.settings.set_int64('focus-until', Math.floor(GLib.get_real_time() / 1000000) + 25 * 60);
+        else this.settings.set_int64('focus-until', Math.floor(GLib.get_real_time() / 1000000) + this.settings.get_int('focus-duration') * 60);
     }
     stop() { this.settings.set_int64('focus-until', 0); }
     sync() {

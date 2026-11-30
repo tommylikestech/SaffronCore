@@ -17,5 +17,10 @@
   <key name="taskbar-translucent" type="b"><default>true</default><summary>Use a translucent taskbar background</summary></key>
   <key name="taskbar-search-label" type="b"><default>false</default><summary>Show the full Ask SaffronCore label on the taskbar</summary></key>
   <key name="open-notes" type="as"><default>['&lt;Super&gt;n']</default><summary>Open SaffronCore Notes</summary></key>
+  <key name="widget-position" type="s"><choices><choice value="left"/><choice value="right"/></choices><default>'right'</default><summary>Desktop widget side</summary></key>
+  <key name="focus-duration" type="i"><range min="5" max="120"/><default>25</default><summary>Focus duration in minutes</summary></key>
+  <key name="menu-effects" type="b"><default>true</default><summary>Use SaffronCore glass surfaces in quick settings and the calendar</summary></key>
+  <key name="search-files" type="b"><default>true</default><summary>Search visible filenames in home folders</summary></key>
+  <key name="search-web" type="b"><default>true</default><summary>Allow explicitly submitted inline Bing searches</summary></key>
  </schema>
 </schemalist>

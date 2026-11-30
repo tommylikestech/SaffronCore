@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
@@ -9,6 +10,7 @@ import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 export class DesktopCards {
     constructor(settings, focus, toggleFocus) {
         this._settings = settings;
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._focus = focus;
         this._signals = [];
         this.actor = new St.BoxLayout({vertical: true, style_class: 'saffroncore-cards'});
@@ -43,6 +45,9 @@ export class DesktopCards {
         this._connect(Main.overview, 'showing', () => this._layout());
         this._connect(Main.overview, 'hidden', () => this._layout());
         this._connect(settings, 'changed::show-desktop-cards', () => this._layout());
+        this._connect(settings, 'changed::widget-position', () => this._layout());
+        this._connect(settings, 'changed::focus-duration', () => this._tick());
+        this._connect(this._interface, 'changed::clock-format', () => this._tick());
         for (const key of ['show-clock-widget', 'show-calendar-widget', 'show-focus-widget'])
             this._connect(settings, `changed::${key}`, () => this._layout());
         this._connect(settings, 'changed::focus-until', () => this._tick());
@@ -88,19 +93,22 @@ export class DesktopCards {
             (this._pair.visible || this._focusCard.visible) &&
             !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter && !Main.overview.visible &&
             monitor.width / scale >= 960 && monitor.height / scale >= 650;
-        this.actor.set_position(monitor.x + monitor.width - 330 * scale, monitor.y + 68 * scale);
+        this.actor.set_position(monitor.x + (this._settings.get_string('widget-position') === 'left' ? 20 * scale : monitor.width - 330 * scale), monitor.y + 68 * scale);
         this._tick();
     }
 
     _tick() {
         if (!this.actor.visible) return;
         const now = GLib.DateTime.new_now_local();
-        this._clock.text = now.format('%H:%M');
+        const twelve = this._interface.get_string('clock-format') === '12h';
+        this._clock.text = now.format(twelve ? '%l:%M %p' : '%H:%M').trim();
+        this._clock.set_style(twelve ? 'font-size: 18pt;' : null);
         this._day.text = now.format('%A');
         this._date.text = now.format('%e').trim();
         this._month.text = now.format('%B %Y');
-        this._focusTime.text = this._focus.active ? this._focus.text : '25:00';
-        this._focusCaption.text = this._focus.active ? 'End focus' : 'Start 25-minute timer';
+        const duration = this._settings.get_int('focus-duration');
+        this._focusTime.text = this._focus.active ? this._focus.text : `${duration}:00`;
+        this._focusCaption.text = this._focus.active ? 'End focus' : `Start ${duration}-minute timer`;
     }
 
     refresh() { this._tick(); }

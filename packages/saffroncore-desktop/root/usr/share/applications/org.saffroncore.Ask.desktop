@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Ask SaffronCore
-Comment=Send a request to your web browser
+Comment=Find apps, files, settings and inline web results
 Exec=saffroncore-compass
 Icon=saffroncore-compass
 Terminal=false

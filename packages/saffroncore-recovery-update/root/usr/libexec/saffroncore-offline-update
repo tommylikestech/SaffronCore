@@ -85,7 +85,7 @@ def verify(package):
     return meta
 
 
-def preflight(package):
+def preflight(package, repair=False):
     meta = verify(package)
     release = dict(line.split('=', 1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
     current = installed_desktop()
@@ -101,6 +101,8 @@ def preflight(package):
         raise RuntimeError('Start the installed system normally before preparing an offline update.')
     if has_package and subprocess.run(['dpkg', '--compare-versions', installed, 'gt', meta['version']]).returncode == 0:
         raise RuntimeError(f'Installed SaffronCore {installed} is newer than this update; refusing a downgrade.')
+    if has_package and not repair and subprocess.run(['dpkg', '--compare-versions', installed, 'eq', meta['version']]).returncode == 0:
+        raise RuntimeError('SaffronCore is already up to date. No restart update is needed.')
     if shutil.disk_usage('/var').free < 64 * 1024 * 1024:
         raise RuntimeError('At least 64 MB of free space is required on /var.')
     plan = command(['apt-get', '--simulate', '--reinstall', 'install', str(package)])
@@ -120,11 +122,11 @@ def installed_desktop():
     return None
 
 
-def prepare():
+def prepare(repair=False):
     for marker in MARKERS:
         if os.path.lexists(marker) and not owned_marker(marker):
             raise RuntimeError('Another offline update is scheduled. Complete or cancel it in Software first.')
-    meta, plan = preflight(DATA / 'saffroncore-desktop.deb')
+    meta, plan = preflight(DATA / 'saffroncore-desktop.deb', repair)
     PENDING.mkdir(mode=0o755, parents=True, exist_ok=True)
     staging = PENDING / '.package-new.deb'
     shutil.copyfile(DATA / 'saffroncore-desktop.deb', staging)
@@ -264,6 +266,9 @@ def main():
         print(json.dumps(status(), indent=2)); return
     if action == 'hardware':
         hardware(); return
+    if action == 'inspect':
+        meta = verify(DATA / 'saffroncore-desktop.deb')
+        print(json.dumps({'version': meta['version'], 'status': status()})); return
     if os.geteuid() != 0:
         raise RuntimeError('Administrator authentication is required.')
     if action == 'log':
@@ -273,8 +278,8 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('Another SaffronCore update operation is running.') from None
-        if action in ('prepare', 'prepare-reboot'):
-            prepare()
+        if action in ('prepare', 'prepare-reboot', 'repair'):
+            prepare(repair=action == 'repair')
             if action == 'prepare-reboot':
                 command(['systemctl', 'reboot'])
         elif action == 'cancel':

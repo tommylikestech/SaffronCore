@@ -6,7 +6,7 @@ app=${2:-home}
 uid=$(id -u "$user")
 case $app in
 home) command=(saffroncore-welcome) ;;
-widgets|taskbar|productivity|appearance) command=(saffroncore-welcome "--page=$app") ;;
+widgets|taskbar|productivity|appearance|search) command=(saffroncore-welcome "--page=$app") ;;
 ask) command=(saffroncore-compass) ;;
 updates) command=(saffroncore-system-update) ;;
 online) command=(python3 /usr/share/saffroncore-recovery-update/online_app.py) ;;

@@ -12,17 +12,17 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-1. On an existing SaffronCore installation, open System Update directly. If you need the USB fallback or are migrating a legacy Saffron installation, install the complete `saffroncore-recovery-update_1.2.12-1_all.deb` from the 1.1 bundle and finish its restart update. It includes every SaffronCore file needed for the desktop update.
-2. Open **SaffronCore System Update → Online updates · experimental**. Choose **Testing** for opt-in previews or **Stable** for approved builds. Testing is publicly readable, not a private channel.
-3. The public HTTPS URL is already configured. **Leave the token field empty.** A different private HTTPS mirror can still use an optional bearer token, retained only in memory and sent only to that origin. No GitHub API endpoint is contacted.
-4. **Check SaffronCore releases** shows the channel's release history without installing anything.
-5. **Update SaffronCore & Debian packages** checks and downloads any newer SaffronCore build, asks for administrator authentication, refreshes APT indexes and upgrades installed Debian packages, then stages SaffronCore's desktop update. Save work and keep power connected. Package updates run now; restart manually afterward to finish a staged SaffronCore update.
+In 1.3.0, **SaffronCore System Update** has two independent tabs:
 
-The same action updates Debian even when SaffronCore is current. If the release host is unavailable, the error is explicit; **Update Debian packages only** remains available. That action also works before a SaffronCore feed is configured. The updater runs `apt-get update` with strict index-error handling, followed by `apt-get --yes --with-new-pkgs --no-remove upgrade`. It respects package holds, keeps local configuration edits and does not remove packages. Updates requiring removals can remain pending. This updates packages from configured APT sources, not Flatpak applications or a new Debian major release. See [Debian's apt-get manual](https://manpages.debian.org/trixie/apt/apt-get.8.en.html).
+1. **System updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Choose Testing, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
+2. Choose **Download & prepare** for an online build or **Prepare update** for a newer installed USB payload. Administrator authentication is required. Save work, then explicitly choose **Restart & install**. Preparation schedules the update for the next restart, including a restart initiated elsewhere.
+3. **Package updates → Check package updates** refreshes configured APT indexes and simulates the upgrade. It installs nothing. If upgrades exist, choose **Install package updates** separately. This tab never schedules a SaffronCore update or restarts automatically.
 
-Progress and failures are retained in **System Update → View update log**. An APT failure stops SaffronCore restart preparation and reports that some packages may already have changed. There is no transactional disk rollback. Complete or cancel an already scheduled offline update before starting another.
+The package action runs strict `apt-get update`, then `apt-get --yes --with-new-pkgs --no-remove upgrade`. It respects holds and local configuration edits, allows new dependencies, and refuses removals. It handles configured Debian repositories, not Flatpak apps or a new Debian major release. Package updates may require a later manual restart. An APT failure is reported; some packages may already have changed during an interrupted installation. There is no transactional disk rollback.
 
-USB installation remains usable without internet and does not run APT upgrades automatically. Its embedded SaffronCore desktop payload installs on restart from the internal drive. No ISO boot or firmware changes are needed.
+On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive 1.3.0. That legacy combined action also updates Debian. After the restart, use the new separate tabs. Legacy Saffron-branded systems need the USB/local name-migration package first.
+
+USB is the recommended fallback: install `saffroncore-recovery-update_1.3.0_all.deb`, then check and prepare its embedded desktop payload in the System tab. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **Logs and recovery**. Complete or cancel any scheduled offline update before package maintenance.
 
 ## Hosting and privacy
 
@@ -32,7 +32,7 @@ The complete static hosting ZIP is an optional mirror/backup. A different privat
 
 ## Publish and promote
 
-Build packages with increasing internal versions. Product **SaffronCore 1.1** uses desktop **1.2.12**, updater **1.2.12-1**. These internal numbers preserve upgrade ordering from the Version 1 previews. Further test builds must use higher numbers.
+Use one increasing semantic version from `VERSION` for the product and both packages. Run `python3 scripts/sync-version.py` after changing it. The build checks agreement. 1.3.0 supersedes the historical product 1.1 / internal 1.2.12 builds; do not rename old packages or edit old signed rows.
 
 Copy the complete updater into `updates/packages/`, then sign and append its record:
 

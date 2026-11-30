@@ -1,4 +1,4 @@
-SAFFRONCORE 1.1 (TESTING) — IN-PLACE UPDATE
+SAFFRONCORE 1.3.0 (TESTING) — IN-PLACE UPDATE
 
 Use at your own risk. Experimental; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
@@ -7,21 +7,23 @@ OTA updates are experimental and may not work; USB is recommended.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the entire SaffronCore 1.1 desktop payload.
+needed. It includes the entire SaffronCore 1.3.0 desktop payload.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_1.2.12-1_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_1.3.0_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.2.12-1_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.3.0_all.deb
 
-3. Open "SaffronCore System Update" in the app menu. Save your work and connect
-   the charger, then choose "Restart & install" and authenticate.
-4. The package is copied to the internal drive. The computer restarts into
-   update mode, installs it, then restarts into SaffronCore. The USB is no longer
-   needed after preparation. You do not select it from a boot menu.
+3. Open "SaffronCore System Update" → System updates → Check for updates.
+   Choose Prepare update for the newer local payload and authenticate. An
+   online check may fail without internet; the local payload still works.
+4. Save your work, connect the charger, then choose Restart & install.
+   The computer installs the staged package from the internal drive during
+   restart, then returns to the login screen. The USB is no longer needed.
+   If the installed desktop is already current, no installation is offered.
 
 Terminal alternative after installing the package:
 
@@ -42,7 +44,7 @@ can therefore still show the former name; it remains the working boot route.
 
 FIRMWARE ACCESS (ACER)
 
-Save work, then use the app's "Restart into firmware settings", or:
+Save work, then use the app's "Logs and recovery → Firmware settings", or:
 
    sudo systemctl reboot --firmware-setup
 
@@ -71,26 +73,29 @@ installation is not an atomic filesystem rollback.
 
 OTA TESTING — NO REINSTALL
 
-Open SaffronCore System Update, then Online updates. Choose Testing and leave
-the token field empty. The public raw-file HTTPS URL is already configured.
-No GitHub API is used. The same
-"Update SaffronCore & Debian packages" action checks the text file, downloads a
-new SaffronCore build if available, refreshes Debian package lists and upgrades
-installed Debian packages. Save work before starting; package updates run
-now. Restart manually afterward to finish any staged SaffronCore desktop update.
-Stable never receives Testing automatically. The release list and packages
-are fetched as ordinary files from raw.githubusercontent.com. The repository
-is public. Optional private-mirror access tokens stay in memory and are never saved.
-"Update Debian packages only" works even without a SaffronCore release host.
-USB updates do not require an online feed or automatically run APT upgrades.
-See PRIVATE-OTA.md included in the USB bundle for hosting and release steps.
+On 1.3.0, open System updates, select Testing under Update channel and source,
+leave the token empty, and Check for updates. Download & prepare appears only
+if a newer release exists. Save work and choose Restart & install when ready.
+The app reads signed releases.txt over HTTPS; it never uses GitHub's API.
+Testing is never promoted to Stable automatically. Private mirror tokens
+stay in memory. Ordinary hosting bandwidth/rate limits still apply.
 
-This is a desktop package update, not a clean installation. It does not format
-your disk, erase your home folder or reset your account password. Existing
-notes, documents and desktop preferences are retained. Save work and back up
-important files before testing. Package installation is not a disk snapshot.
+Package updates has a separate Check package updates button. It refreshes
+Debian indexes without installing anything. Install package updates appears
+only when upgrades are available. Holds and local configuration edits are
+preserved, removals are refused, and no automatic restart is scheduled.
+Some package changes may need a later manual restart.
 
-1.1 includes a smaller top-edge Productivity Bar, individual widget removal,
-configurable taskbar icons and one taskbar in multitasking. Home has separate
-Widgets, Taskbar and Productivity Bar pages. The product version is 1.1;
-internal package versions are 1.2.12 and 1.2.12-1 for upgrade ordering.
+On the older updater, Online updates → Testing → Update SaffronCore & Debian
+packages installs this release. That older combined action also updates
+Debian. Restart to finish, then use the new separate tabs.
+
+This update does not format disks, erase home folders or reset passwords.
+Home is pinned once; existing pinned apps keep their order. It can be unpinned
+afterward. Home is the customization center, with Appearance, Taskbar,
+Widgets, Productivity Bar and Search settings. Super+K finds apps, filenames,
+settings and explicitly requested inline web results. Click a playing track
+in the Productivity Bar to expand playback controls.
+
+The product and both packages now use 1.3.0. Future patches use 1.3.1, 1.3.2,
+and so on. Historical version numbers are retained for upgrade compatibility.

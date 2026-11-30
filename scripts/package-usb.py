@@ -12,7 +12,7 @@ p.add_argument('package',type=Path); p.add_argument('output',type=Path)
 a=p.parse_args(); root=Path(__file__).resolve().parents[1]
 name=subprocess.check_output(['dpkg-deb','-f',str(a.package),'Package'],text=True).strip()
 version=subprocess.check_output(['dpkg-deb','-f',str(a.package),'Version'],text=True).strip()
-if name!='saffroncore-recovery-update' or not re.fullmatch(r'1\.2\.[0-9]+-[0-9]+',version): p.error('Expected a Version One recovery package')
+if name!='saffroncore-recovery-update' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9]+)?',version): p.error('Expected a SaffronCore recovery package')
 filename=f'saffroncore-recovery-update_{version}_all.deb'
 files={filename:a.package.read_bytes(),'RISK-NOTICE.txt':(root/'RISK-NOTICE.txt').read_bytes(),
  'LOGIN-RECOVERY.txt':(root/'docs/recovery/LOGIN-RECOVERY.txt').read_bytes(),
@@ -25,7 +25,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${{BASH_SOURCE[0]}}")"
 sha256sum -c SHA256SUMS
 sudo dpkg -i "./{filename}"
-printf '\\nOpen SaffronCore System Update. Save your work and choose Restart & install.\\n'
+printf '\\nOpen SaffronCore System Update → System updates. Choose Check for updates, then Prepare update. Save your work and choose Restart & install when ready.\\n'
 '''.encode()
 files['SHA256SUMS']=''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n' for name,data in sorted(files.items())).encode()
 a.output.parent.mkdir(parents=True,exist_ok=True)

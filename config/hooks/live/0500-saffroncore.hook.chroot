@@ -35,8 +35,9 @@ p.write_text(s)
 PY
 mkdir -p /etc/skel/.config
 printf 'yes\n' > /etc/skel/.config/gnome-initial-setup-done
-printf 'SaffronCore Version 1 First Release \\n \\l\n' > /etc/issue
-printf 'SaffronCore Version 1 First Release\n' > /etc/issue.net
+version=$(cat /usr/share/saffroncore/version)
+printf 'SaffronCore %s \\n \\l\n' "$version" > /etc/issue
+printf 'SaffronCore %s\n' "$version" > /etc/issue.net
 mkdir -p /etc/default/grub.d
 printf 'GRUB_DISTRIBUTOR="SaffronCore"\nGRUB_TIMEOUT_STYLE=menu\nGRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX_DEFAULT="quiet splash"\nGRUB_BACKGROUND="/usr/share/backgrounds/saffroncore/boot.png"\nGRUB_COLOR_NORMAL="light-gray/black"\nGRUB_COLOR_HIGHLIGHT="white/dark-gray"\n' > /etc/default/grub.d/saffroncore.cfg
 # thermald already performs an Intel CPU check; this explicit condition keeps

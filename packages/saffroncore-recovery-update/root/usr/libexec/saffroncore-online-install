@@ -8,9 +8,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import json
 sys.path.insert(0, '/usr/share/saffroncore-recovery-update')
 from online import verify_catalog, select_release, newer, LIMIT, CATALOG_LIMIT
-from package_updates import platform_check, upgrade_packages, ENV
+from package_updates import platform_check, upgrade_packages, check_packages, ENV
 
 os.environ.clear()
 os.environ.update(ENV)
@@ -71,9 +72,11 @@ def install_plan(package, name):
 
 
 def main():
-    if os.geteuid() != 0 or len(sys.argv) != 2:
+    system_only = len(sys.argv) == 3 and sys.argv[1] == '--system-only'
+    check_only = len(sys.argv) == 2 and sys.argv[1] == '--check-packages'
+    if os.geteuid() != 0 or (len(sys.argv) != 2 and not system_only):
         raise ValueError('Administrator authentication and an update folder or --packages-only are required.')
-    source = None if sys.argv[1] == '--packages-only' else Path(sys.argv[1])
+    source = None if check_only or sys.argv[1] == '--packages-only' else Path(sys.argv[2] if system_only else sys.argv[1])
     with open('/run/lock/saffroncore-online-install.lock', 'w') as lock, open('/run/lock/saffroncore-offline-update.lock', 'w') as offline_lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         fcntl.flock(offline_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -89,20 +92,23 @@ def main():
             fd = os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, 'a') as log:
                 os.fchmod(log.fileno(), 0o600)
-                message = upgrade_packages(log)
+                if check_only:
+                    print(json.dumps({'packages': check_packages(log)}))
+                    return
+                message = '' if system_only else upgrade_packages(log)
                 if package:
                     install_plan(package, meta['package'])
                     result = subprocess.run(['dpkg', '--force-confold', '--install', str(package)],
                                             stdin=subprocess.DEVNULL, stdout=log, stderr=log)
                     if result.returncode:
-                        raise RuntimeError('Debian updates finished, but the SaffronCore updater installation failed. Check the update log.')
+                        raise RuntimeError('The SaffronCore updater installation failed. Check the update log.')
                     # The child prepare command uses this same lock.
                     fcntl.flock(offline_lock, fcntl.LOCK_UN)
                     result = subprocess.run(['/usr/libexec/saffroncore-offline-update', 'prepare'],
                                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                     log.write(result.stdout); log.flush(); os.fsync(log.fileno())
                     if result.returncode:
-                        raise RuntimeError('Debian updates finished and the SaffronCore updater was installed, '
+                        raise RuntimeError('The SaffronCore updater was installed, '
                                            'but restart preparation failed. Open System Update to prepare it again. ' + result.stdout.strip())
                     atomic(STATE / 'online-sequence', meta['sequence'])
                     atomic(STATE / 'catalog-sequence', meta['catalog_sequence'])

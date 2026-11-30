@@ -38,3 +38,13 @@ window.saffroncore { background: #f4f5fa; color: #29344c; }
 .saffroncore.night .subtitle, .saffroncore.night .caption, .saffroncore.night .footer, .saffroncore.night .eyebrow { color: #bdc9e7; }
 .saffroncore.night .hero-copy, .saffroncore.night .hero-title { color: #e6edff; }
 .saffroncore.night button.soft, .saffroncore.night .keycap { background: #3a496b; color: #e6edff; }
+
+/* One restrained scale across Home's customization pages. */
+.saffroncore .card { border-radius: 16px; padding: 18px; border-color: alpha(currentColor,.08); }
+.saffroncore .page-title { font-size: 27px; font-weight: 650; letter-spacing: -.5px; }
+.saffroncore .brand { font-size: 19px; font-weight: 650; }
+.saffroncore .sidebar row { padding: 11px 12px; border-radius: 10px; }
+.saffroncore .sidebar row:selected { background: alpha(@accent_bg_color,.13); color: @accent_color; }
+.saffroncore button.suggested-action { background: @accent_bg_color; color: @accent_fg_color; font-weight: 600; }
+.saffroncore .eyebrow { letter-spacing: 1px; font-weight: 600; }
+.saffroncore .metric { font-size: 22px; font-weight: 500; color: @accent_color; }

@@ -16,6 +16,7 @@ import {Library} from './library.js';
 import {DesktopCards} from './cards.js';
 import {Greeting} from './greeting.js';
 import {ProductivityBar} from './productivity.js';
+import {Surfaces} from './surfaces.js';
 
 const Launcher = GObject.registerClass(class Launcher extends PanelMenu.Button {
     _init(open, settings) {
@@ -82,12 +83,12 @@ const FocusIndicator = GObject.registerClass(class FocusIndicator extends PanelM
         const heading = new PopupMenu.PopupMenuItem('Focus timer', {reactive: false});
         heading.add_style_class_name('saffroncore-menu-heading');
         this.menu.addMenuItem(heading);
-        this.action = this.menu.addAction('Start a 25-minute focus', toggle);
+        this.action = this.menu.addAction('Start focus', toggle);
         this.menu.addMenuItem(new PopupMenu.PopupMenuItem('Notification banners pause, then return.', {reactive: false}));
     }
     update(focus) {
         this.label.text = focus.text;
-        this.action.label.text = focus.active ? 'End focus' : 'Start a 25-minute focus';
+        this.action.label.text = focus.active ? 'End focus' : 'Start focus';
         if (focus.active) this.add_style_class_name('saffroncore-focus-active');
         else this.remove_style_class_name('saffroncore-focus-active');
     }
@@ -101,6 +102,7 @@ export default class SaffronCoreExtension extends Extension {
         this._greeterOnly = Main.sessionMode.isGreeter;
         if (this._greeterOnly) return;
         this._settings = this.getSettings();
+        this._surfaces = new Surfaces(this._settings);
         Main.panel.add_style_class_name('saffroncore-panel');
         this._launcher = new Launcher(() => this.OpenCompass(), this._settings);
         this._spaces = new Spaces();
@@ -171,7 +173,7 @@ export default class SaffronCoreExtension extends Extension {
             {title: 'App library', detail: 'All your apps, in one place', icon: 'saffroncore-library', keywords: 'apps applications launcher', activate: () => this.OpenLibrary()},
             {title: 'SaffronCore Notes', detail: 'Private local notes and a daily checklist', icon: 'saffroncore-notes', keywords: 'write task todo productivity', activate: () => Util.spawn(['saffroncore-notes'])},
             {title: 'SaffronCore Home', detail: 'Desktop preferences and system information', icon: 'saffroncore', keywords: 'welcome settings system', activate: () => Util.spawn(['saffroncore-welcome'])},
-            {title: this._focus.active ? 'End focus' : 'Start a focus', detail: this._focus.active ? `${this._focus.text} remaining · restore notification banners` : '25 minutes with notification banners paused', icon: 'saffroncore-focus-symbolic', keywords: 'quiet notifications timer', activate: () => this.ToggleFocus()},
+            {title: this._focus.active ? 'End focus' : 'Start a focus', detail: this._focus.active ? `${this._focus.text} remaining · restore notification banners` : 'Focus timer with notification banners paused', icon: 'saffroncore-focus-symbolic', keywords: 'quiet notifications timer', activate: () => this.ToggleFocus()},
             {title: 'Desktop appearance', detail: 'Wallpaper, colors and effects', icon: 'applications-graphics-symbolic', keywords: 'wallpaper dock theme glass', activate: () => Util.spawn(['saffroncore-welcome', '--page=appearance'])},
             {title: 'Taskbar settings', detail: 'Size, appearance and pinned apps', icon: 'view-grid-symbolic', keywords: 'dock icons reorder move pin customize', activate: () => Util.spawn(['saffroncore-welcome', '--page=taskbar'])},
             {title: 'Desktop widgets', detail: 'Choose clock, calendar and Focus widgets', icon: 'preferences-desktop-display-symbolic', keywords: 'cards remove customize', activate: () => Util.spawn(['saffroncore-welcome', '--page=widgets'])},
@@ -185,6 +187,8 @@ export default class SaffronCoreExtension extends Extension {
         this._greeting?.destroy();
         this._greeting = null;
         if (this._greeterOnly) return;
+        this._surfaces?.destroy();
+        this._surfaces = null;
         if (this._startupId) Main.layoutManager.disconnect(this._startupId);
         if (this._sessionId) Main.sessionMode.disconnect(this._sessionId);
         Main.wm.removeKeybinding('open-compass');

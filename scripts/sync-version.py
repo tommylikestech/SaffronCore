@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""One version for the product, desktop and updater; historical releases stay intact."""
+from pathlib import Path
+import re,sys
+root=Path(__file__).resolve().parents[1]
+version=(root/'VERSION').read_text().strip()
+assert re.fullmatch(r'[1-9][0-9]*\.[0-9]+\.[0-9]+',version)
+desktop=root/'packages/saffroncore-desktop'
+updates=root/'packages/saffroncore-recovery-update'
+changes={
+ desktop/'debian/control':('^Version: .*$', 'Version: '+version),
+ updates/'debian/control':('^Version: .*$', 'Version: '+version),
+ desktop/'root/etc/saffroncore-release':('^SAFFRONCORE_VERSION=.*$', 'SAFFRONCORE_VERSION='+version),
+}
+expected={}
+for path,(pattern,value) in changes.items():expected[path]=re.sub(pattern,value,path.read_text(),flags=re.M)
+release=desktop/'root/usr/share/saffroncore/os-release'
+text=release.read_text()
+for key,value in [('PRETTY_NAME',f'SaffronCore {version} (Testing)'),('VERSION_ID',version),('VERSION',version+' (Testing)')]:
+ text=re.sub('^'+key+'=.*$',key+'="'+value+'"',text,flags=re.M)
+expected[release]=text
+expected[desktop/'root/usr/share/saffroncore/version']=version+'\n'
+branding=desktop/'root/etc/calamares/branding/saffroncore/branding.desc'
+text=branding.read_text()
+for key in ('version','shortVersion','versionedName','shortVersionedName'):
+ value=version if key in ('version','shortVersion') else 'SaffronCore '+version+' (Testing)'
+ text=re.sub(r'(^\s*'+key+r':\s*).+$',lambda m:m[1]+'"'+value+'"',text,flags=re.M)
+expected[branding]=text
+slides=desktop/'root/etc/calamares/branding/saffroncore/show.qml'
+expected[slides]=re.sub(r'Text \{ text: "SaffronCore[^"\n]*"',lambda _: 'Text { text: "SaffronCore '+version+'\\nTesting"',slides.read_text())
+splash=root/'config/bootloaders/splash.svg'
+expected[splash]=re.sub(r'>VERSION [^<]+ /  INTEL \+ AMD<','>VERSION '+version+'  /  INTEL + AMD<',splash.read_text())
+for path,text in expected.items():
+ if '--check' in sys.argv:assert path.exists() and path.read_text()==text,path
+ else:path.write_text(text, encoding='utf-8', newline='\n')
+print('SaffronCore product and both packages:',version)

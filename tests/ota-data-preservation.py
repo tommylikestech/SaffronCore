@@ -1,9 +1,10 @@
 """Disposable QEMU VM only: compare real user data across the OTA reboot."""
-import hashlib,json,os,pwd,subprocess,sys
+import hashlib,json,os,pwd,subprocess,sys,ast
 from pathlib import Path
 assert Path('/sys/class/dmi/id/sys_vendor').read_text().strip()=='QEMU'
 account=pwd.getpwnam('pilot'); home=Path(account.pw_dir)
-record=Path('/var/tmp/saffroncore-11-data-baseline.json')
+version=sys.argv[2] if len(sys.argv)>2 else '1.2.12'
+record=Path('/var/tmp/saffroncore-data-baseline-'+version+'.json')
 paths=['Documents/keep-this.txt','Pictures/keep-this.bin','.config/qa-editor/settings.json','.local/share/saffroncore/notes.json','.local/share/backgrounds/keep-this.svg']
 user=['runuser','-u','pilot','--','env',f'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{account.pw_uid}/bus']
 preferences=[('org.gnome.shell','favorite-apps'),('org.gnome.desktop.background','picture-uri'),('org.gnome.desktop.interface','clock-format'),('org.gnome.shell.extensions.saffroncore','show-desktop-cards')]
@@ -36,8 +37,13 @@ if sys.argv[1]=='setup':
  print('Saved document, picture, editor settings, Notes/tasks, wallpaper, preferences, account and modified configuration baselines')
 else:
  expected=json.loads(record.read_text());actual=snapshot()
+ if version=='1.3.0':
+  key='org.gnome.shell/favorite-apps'
+  previous=ast.literal_eval(expected['preferences'][key])
+  assert ast.literal_eval(actual['preferences'][key])==previous+['org.saffroncore.Welcome.desktop']
+  expected['preferences'][key]=actual['preferences'][key]
  assert actual==expected, [key for key in expected if expected[key]!=actual[key]]
- assert subprocess.check_output(['dpkg-query','-W','-f=${Version}','saffroncore-desktop'],text=True)=='1.2.12'
- assert 'VERSION_ID="1.1"' in Path('/etc/os-release').read_text()
+ assert subprocess.check_output(['dpkg-query','-W','-f=${Version}','saffroncore-desktop'],text=True)==version
+ assert 'VERSION_ID="'+('1.1' if version=='1.2.12' else version)+'"' in Path('/etc/os-release').read_text()
  assert not subprocess.check_output(['dpkg','--audit'],text=True)
  print('PASS: OTA retained all five personal files byte-for-byte, Notes/tasks, file ownership/modes, favorites, wallpaper, widget preference, account/password and modified config')

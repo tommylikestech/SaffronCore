@@ -1,2 +1,2 @@
 #!/bin/sh
-exec /usr/bin/python3 /usr/share/saffroncore/ask.py "$@"
+exec /usr/bin/python3 /usr/share/saffroncore/compass.py "$@"

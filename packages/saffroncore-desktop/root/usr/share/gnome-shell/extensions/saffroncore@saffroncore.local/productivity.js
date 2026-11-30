@@ -45,7 +45,9 @@ export class ProductivityBar {
         this._selection = 0;
         this._dead = false;
         this._refresh = 0;
-        this.actor = new St.BoxLayout({style_class: 'saffroncore-productivity', reactive: true, accessible_name: 'Productivity Bar'});
+        this._expanded = false;
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this.actor = new St.BoxLayout({vertical: true, style_class: 'saffroncore-productivity', reactive: true, accessible_name: 'Productivity Bar'});
         this._connect(this.actor, 'destroy', () => { this._dead = true; });
         this._revealed = false;
         this._showTimer = this._hideTimer = 0;
@@ -65,8 +67,11 @@ export class ProductivityBar {
         this._connect(global.workspace_manager, 'active-workspace-changed', () => this._focusChanged());
         this._connect(Main.overview, 'showing', () => this._layout());
         this._connect(Main.overview, 'hidden', () => this._layout());
+        for (const name of ['quickSettings', 'dateMenu'])
+            this._connect(Main.panel.statusArea[name].menu, 'open-state-changed', () => this._syncVisibility());
         this._connect(this.actor, 'key-press-event', (_actor, event) => {
             if (event.get_key_symbol() !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
+            this._expanded = false;
             global.stage.set_key_focus(null);
             this._revealed = false;
             this._syncVisibility();
@@ -74,6 +79,7 @@ export class ProductivityBar {
         });
         this._clock = new GnomeDesktop.WallClock();
         this._connect(this._clock, 'notify::clock', () => this._render());
+        this._connect(this._interface, 'changed::clock-format', () => this._render());
         this._connect(Main.layoutManager, 'monitors-changed', () => this._layout());
         this._connect(Main.sessionMode, 'updated', () => this._layout());
         this._connect(settings, 'changed::show-productivity-bar', () => this._layout());
@@ -219,7 +225,8 @@ export class ProductivityBar {
         if (this._dead) return;
         const enabled = this._settings.get_boolean('show-productivity-bar');
         const locked = Main.sessionMode.isLocked || Main.sessionMode.isGreeter ||
-            !!Main.layoutManager.primaryMonitor?.inFullscreen;
+            !!Main.layoutManager.primaryMonitor?.inFullscreen ||
+            ['quickSettings', 'dateMenu'].some(name => Main.panel.statusArea[name].menu.isOpen);
         const window = global.display.focus_window;
         const desktop = !window || window.minimized || window.get_window_type() === Meta.WindowType.DESKTOP;
         this._edge.visible = enabled && !locked && !Main.overview.visible;
@@ -228,6 +235,7 @@ export class ProductivityBar {
             revealed: this._revealed, focused: this._focused()});
         this._chrome.visible = visible;
         this.actor.visible = visible;
+        if (!visible) this._expanded = false;
         if (visible) this._render();
     }
 
@@ -271,8 +279,10 @@ export class ProductivityBar {
         if (this._dead || !this.actor.visible) return;
         const focused = this._focused() ? global.stage.get_key_focus()?.accessible_name : null;
         this.actor.destroy_all_children();
-        const clock = new St.Label({text: GLib.DateTime.new_now_local().format('%H:%M'), style_class: 'productivity-clock', y_align: Clutter.ActorAlign.CENTER});
-        this.actor.add_child(clock);
+        const row = new St.BoxLayout({style_class: 'productivity-row', x_expand: true});
+        this.actor.add_child(row);
+        const clock = new St.Label({text: GLib.DateTime.new_now_local().format(this._interface.get_string('clock-format') === '12h' ? '%l:%M %p' : '%H:%M').trim(), style_class: 'productivity-clock', y_align: Clutter.ActorAlign.CENTER});
+        row.add_child(clock);
         const media = [...this._players.values()].map(item => item.proxy).filter(proxy => proxy.CanControl && (proxy.CanPlay || proxy.CanPause))
             .sort((a, b) => Number(b.PlaybackStatus === 'Playing') - Number(a.PlaybackStatus === 'Playing'));
         const items = [...media.map(proxy => ({proxy})), ...this._providers.values()];
@@ -296,7 +306,7 @@ export class ProductivityBar {
             subtitle = item.progress < 0 ? item.subtitle : `${Math.round(item.progress * 100)}% · ${item.subtitle}`;
             icon = item.icon;
         }
-        this.actor.add_child(new St.Icon({icon_name: icon, icon_size: 18, y_align: Clutter.ActorAlign.CENTER}));
+        row.add_child(new St.Icon({icon_name: icon, icon_size: 18, y_align: Clutter.ActorAlign.CENTER}));
         const words = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         const heading = new St.Label({text: title, style_class: 'productivity-title'});
         const detail = new St.Label({text: subtitle, style_class: 'productivity-detail'});
@@ -305,15 +315,37 @@ export class ProductivityBar {
         words.add_child(heading);
         if (subtitle) words.add_child(detail);
         else detail.destroy();
-        this.actor.add_child(words);
+        if (item?.proxy) {
+            const expand = new St.Button({child: words, x_expand: true, can_focus: true,
+                style_class: 'productivity-track', accessible_name: 'Toggle media controls'});
+            expand.connect('clicked', () => { this._expanded = !this._expanded; this._render(); });
+            row.add_child(expand);
+        } else {
+            this._expanded = false;
+            row.add_child(words);
+        }
         if (item?.proxy) {
             const proxy = item.proxy;
-            this.actor.add_child(this._button('media-skip-backward-symbolic', 'Previous track', () => this._mediaCommand(proxy, 'Previous'), proxy.CanGoPrevious));
-            this.actor.add_child(this._button(proxy.PlaybackStatus === 'Playing' ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic',
+            row.add_child(this._button(proxy.PlaybackStatus === 'Playing' ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic',
                 'Play or pause', () => this._mediaCommand(proxy, 'PlayPause'), proxy.PlaybackStatus === 'Playing' ? proxy.CanPause : proxy.CanPlay));
-            this.actor.add_child(this._button('media-skip-forward-symbolic', 'Next track', () => this._mediaCommand(proxy, 'Next'), proxy.CanGoNext));
+            if (this._expanded) {
+                const expanded = new St.BoxLayout({vertical: true, style_class: 'productivity-expanded'});
+                const name = new St.Label({text: title, style_class: 'productivity-expanded-title'});
+                name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+                expanded.add_child(name);
+                const artist = new St.Label({text: subtitle, style_class: 'productivity-detail'});
+                artist.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+                expanded.add_child(artist);
+                const controls = new St.BoxLayout({style_class: 'productivity-controls', x_align: Clutter.ActorAlign.CENTER});
+                controls.add_child(this._button('media-skip-backward-symbolic', 'Previous track', () => this._mediaCommand(proxy, 'Previous'), proxy.CanGoPrevious));
+                controls.add_child(this._button(proxy.PlaybackStatus === 'Playing' ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic',
+                    'Pause or resume media', () => this._mediaCommand(proxy, 'PlayPause'), proxy.PlaybackStatus === 'Playing' ? proxy.CanPause : proxy.CanPlay));
+                controls.add_child(this._button('media-skip-forward-symbolic', 'Next track', () => this._mediaCommand(proxy, 'Next'), proxy.CanGoNext));
+                expanded.add_child(controls);
+                this.actor.add_child(expanded);
+            }
         } else if (item?.focus) {
-            this.actor.add_child(this._button('media-playback-stop-symbolic', 'End focus', this._toggleFocus));
+            row.add_child(this._button('media-playback-stop-symbolic', 'End focus', this._toggleFocus));
         } else if (item) {
             for (const [action, label] of Object.entries(item.actions)) {
                 const caption = new St.Label({text: label});
@@ -324,15 +356,16 @@ export class ProductivityBar {
                     if (!Main.sessionMode.isLocked)
                         Gio.DBus.session.emit_signal(item.owner, PATH, 'org.saffroncore.Productivity1', 'ActionInvoked', new GLib.Variant('(ss)', [item.id, action]));
                 });
-                this.actor.add_child(button);
+                row.add_child(button);
             }
         } else {
-            this.actor.add_child(this._button('document-new-symbolic', 'Open SaffronCore Notes', () => Util.spawn(['saffroncore-notes'])));
+            row.add_child(this._button('document-new-symbolic', 'Open SaffronCore Notes', () => Util.spawn(['saffroncore-notes'])));
         }
         if (items.length > 1)
-            this.actor.add_child(this._button('view-more-symbolic', 'Next activity', () => { this._selection++; this._render(); }));
+            row.add_child(this._button('view-more-symbolic', 'Next activity', () => { this._selection++; this._render(); }));
         if (focused) {
-            const replacement = this.actor.get_children().find(child => child.can_focus && child.accessible_name === focused);
+            const find = actor => actor.get_children().flatMap(child => [child, ...find(child)]);
+            const replacement = find(this.actor).find(child => child.can_focus && child.accessible_name === focused);
             if (replacement) replacement.grab_key_focus();
         }
     }

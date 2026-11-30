@@ -23,6 +23,7 @@ args = parser.parse_args()
 if os.geteuid() != 0:
     parser.error('Root is required for squashfs extraction and chroot package installation')
 source = Path(__file__).resolve().parents[1]
+version=(source/'VERSION').read_text().strip()
 work = args.workdir.resolve()
 if str(work).startswith('/mnt/') or (work.exists() and any(work.iterdir()) and not args.reuse_work_tree):
     parser.error('Use an empty directory on a Linux filesystem')
@@ -30,6 +31,8 @@ if args.output.exists():
     parser.error('Output already exists; choose a new output file')
 for package, expected in [(args.desktop, 'saffroncore-desktop'), (args.updater, 'saffroncore-recovery-update')]:
     name = subprocess.check_output(['dpkg-deb', '-f', str(package), 'Package'], text=True).strip()
+    if subprocess.check_output(['dpkg-deb', '-f', str(package), 'Version'], text=True).strip()!=version:
+        parser.error('Both packages must match VERSION')
     if name != expected:
         parser.error('Unexpected input package: ' + name)
 work.mkdir(parents=True, exist_ok=True)
@@ -77,8 +80,6 @@ for obsolete in (root / 'etc/systemd/system/thermald.service.d/saffron.conf', ro
 subprocess.run(['chroot', str(root), 'dconf', 'update'], check=True)
 for filename in ['saffroncore-desktop.deb', 'saffroncore-updater.deb']:
     (root / 'tmp' / filename).unlink()
-for path in [root / 'etc/issue', root / 'etc/issue.net']:
-    path.write_text(re.sub(r'Version (?:One|1)(?! First Release)', 'Version 1 First Release', path.read_text()))
 manifest = subprocess.check_output(['chroot', str(root), 'dpkg-query', '-W', '-f=${Package}\t${Version}\n'])
 (root / 'usr/share/saffroncore/package-manifest.tsv').write_bytes(manifest)
 args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -111,8 +112,7 @@ for path in binary.rglob('*'):
         revised = re.sub(r'Saffron(?!Core)', 'SaffronCore', text)
         revised = re.sub(r'saffron(?!core)', 'saffroncore', revised)
         revised = re.sub(r'SAFFRON(?!CORE)', 'SAFFRONCORE', revised)
-        revised = re.sub(r'Version (?:One|1)(?! First Release)', 'Version 1 First Release', revised)
-        revised = re.sub(r'VERSION (?:ONE|1)(?! FIRST RELEASE)', 'VERSION 1 FIRST RELEASE', revised)
+        revised = re.sub(r'SaffronCore (?:Version (?:One|1)(?: First Release)?|[0-9]+\.[0-9]+\.[0-9]+)', 'SaffronCore '+version, revised, flags=re.I)
         if revised != text:
             path.write_text(revised)
         changed.append(path)
@@ -135,7 +135,7 @@ if removed:
     command += ['-rm', *removed, '--']
 for path in changed:
     command += ['-map', str(path), '/' + path.relative_to(binary).as_posix()]
-command += ['-application_id', 'SaffronCore Version 1 First Release', '-publisher', 'SaffronCore Project', '-volid', 'SAFFRONCORE_ONE', '-boot_image', 'any', 'replay', '-commit', '-end']
+command += ['-application_id', 'SaffronCore '+version, '-publisher', 'SaffronCore Project', '-volid', 'SAFFRONCORE_'+version, '-boot_image', 'any', 'replay', '-commit', '-end']
 subprocess.run(command, check=True)
 print('Refreshed ISO:', args.output)
 print('Work tree retained for inspection:', work)

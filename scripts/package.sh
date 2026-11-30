@@ -5,14 +5,28 @@ DESTINATION=${1:?Pass the output .deb path}
 STAGING=$(mktemp -d)
 trap 'rm -rf -- "$STAGING"' EXIT
 python3 "$SOURCE/scripts/generate-assets.py"
+python3 "$SOURCE/scripts/sync-version.py" --check
 rsync -a --exclude='__pycache__' "$SOURCE/packages/saffroncore-desktop/root/" "$STAGING/"
 mkdir -p "$STAGING/DEBIAN" "$(dirname -- "$DESTINATION")"
 cp "$SOURCE/packages/saffroncore-desktop/debian/"* "$STAGING/DEBIAN/"
 if [[ -n ${SAFFRONCORE_PACKAGE_VERSION:-} ]]; then
-    [[ $SAFFRONCORE_PACKAGE_VERSION =~ ^1\.2\.[0-9]+$ ]] || exit 2
+    [[ $SAFFRONCORE_PACKAGE_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
     sed -i "s/^Version: .*/Version: $SAFFRONCORE_PACKAGE_VERSION/" "$STAGING/DEBIAN/control"
     sed -i "s/^SAFFRONCORE_VERSION=.*/SAFFRONCORE_VERSION=$SAFFRONCORE_PACKAGE_VERSION/" "$STAGING/etc/saffroncore-release"
+    product_version=$(cat "$STAGING/usr/share/saffroncore/version")
+    sed -i "s/$product_version/$SAFFRONCORE_PACKAGE_VERSION/g" "$STAGING/usr/share/saffroncore/os-release" "$STAGING/etc/calamares/branding/saffroncore/branding.desc"
+    printf '%s\n' "$SAFFRONCORE_PACKAGE_VERSION" > "$STAGING/usr/share/saffroncore/version"
 fi
+# A Windows checkout or editor must never put CRLF into Linux scripts/identity.
+python3 - "$STAGING" <<'PY'
+from pathlib import Path
+import sys
+for path in Path(sys.argv[1]).rglob('*'):
+    if path.is_file() and not path.is_symlink():
+        data=path.read_bytes()
+        if b'\0' not in data and b'\r\n' in data:
+            raise SystemExit('CRLF in Linux package input: '+str(path))
+PY
 mkdir -p "$STAGING/usr/share/doc/saffroncore-desktop"
 cp "$SOURCE/RISK-NOTICE.txt" "$STAGING/usr/share/doc/saffroncore-desktop/"
 cp "$SOURCE/docs/SIGNATURE-DESKTOP.md" "$SOURCE/docs/PRODUCTIVITY-BAR.md" "$STAGING/usr/share/doc/saffroncore-desktop/"

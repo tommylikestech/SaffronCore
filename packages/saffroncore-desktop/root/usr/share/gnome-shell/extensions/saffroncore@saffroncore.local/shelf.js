@@ -215,6 +215,11 @@ export class Shelf {
         menu.actor.hide();
         this._menuManager.addMenu(menu);
         this._appMenus.push(menu);
+        // GNOME also destroys a menu when its source actor disappears.
+        // Remove that reference so a later redraw never destroys it twice.
+        menu.connect('destroy', () => {
+            this._appMenus = this._appMenus.filter(item => item !== menu);
+        });
         const id = app.get_id();
         const pinned = this._favorites.isFavorite(id);
         const pin = menu.addAction(pinned ? 'Unpin from taskbar' : 'Pin to taskbar', () => {
@@ -231,7 +236,7 @@ export class Shelf {
             right.setSensitive(index < ids.length - 1 && global.settings.is_writable('favorite-apps'));
         }
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        menu.addAction('Taskbar settings', () => Util.spawn(['saffroncore-welcome', '--page=appearance']));
+        menu.addAction('Taskbar settings', () => Util.spawn(['saffroncore-welcome', '--page=taskbar']));
         button.connect('button-press-event', (_actor, event) => {
             if (event.get_button() !== 3) return Clutter.EVENT_PROPAGATE;
             menu.toggle();

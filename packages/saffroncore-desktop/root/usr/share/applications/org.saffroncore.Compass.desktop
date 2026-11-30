@@ -2,11 +2,11 @@
 Type=Application
 NoDisplay=true
 Name=Ask SaffronCore
-GenericName=App & Action Launcher
-Comment=Find your next app, space or SaffronCore action
+GenericName=Desktop Search
+Comment=Find apps, files and settings, or preview web results
 Exec=saffroncore-compass
 Icon=saffroncore-compass
 Terminal=false
 Categories=GNOME;Utility;
 Keywords=launcher;search;apps;focus;spaces;
-StartupNotify=false
+StartupNotify=true

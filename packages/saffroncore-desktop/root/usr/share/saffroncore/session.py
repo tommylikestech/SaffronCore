@@ -8,6 +8,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from migration import migrate
 migrate()
 
+# Add Home once during this release migration, retaining the user's order.
+# An explicit unpin after migration is respected on subsequent logins.
+pin_state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'home-pin-1.3'
+if not pin_state.exists():
+    pin_settings = Gio.Settings.new('org.gnome.shell')
+    pinned = pin_settings.get_strv('favorite-apps')
+    if 'org.saffroncore.Welcome.desktop' not in pinned:
+        pin_settings.set_strv('favorite-apps', pinned + ['org.saffroncore.Welcome.desktop'])
+    Gio.Settings.sync()
+    pin_state.parent.mkdir(parents=True, exist_ok=True)
+    pin_state.touch(mode=0o600)
+
 state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'signature-desktop.json'
 force = '--apply' in sys.argv
 if state.exists() and not force:
@@ -36,7 +48,7 @@ for key in ('picture-uri', 'picture-uri-dark'):
         background.set_string(key, 'file:///usr/share/backgrounds/saffroncore/orbit.svg')
 if force:
     Gio.Settings.new('org.gnome.shell.extensions.saffroncore').set_boolean('show-desktop-cards', True)
-favorites = ['org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop', 'org.gnome.Calendar.desktop',
+favorites = ['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop', 'org.gnome.Calendar.desktop',
              'org.gnome.Software.desktop', 'org.gnome.Settings.desktop']
 previous_defaults = ['org.saffroncore.Ask.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop',
                      'org.saffroncore.Welcome.desktop', 'org.saffroncore.SystemUpdate.desktop']

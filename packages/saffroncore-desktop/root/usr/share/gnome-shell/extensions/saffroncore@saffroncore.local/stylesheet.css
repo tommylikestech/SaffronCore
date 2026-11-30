@@ -34,6 +34,26 @@
 .quick-settings { border-radius: 24px; }
 .notification-banner { border-radius: 20px; }
 
+.saffroncore-surface .popup-menu-content { border-radius: 18px; padding: 14px; }
+.saffroncore-surface.saffroncore-glass .popup-menu-content {
+    background-color: rgba(29, 34, 47, .94);
+    border: 1px solid rgba(234, 225, 215, .20);
+    box-shadow: 0 10px 30px 0 rgba(0, 0, 0, .30);
+    color: #f2f1ef;
+}
+.saffroncore-surface-heading { spacing: 10px; padding: 4px 8px 14px; font-size: 10pt; font-weight: 600; }
+.saffroncore-surface-settings { border-radius: 8px; padding: 6px; }
+.saffroncore-surface-settings:hover, .saffroncore-surface-settings:focus { background-color: rgba(255,255,255,.12); }
+.saffroncore-surface .quick-toggle { border-radius: 13px; }
+.saffroncore-surface .calendar-today { background-color: #db986a; color: #251b15; border-radius: 10px; }
+.productivity-row { spacing: 8px; }
+.productivity-track { text-align: left; border-radius: 7px; padding: 2px 4px; }
+.productivity-track:hover, .productivity-track:focus { background-color: rgba(255,255,255,.10); }
+.productivity-expanded { spacing: 8px; padding: 16px 8px 6px; border-top: 1px solid rgba(255,255,255,.12); margin-top: 8px; }
+.productivity-expanded-title { font-weight: 600; font-size: 12pt; }
+.productivity-controls { spacing: 22px; padding-top: 8px; }
+.productivity-controls .productivity-button { padding: 10px; border-radius: 12px; }
+
 /* Compass is an original shell surface, with native keyboard focus and app activation. */
 .saffroncore-compass {
     width: 660px;
