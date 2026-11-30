@@ -6,15 +6,15 @@ A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs.
 
 **Experimental. Use at your own risk. USB updates are recommended; OTA updates may not work.** Back up before installation or updating. SaffronCore is provided without warranty. To the extent permitted by law, its authors are not responsible for data loss, boot failure or a bricked device. Read [RISK-NOTICE.txt](RISK-NOTICE.txt).
 
-![SaffronCore 1.3.1 desktop with the compact Productivity Bar](docs/screenshots/1.3.0-desktop.png)
+![SaffronCore 1.3.1 desktop with the compact Productivity Bar](docs/screenshots/1.3.1-desktop.png)
 
-Shown: **1.3.0 desktop**; 1.3.1 keeps its layout and changes web searches to the browser. [View the current screenshot gallery](docs/SCREENSHOTS.md) for customization, multitasking, sign-in and updates.
+Shown: **1.3.1 desktop**, captured after a fresh ISO installation. [View the screenshot gallery](docs/SCREENSHOTS.md) for Home, browser-search controls and desktop features.
 
 ## Install or update
 
 - **Existing SaffronCore:** [update over the air or with the complete USB bundle](docs/VERSION-1.3.1.md). The old updater's combined Testing action receives 1.3.1; the new updater separates System and Package updates. Your account and personal files stay in place.
 - **USB/local fallback — recommended:** download `SaffronCore-1.3.1-USB.zip`, extract every file and run `bash INSTALL-USB.sh`. Open System Update → System updates → Check for updates → Prepare update → Restart & install. No ISO boot is needed. This also migrates older Saffron-branded installations. [Full instructions](docs/recovery/START-HERE.txt).
-- **Fresh installation:** the corrected 1.3.1 ISO is undergoing boot/install validation. The OTA and USB package patch are available now; existing users do not need to reinstall.
+- **Fresh installation:** download `saffroncore-1.3.1-amd64.iso` and verify `ISO-SHA256SUMS` from the [1.3.1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.1). [USB installation and boot instructions](docs/ISO-1.3.1.md). Live login: `saffroncore` / `live`. Existing users do not need to reinstall.
 - **Password rejected:** [local account recovery](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
 
 The generic x86-64 system supports Intel and AMD; 32-bit PCs are unsupported. [Name-migration compatibility](docs/NAME-MIGRATION.md) preserves old data and boot paths. Updates read an ordinary signed HTTPS text file and download ordinary files, with no GitHub API. Testing remains separate from Stable. [Hosting details](docs/PRIVATE-OTA.md).

@@ -1,12 +1,12 @@
-# SaffronCore 1.3.0 screenshots
+# SaffronCore screenshots
 
-Actual captures from the installed GNOME/Wayland test desktop at 1280 × 800. Install the [1.3.0 update](VERSION-1.3.0.md) to get these controls; the original Version 1 ISO contains an earlier desktop. The account and media shown are disposable test fixtures.
+Actual captures from installed GNOME/Wayland test desktops at 1280 × 800. Desktop, Home, Ask and search-settings images were captured from a fresh [1.3.1 ISO installation](ISO-1.3.1.md). Other images below show unchanged controls from 1.3.0 and are identified by their image filenames. The account and media shown are disposable test fixtures. [Update to 1.3.1](VERSION-1.3.1.md).
 
 ## Desktop
 
 Orbit, removable widgets, a compact Productivity Bar and one bottom taskbar.
 
-![SaffronCore 1.3.0 desktop](screenshots/1.3.0-desktop.png)
+![SaffronCore 1.3.1 desktop](screenshots/1.3.1-desktop.png)
 
 Paper with widgets hidden; the OTA test retained this user's chosen layout.
 
@@ -16,7 +16,7 @@ Paper with widgets hidden; the OTA test retained this user's chosen layout.
 
 Home is pinned once on upgrade and leads with the desktop's customization controls.
 
-![Home customization hub](screenshots/1.3.0-home.png)
+![Home customization hub in 1.3.1](screenshots/1.3.1-home.png)
 
 ![Appearance scenes and effects](screenshots/1.3.0-appearance.png)
 
@@ -28,19 +28,17 @@ Home is pinned once on upgrade and leads with the desktop's customization contro
 
 ![Productivity Bar visibility, position and Focus duration](screenshots/1.3.0-productivity-settings.png)
 
-![Independent file and web search preferences](screenshots/1.3.0-search-settings.png)
+![Independent file and browser web search preferences in 1.3.1](screenshots/1.3.1-search-settings.png)
 
 ## Ask SaffronCore
 
 Super+K opens a small search window. Local typing sends no web request.
 
-![Minimal Ask window](screenshots/1.3.0-ask.png)
+![Minimal Ask window in 1.3.1 with explicit browser search](screenshots/1.3.1-ask.png)
 
 ![Filename results from the preserved test documents](screenshots/1.3.0-search-files.png)
 
-Explicit Web searches show results inline. Selecting a result opens the default browser. This capture contains live Bing results, not generated answers.
-
-![Inline web search results](screenshots/1.3.0-search-web.png)
+Explicit Web searches open the ordinary Bing search page in the default browser. Version 1.3.1 does not fetch, parse or display inline search-engine results.
 
 ## Media, control center and calendar
 

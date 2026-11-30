@@ -1,6 +1,8 @@
 # SaffronCore 1.3.1 installation image — Testing
 
-The 1.3.1 image is undergoing boot/install validation. The emergency OTA and USB package patch is available now; the ISO will be attached to the same release after validation. This image includes the 1.3.1 desktop and updater, Debian 13, GNOME 48, and support packages for 64-bit Intel and AMD PCs. It is a live desktop with the Calamares installer.
+Download `saffroncore-1.3.1-amd64.iso` from the [1.3.1 Testing release](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.1). This image includes the 1.3.1 desktop and updater, Debian 13, GNOME 48, and support packages for 64-bit Intel and AMD PCs. It is a live desktop with the Calamares installer.
+
+Size: **2,135,228,416 bytes**. SHA-256: `0ec4598ec3886d7f05f64d0696b7fa3e45ab13fc6868407b3dad6db843ede615`.
 
 ## Use the image
 
@@ -40,3 +42,16 @@ sudo python3 scripts/refresh-live-image.py \
 ```
 
 Use an empty work directory on a Linux filesystem. The script retains it for inspection. This is a repeatable maintenance recipe, not a claim of byte-identical reproducibility.
+
+## Image verification
+
+Tested on 29–30 November 2026 in disposable QEMU guests using the final ISO above:
+
+- Legacy BIOS optical boot and UEFI Secure Boot from a read-only raw virtual USB both reached the live desktop. The complete embedded ISO file checksums and bundled update payload passed verification in both guests.
+- Calamares completed fresh installations to separate empty 40 GB virtual disks. Both systems then booted from their installed disks without the ISO and accepted the user-selected password through GDM. Both installed SaffronCore packages report 1.3.1, with clean dpkg audits.
+- Installed-system checks passed for account separation, locked root, removal of the live account and installer, password-required sudo, Debian security/update sources, compressed RAM swap, SSD TRIM, graphical services and the three desktop extensions. Home was pinned, and the explicit-unpin preference was preserved.
+- Secure Boot remained enabled after disk installation. Re-running the actual UEFI installer job preserved an existing fallback directory, unrelated EFI fixture files and every Boot variable. The unrelated files are a preservation fixture, not a second operating-system installation.
+- The shipped firmware-restart action reached the OVMF settings screen. Returning to normal startup preserved the GRUB menu, EFI files and persistent Boot-variable hashes.
+- The refreshed image contains 1,636 packages; only the two SaffronCore packages differ from the trusted base. The image audit found empty home directories and machine IDs, locked preconfigured accounts, no saved network credentials or SSH host keys, and no credential-pattern findings in 1,094 scanned configuration files. Both Intel and AMD early microcode remain present.
+
+The release includes `ISO-package-manifest.tsv`, `iso-build.json`, `image-audit.json`, this guide and checksum files. [OTA preservation verification](VERIFICATION-1.3.1.md) separately covers upgrading an existing 1.3.0 installation. These checks do not certify physical Acer hardware or every dual-boot configuration.

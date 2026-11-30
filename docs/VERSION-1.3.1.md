@@ -18,7 +18,7 @@ Download `SaffronCore-1.3.1-USB.zip`, extract **all** files, and run `bash INSTA
 
 ## Fresh installation
 
-The ISO is undergoing boot/install validation and will be attached after those checks. The `saffroncore-1.3.1-amd64.iso` includes the corrected desktop and updater for 64-bit Intel and AMD PCs. Verify it using `ISO-SHA256SUMS` before writing it to USB. Live login: `saffroncore` / `live`. [Installation and boot details](ISO-1.3.1.md).
+The [1.3.1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.1) includes `saffroncore-1.3.1-amd64.iso` with the corrected desktop and updater for 64-bit Intel and AMD PCs. Verify it using `ISO-SHA256SUMS` before writing it to USB. Live login: `saffroncore` / `live`. BIOS and UEFI Secure Boot installations passed the VM checks. [Installation, checksums and test details](ISO-1.3.1.md). Existing users should use the in-place update above to keep their installation and data.
 
 The existing Debian 13 base, kernel and firmware policy remain unchanged. There is no Acer firmware image or firmware flashing. Physical Acer hardware remains untested. Experimental software: use at your own risk, without warranty. [Risk notice](../RISK-NOTICE.txt).
 
