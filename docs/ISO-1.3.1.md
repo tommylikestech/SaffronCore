@@ -1,6 +1,6 @@
 # SaffronCore 1.3.1 installation image — Testing
 
-Download `saffroncore-1.3.1-amd64.iso` and `ISO-SHA256SUMS` from the [1.3.1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.1). This image includes the 1.3.1 desktop and updater, Debian 13, GNOME 48, and support packages for 64-bit Intel and AMD PCs. It is a live desktop with the Calamares installer.
+The 1.3.1 image is undergoing boot/install validation. The emergency OTA and USB package patch is available now; the ISO will be attached to the same release after validation. This image includes the 1.3.1 desktop and updater, Debian 13, GNOME 48, and support packages for 64-bit Intel and AMD PCs. It is a live desktop with the Calamares installer.
 
 ## Use the image
 
