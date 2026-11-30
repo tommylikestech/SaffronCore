@@ -2,9 +2,7 @@
 
 1.3.1 replaces Ask's inline Bing RSS integration with explicit browser searches. Apps, filename matches and settings still appear inside the small Super+K window. Choose Web or press Alt+Enter to open Bing's ordinary search page in your default browser. Ask no longer downloads, parses or redisplays search-engine results. Typing a local query sends no web request; Home → Search can disable browser web searches entirely.
 
-This change avoids depending on Bing's restricted RSS feed permission for the public integration. It is not a legal clearance or a promise that no claim can ever arise. Ordinary browser searches remain subject to the provider's terms and privacy policy.
-
-The product, desktop package, updater and installation image use **1.3.1**. Already-published 1.3.0 packages keep their original bytes and version. The signed update catalog withdraws 1.3.0 from new offers and offers 1.3.1 in Testing. Stable remains separate. Other customization, taskbar, media and package-update features from [1.3.0](VERSION-1.3.0.md) remain.
+The product, desktop package, updater and installation image use **1.3.1**. Already-published 1.3.0 packages keep their original bytes and version. Superseded 1.3.0 update files were removed from the current repository and update catalog. The catalog offers 1.3.1 in Testing; installed 1.3.0 systems can update directly. Stable remains separate. Other customization, taskbar, media and package-update features from [1.3.0](VERSION-1.3.0.md) remain.
 
 ## Update without reinstalling
 
@@ -23,3 +21,5 @@ Download `SaffronCore-1.3.1-USB.zip`, extract **all** files, and run `bash INSTA
 The ISO is undergoing boot/install validation and will be attached after those checks. The `saffroncore-1.3.1-amd64.iso` includes the corrected desktop and updater for 64-bit Intel and AMD PCs. Verify it using `ISO-SHA256SUMS` before writing it to USB. Live login: `saffroncore` / `live`. [Installation and boot details](ISO-1.3.1.md).
 
 The existing Debian 13 base, kernel and firmware policy remain unchanged. There is no Acer firmware image or firmware flashing. Physical Acer hardware remains untested. Experimental software: use at your own risk, without warranty. [Risk notice](../RISK-NOTICE.txt).
+
+[Patch verification](VERIFICATION-1.3.1.md). Browser searches are subject to the provider’s terms and privacy policy.

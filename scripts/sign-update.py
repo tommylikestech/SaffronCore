@@ -22,6 +22,8 @@ def main():
     parser.add_argument('--sequence', type=int, required=True)
     parser.add_argument('--history', type=Path, help='Previously signed releases.txt to retain')
     parser.add_argument('--withdraw', action='append', default=[], metavar='CHANNEL:VERSION')
+    parser.add_argument('--remove', action='append', default=[], metavar='CHANNEL:VERSION',
+                        help='Remove an explicitly retired release from the newly signed catalog')
     parser.add_argument('--status', choices=['active', 'withdrawn'], default='active')
     parser.add_argument('--renew', action='store_true', help='Renew the signed history without appending a release')
     args = parser.parse_args()
@@ -47,7 +49,8 @@ def main():
             prior = verify_catalog(args.history.read_bytes(), folder / 'public', allow_expired=True)
             if args.sequence <= prior['sequence']:
                 parser.error('Sequence must be greater than the previous catalog sequence')
-            releases = prior['releases']
+            releases = [item for item in prior['releases']
+                        if item['channel'] + ':' + item['version'] not in args.remove]
         for item in releases:
             if item['channel'] + ':' + item['version'] in args.withdraw:
                 item['status'] = 'withdrawn'
