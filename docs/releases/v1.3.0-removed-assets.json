@@ -1,0 +1,1019 @@
+{
+  "release": "v1.3.0",
+  "inventory_date_utc": "2026-11-30",
+  "scope": "The ten uploaded release assets. GitHub-generated source archives and the unpublished local ISO are excluded.",
+  "method": "Local archive bytes matched the original GitHub asset SHA-256 and size. Archive members were read without executing or installing them.",
+  "assets": [
+    {
+      "name": "RELEASE-NOTES.md",
+      "bytes": 4075,
+      "sha256": "fcdceec45faf65e55dc593c9d59eb04b33d2c9baa9483380efd187fe7ca0bdf3"
+    },
+    {
+      "name": "RISK-NOTICE.txt",
+      "bytes": 1277,
+      "sha256": "e7ad756571252b2503df8b958967ea7f27ab9eb997244900e20453eb7c51fa16"
+    },
+    {
+      "name": "SaffronCore-1.3.0-Screenshots.zip",
+      "bytes": 3239638,
+      "sha256": "f432440db644c27ea7cecf60dcf69fd8a1478df8c6b499684923eeed7ccef5cf",
+      "members": [
+        {
+          "path": "README.txt",
+          "bytes": 287,
+          "sha256": "bf5936aa2bf70c968b8ee91c25d5fabd5a65c886c15740eb66d14f3b3fb312bf"
+        },
+        {
+          "path": "1.3.0-app-library.png",
+          "bytes": 373468,
+          "sha256": "5302b1bb830dd597158fa3234c559965943f2eaf41b645bc914d7c3492ec2162"
+        },
+        {
+          "path": "1.3.0-appearance-details.png",
+          "bytes": 175499,
+          "sha256": "2062d7991b9900a3487d3fca9715bfb154074dbdca431dbb88c40296696231d7"
+        },
+        {
+          "path": "1.3.0-appearance.png",
+          "bytes": 117984,
+          "sha256": "d6ec39b5b41f36d1d1fc89747fc066e4a88eb9e41c87482cc0a2535e13d0c888"
+        },
+        {
+          "path": "1.3.0-ask.png",
+          "bytes": 213649,
+          "sha256": "259ac77956a595d06b393e2e1ef25df1a0ecd0ecfa2394d9a7c99d7c3414e3cb"
+        },
+        {
+          "path": "1.3.0-calendar.png",
+          "bytes": 219435,
+          "sha256": "8f2d0ca1f5c6bf616bbdc93bee4bbe5ad147cb34444bc44de491839e88d8736d"
+        },
+        {
+          "path": "1.3.0-control-center.png",
+          "bytes": 259272,
+          "sha256": "c00e7bc791a12764d267151c3c48e1786f0d4741a2f6982c7186385d6756b227"
+        },
+        {
+          "path": "1.3.0-desktop-minimal.png",
+          "bytes": 47440,
+          "sha256": "74a34b6528d80bdf91ad09b0bc02ecd25e6d1d324e9d75c70697f6ce44567c19"
+        },
+        {
+          "path": "1.3.0-desktop.png",
+          "bytes": 248261,
+          "sha256": "db71949c79c2d9ae0b36aaf9a6a61daf8aced7e0580f927dee9a58cd86e6f224"
+        },
+        {
+          "path": "1.3.0-home.png",
+          "bytes": 101056,
+          "sha256": "eb65afb7c507a2b1b0b547ba0ee66e960dab5d4c3711ad19e1d1087e5fc5b1fb"
+        },
+        {
+          "path": "1.3.0-media.png",
+          "bytes": 245878,
+          "sha256": "a3e90a517807cbcadbed38d47deea616b980fbde9331afc98e7f4c1165c2fce1"
+        },
+        {
+          "path": "1.3.0-overview.png",
+          "bytes": 221145,
+          "sha256": "ea115397c85cfd52137b1bbc10362b63cdcf4ae9d9fe9bda802c48301fde7097"
+        },
+        {
+          "path": "1.3.0-package-updates.png",
+          "bytes": 73717,
+          "sha256": "13399da3e9c7284a9f51e1e83d63490e3aca660cfc03a7f2553f7a05408d56bf"
+        },
+        {
+          "path": "1.3.0-productivity-settings.png",
+          "bytes": 106250,
+          "sha256": "bd331542b29deadaa3fe198ff39a589d4c3cc9d8cfe89cb52b196ce8fd06a406"
+        },
+        {
+          "path": "1.3.0-search-files.png",
+          "bytes": 188560,
+          "sha256": "509b9efb0758477a8f8ddbb0978f5cc6ac9d79a66c2376285578d6fba7eaba03"
+        },
+        {
+          "path": "1.3.0-search-settings.png",
+          "bytes": 96622,
+          "sha256": "9b23dad2772dca569393da9a6ecd382eb70503ea9cc8268b1b53c35e77f743d0"
+        },
+        {
+          "path": "1.3.0-search-web.png",
+          "bytes": 248950,
+          "sha256": "9643fd9373ac342b57991ad89cfca8f732a257e4e8373da92c63fdf41fa178e8"
+        },
+        {
+          "path": "1.3.0-sign-in.png",
+          "bytes": 52255,
+          "sha256": "9a3d552ef0c267ef56d555f90cdc47c9c45f38b8224cc2a41b84803ec54f128f"
+        },
+        {
+          "path": "1.3.0-system-updates.png",
+          "bytes": 78128,
+          "sha256": "7f83485cc347fd54a510251439f25306512713a0f9e5e6bc632af01876c3d582"
+        },
+        {
+          "path": "1.3.0-taskbar.png",
+          "bytes": 107522,
+          "sha256": "eb613176527e98cc1cdb06c984a78a63e8d0b248d7fae2c1584962896d95b44b"
+        },
+        {
+          "path": "1.3.0-widgets.png",
+          "bytes": 102434,
+          "sha256": "7ad574016ddd91adf959c71aea2eaafe1879eb514b23f21cc053b499259acdb3"
+        },
+        {
+          "path": "SHA256SUMS",
+          "bytes": 1828,
+          "sha256": "2c0c294f7cc99df52e44633d96b8c15d4094a2f0a221a5293ae44ff2399d8424"
+        }
+      ]
+    },
+    {
+      "name": "SaffronCore-1.3.0-Static-Updates.zip",
+      "bytes": 2107813,
+      "sha256": "8577aae7525dca8cc68abb3275c21be5efbc1f4292e095caf1351051f5ab71e9",
+      "members": [
+        {
+          "path": "releases.txt",
+          "bytes": 943,
+          "sha256": "b097cb92c032ba35a2f52e9ad509c5571f29ef5580ae40fcd47898474816f772"
+        },
+        {
+          "path": "README.txt",
+          "bytes": 706,
+          "sha256": "a30f1237e428969a9d9261ff8819d5a96c66977861e682839b98dd1065610eb0"
+        },
+        {
+          "path": "packages/saffroncore-recovery-update_1.2.10-1_all.deb",
+          "bytes": 520996,
+          "sha256": "e6cd9fc90c327a0fb565503a11e7e030526a8781d980953905865883a2624ee7"
+        },
+        {
+          "path": "packages/saffroncore-recovery-update_1.2.11-1_all.deb",
+          "bytes": 525872,
+          "sha256": "11292aaeea6bc3c4d48e80bf140b9226987484b249107c11e2bbbc695e710269"
+        },
+        {
+          "path": "packages/saffroncore-recovery-update_1.2.12-1_all.deb",
+          "bytes": 526172,
+          "sha256": "48b4bdc544648323d7334bf9a858073c9af17a5429774c9d0c3de92c145a94a7"
+        },
+        {
+          "path": "packages/saffroncore-recovery-update_1.3.0_all.deb",
+          "bytes": 532666,
+          "sha256": "8701423202675d1102f448c79e20ac4c53445134e927e7a86ebff2e215bda87d"
+        },
+        {
+          "path": "SHA256SUMS",
+          "bytes": 633,
+          "sha256": "8bcbb37c96fa0b59db71aa4a92ebfe2acae8439095a35bd3d0478ac883ffa332"
+        }
+      ]
+    },
+    {
+      "name": "SaffronCore-1.3.0-USB.zip",
+      "bytes": 546601,
+      "sha256": "224dd84a04949e43b8c33610559446069b9b44299f8ecdc8d3905fd6bdcad4e9",
+      "members": [
+        {
+          "path": "saffroncore-recovery-update_1.3.0_all.deb",
+          "bytes": 532666,
+          "sha256": "8701423202675d1102f448c79e20ac4c53445134e927e7a86ebff2e215bda87d"
+        },
+        {
+          "path": "RISK-NOTICE.txt",
+          "bytes": 1277,
+          "sha256": "e7ad756571252b2503df8b958967ea7f27ab9eb997244900e20453eb7c51fa16"
+        },
+        {
+          "path": "LOGIN-RECOVERY.txt",
+          "bytes": 2372,
+          "sha256": "d37214e541248faf5d628915221160401f63b3cc4e94a9c4b520405786894ca9"
+        },
+        {
+          "path": "PRIVATE-OTA.md",
+          "bytes": 7233,
+          "sha256": "d72f69370a573dc8243941b6cee8cf3f9a8c3e89b920bd09a11feae348d7250f"
+        },
+        {
+          "path": "SIGNATURE-DESKTOP.md",
+          "bytes": 6287,
+          "sha256": "ea3db92fbcfb2f13af55d4175ceacac393c7bd2f4ac55a78e960376a4a5f90e1"
+        },
+        {
+          "path": "PRODUCTIVITY-BAR.md",
+          "bytes": 3413,
+          "sha256": "0a8e05d6d53bf798473bceccf819de1adec1a2b6349ba79ab30ebaf215e452b6"
+        },
+        {
+          "path": "START-HERE.txt",
+          "bytes": 5226,
+          "sha256": "b9f136586687ebc5105b26e8f55b72f259f7c2e870da43523c808843d5d13c64"
+        },
+        {
+          "path": "INSTALL-USB.sh",
+          "bytes": 330,
+          "sha256": "ae5a9e31a772ba9c366ac0aea6395f25bb0d2671a2022008528e7c56cd94cac3"
+        },
+        {
+          "path": "SHA256SUMS",
+          "bytes": 691,
+          "sha256": "95260dfea7ba6712db0a6165182c6f4813a52b639d46bc58787500ee366b29e2"
+        }
+      ]
+    },
+    {
+      "name": "saffroncore-desktop_1.3.0_all.deb",
+      "bytes": 500538,
+      "sha256": "c52932c0e9f28fe71349b19a09b54b7a94889db94095a812802779c2390a146e",
+      "package_control": "Package: saffroncore-desktop\nVersion: 1.3.0\nSection: metapackages\nPriority: optional\nArchitecture: all\nConflicts: saffron-desktop\nReplaces: saffron-desktop\nMaintainer: SaffronCore Project <maintainers@saffroncore.invalid>\nDepends: python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, dconf-cli, gnome-shell (>= 48), gnome-shell (<< 49), gnome-shell-extension-dashtodock, gnome-shell-extension-blur-my-shell, gnome-calendar, gnome-clocks, gnome-control-center, power-profiles-daemon\nDescription: SaffronCore desktop identity, defaults and native control center\n A warm, glass-inspired GNOME desktop built on Debian, with original artwork,\n a hardware dashboard and accessible appearance controls.\n",
+      "data_members": [
+        {
+          "path": "./etc/calamares/branding/saffroncore/branding.desc",
+          "bytes": 917,
+          "sha256": "ac7609eaf203d5c4712259499c581e568bf271db935f053acf2d477e13be636f"
+        },
+        {
+          "path": "./etc/calamares/branding/saffroncore/logo.png",
+          "bytes": 5887,
+          "sha256": "c0ff821a5974861098d3b965cca68b51987382372186c2a15fa587e78a30ade8"
+        },
+        {
+          "path": "./etc/calamares/branding/saffroncore/show.qml",
+          "bytes": 1041,
+          "sha256": "67319985f5380e5bd77a90bce6189331fe236894fb1bfe6279de2fe6b4e7f405"
+        },
+        {
+          "path": "./etc/calamares/branding/saffroncore/welcome.png",
+          "bytes": 187291,
+          "sha256": "5a34da746e7857a87cea06e9ba3c497ca8e52cec1bc722d4740bafd1d36e2ca6"
+        },
+        {
+          "path": "./etc/dconf/db/saffroncore.d/00-desktop",
+          "bytes": 2857,
+          "sha256": "00e92c72d6a41de14e8f5d49ec39b4e3335baceaedc3cf0f3d171aa5803ae552"
+        },
+        {
+          "path": "./etc/dconf/profile/user",
+          "bytes": 35,
+          "sha256": "d1fdc8012c3ca0216e328fb1486652cd0cea2aa1b0edbd4b7ee6a99fda96975a"
+        },
+        {
+          "path": "./etc/default/grub.d/saffroncore.cfg",
+          "bytes": 250,
+          "sha256": "da4d26693b23d1ea07b425375f568a37da849f59d571ed22220cfddfd88000be"
+        },
+        {
+          "path": "./etc/mpv/mpv.conf",
+          "bytes": 101,
+          "sha256": "ee3c66cafda6ebd0cde79245d9e4a7867acd6df7a217e74509b81ab4c9a60091"
+        },
+        {
+          "path": "./etc/saffroncore-release",
+          "bytes": 133,
+          "sha256": "b496968b9ffdd26aca537ab928ead9ecff60723825dd7ea4ab56a7fc5c29fd1d"
+        },
+        {
+          "path": "./etc/systemd/zram-generator.conf",
+          "bytes": 88,
+          "sha256": "be065dd60166a3e182f995000fc82ed08bad2976df2f668fbf0febf342f3b7b9"
+        },
+        {
+          "path": "./etc/xdg/autostart/org.saffroncore.Session.desktop",
+          "bytes": 184,
+          "sha256": "e037de1b3c470d990d576cf44a6e005ed6f3c3d69f995ce55b335fd042448465"
+        },
+        {
+          "path": "./etc/xdg/autostart/org.saffroncore.Welcome.desktop",
+          "bytes": 184,
+          "sha256": "876e7d2d176b034b4a65c16de1994da8c4beda08599b3962fdd002fbaae6dc6d"
+        },
+        {
+          "path": "./usr/bin/ask-saffroncore",
+          "bytes": 71,
+          "sha256": "6a44faf2e4ffb2f9e5e43c1ea585b2910f4f4b5572f12aca063aa2ffb783edfc"
+        },
+        {
+          "path": "./usr/bin/saffroncore-compass",
+          "bytes": 71,
+          "sha256": "6a44faf2e4ffb2f9e5e43c1ea585b2910f4f4b5572f12aca063aa2ffb783edfc"
+        },
+        {
+          "path": "./usr/bin/saffroncore-diagnostics",
+          "bytes": 63,
+          "sha256": "1dc13a47595f8c9b169b5352233fdeb424eee2a94f65f28083cadd8a9cf95090"
+        },
+        {
+          "path": "./usr/bin/saffroncore-notes",
+          "bytes": 69,
+          "sha256": "5b0fcea73d2fb06d2846c81bc23a74190d541f827a469df85b291e26424e20be"
+        },
+        {
+          "path": "./usr/bin/saffroncore-welcome",
+          "bytes": 62,
+          "sha256": "e15a0da20eea8a44dea477834f0ea102b39217bb67bcd0620ee3a85e0de0db63"
+        },
+        {
+          "path": "./usr/lib/calamares/modules/saffroncore-bootloader/main.py",
+          "bytes": 3746,
+          "sha256": "cbd8a4e551734d28a1e7f97c4c87b89cd58642a4e5c8b701e172cbc3dd6c17e2"
+        },
+        {
+          "path": "./usr/lib/calamares/modules/saffroncore-bootloader/module.desc",
+          "bytes": 77,
+          "sha256": "60673bb5745014ad253a2bdfd428c177c114847a8e9d20937f643e153c8b401d"
+        },
+        {
+          "path": "./usr/lib/calamares/modules/saffroncore-finalize/main.py",
+          "bytes": 1220,
+          "sha256": "466141bbbd72d350ab83290ef6e5f90dcdce5bd8a6d6cd1e2c392ef2b1ca1d3b"
+        },
+        {
+          "path": "./usr/lib/calamares/modules/saffroncore-finalize/module.desc",
+          "bytes": 75,
+          "sha256": "45bfd0130872f722f74d4741d180e19a071a6db181d908e7f9b479886a830ae3"
+        },
+        {
+          "path": "./usr/share/applications/org.saffroncore.Ask.desktop",
+          "bytes": 230,
+          "sha256": "98d99f53cc628020a27cdc3f39d3b1aa75161029bfbbe8904f02c8820e99e09e"
+        },
+        {
+          "path": "./usr/share/applications/org.saffroncore.Compass.desktop",
+          "bytes": 312,
+          "sha256": "408e9958d94b192efc15223b90682dbc4e37b15f53d06cdba485c3bd2792fec1"
+        },
+        {
+          "path": "./usr/share/applications/org.saffroncore.Notes.desktop",
+          "bytes": 261,
+          "sha256": "a6d87d40b4849fc73bd38cc915b0bae08025d6e26b7bea6be7e4d660bb16e514"
+        },
+        {
+          "path": "./usr/share/applications/org.saffroncore.Welcome.desktop",
+          "bytes": 342,
+          "sha256": "83096d2963e1e52bd6176b89ffe0854925b3a62828203c1415cd5c5ebea5ddf2"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/boot.png",
+          "bytes": 226058,
+          "sha256": "89f867e55ed7b3c29072105eff63a1d72496b8f58a9003cc240cd59b9af5f134"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/cinder.svg",
+          "bytes": 2318,
+          "sha256": "58f9b98d4edd8835d5b1ffd458ec347832a464ef03c1257f92965905f1df9047"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/cloud.svg",
+          "bytes": 639,
+          "sha256": "584574ab470bca84bd0fa450963693309f6a52ac599133cce58af17b4067e510"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/daybreak.svg",
+          "bytes": 2318,
+          "sha256": "0dad4fafc25e0a3c2d30c78c36c912fd232f6d88e167f72a1ce55e0270305e3e"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/night.svg",
+          "bytes": 639,
+          "sha256": "c2627fae7fc55d223f073b1bb85c292cddaf28ada4f1543750d6f328745bef03"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/orbit.svg",
+          "bytes": 65448,
+          "sha256": "821e666b0615e339e1230425986c891417bd78bd996007fde1108322dae87e54"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/paper.svg",
+          "bytes": 639,
+          "sha256": "4583e528d3111dc47b36ed0a8ef9370df71b63d6f4fe13dc4cf2401b82b1e66d"
+        },
+        {
+          "path": "./usr/share/backgrounds/saffroncore/solstice.svg",
+          "bytes": 2318,
+          "sha256": "04d20c545b4634942a172bc61a1cbbc3784eeb82cd07c2894b24fb67c8f0c626"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-desktop/PRODUCTIVITY-BAR.md",
+          "bytes": 3413,
+          "sha256": "0a8e05d6d53bf798473bceccf819de1adec1a2b6349ba79ab30ebaf215e452b6"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-desktop/RISK-NOTICE.txt",
+          "bytes": 1277,
+          "sha256": "e7ad756571252b2503df8b958967ea7f27ab9eb997244900e20453eb7c51fa16"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-desktop/SIGNATURE-DESKTOP.md",
+          "bytes": 6287,
+          "sha256": "ea3db92fbcfb2f13af55d4175ceacac393c7bd2f4ac55a78e960376a4a5f90e1"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-desktop/copyright",
+          "bytes": 795,
+          "sha256": "7bf43d319453434ee0df4117b2c86cfe3b3cb8418a6e793621c2ac7c3e647548"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-desktop/examples/productivity-progress.py",
+          "bytes": 1633,
+          "sha256": "e008a12698bf671bd78a5a444a00e3514ce116e23a5d7232395b992e9a429fe7"
+        },
+        {
+          "path": "./usr/share/gdm/dconf/90-saffroncore",
+          "bytes": 327,
+          "sha256": "b49e906cdf3c78d5142ac01bc1049d281bae05ce1101d91f72e84c28be8e98e3"
+        },
+        {
+          "path": "./usr/share/glib-2.0/schemas/org.gnome.shell.extensions.saffroncore.gschema.xml",
+          "bytes": 3287,
+          "sha256": "ce12e4ee933c8a08f321b26b6f63ccfeefb252c8b5c687696bdbc07236453c18"
+        },
+        {
+          "path": "./usr/share/gnome-background-properties/saffroncore.xml",
+          "bytes": 1206,
+          "sha256": "ea1f3c6b4c94a70d3870b33ed86ce5d569f3d6fe1cbcd64d2e9aa7b3d0dddd66"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/cards.js",
+          "bytes": 7056,
+          "sha256": "09c7bda4f1b2bbd4dcbf138c574b0a444a5fdab60aa7716397a6450af54eb8d5"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/compass.js",
+          "bytes": 266,
+          "sha256": "0de93ff2d125bb8a2b13f12bc87daf56dab9401d87b5463d7c7720503601fd10"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/extension.js",
+          "bytes": 13499,
+          "sha256": "f38068e2f482a742b83191e6de78b32659fca10a8735b632e483326be7818d26"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/focus.js",
+          "bytes": 3103,
+          "sha256": "2c99bac5251c01e5c80fb25e85524893f1ff48ab3418704df90a828849fbebda"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/greeting.js",
+          "bytes": 5263,
+          "sha256": "bf288a7c2a528256e68b2885ab7f2b4bc01539eba0f08bfa0c51ebbdce582508"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/layout.js",
+          "bytes": 570,
+          "sha256": "423df72655285771cf6ac128294f7a1b89346d1022a16e989ca40e10ca72ad34"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/library.js",
+          "bytes": 7418,
+          "sha256": "cbe0e6d82b3b72cc122a8422063d778516ab8f2ece156e906e4bae69451e567d"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/metadata.json",
+          "bytes": 355,
+          "sha256": "1d362f4e7a22f9c57d45cd9fe1318fc4e6572d0a4fb91ded47309a9c419a6eeb"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/productivity.js",
+          "bytes": 22037,
+          "sha256": "fdde4a1ff0f11ed7e53cb03d97c44c60cda43c0ac548f776bc3539373ecf462c"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/search.js",
+          "bytes": 899,
+          "sha256": "967eaa01f0372ce089f6070d1ff63373e0eeea58eb170aeab33c0b77511467c8"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/shelf.js",
+          "bytes": 15024,
+          "sha256": "fc184e8a32641fda6a9819a1740d47396799f483c2115c35d2b298c8aa755d0f"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/stylesheet.css",
+          "bytes": 14483,
+          "sha256": "54c794d226f38a795f69af31b02bfcf544c18cf5679af14b230437063e59ca57"
+        },
+        {
+          "path": "./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/surfaces.js",
+          "bytes": 2151,
+          "sha256": "8714f2662a1fdd956b3be7a4de168ad03e24b670b68747ea2e43059cd5c71817"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/index.theme",
+          "bytes": 227,
+          "sha256": "6af7bc4921bc9301bc8defc0634576ee578a56ad2b56bd47d247fa76255050ca"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/firefox-esr.svg",
+          "bytes": 748,
+          "sha256": "d57ab65e034a833d971d051e1d0e2a211ccebac8bd41d135b97de70fd3a52678"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/firefox.svg",
+          "bytes": 748,
+          "sha256": "d57ab65e034a833d971d051e1d0e2a211ccebac8bd41d135b97de70fd3a52678"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/libreoffice-calc.svg",
+          "bytes": 620,
+          "sha256": "857babcb0ba2519f5faebdcefe067a8622ce069594a2956bf802f97359e389ae"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/libreoffice-impress.svg",
+          "bytes": 674,
+          "sha256": "f54e68a8983a4f2aa4c0fc12aa59dc4b6df0ac821ade0f363eba7e6579699e37"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/libreoffice-writer.svg",
+          "bytes": 618,
+          "sha256": "2c85a5dfadc6e9e447d14a4770450ba4f3059ee95b5fbb5fb8c1e7c24934f95a"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/mpv.svg",
+          "bytes": 581,
+          "sha256": "0546db85f03c394fc236553cbaa10d4c70d1cd0164cf2a229945f4063010a73c"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Calculator.svg",
+          "bytes": 700,
+          "sha256": "28881634fd0fc1ef1b1464effaa24548e035e837069e3048ea6b725a21c7dc01"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Calendar.svg",
+          "bytes": 797,
+          "sha256": "ed62c79799511d88778247c4121595d52a01ba91d88ec73ee9661b9bdded6aae"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Console.svg",
+          "bytes": 663,
+          "sha256": "3df22dcacaa8052a465d89d65d5909a012e04fe7fdd1a9f32da8c372c8a6e772"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Epiphany.svg",
+          "bytes": 748,
+          "sha256": "d57ab65e034a833d971d051e1d0e2a211ccebac8bd41d135b97de70fd3a52678"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Evince.svg",
+          "bytes": 618,
+          "sha256": "2c85a5dfadc6e9e447d14a4770450ba4f3059ee95b5fbb5fb8c1e7c24934f95a"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Geary.svg",
+          "bytes": 612,
+          "sha256": "7142e653e3c9a607af0ea448fcfc8def3ed96143a9d3c2a1ca16fbd363f4cebc"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Loupe.svg",
+          "bytes": 1069,
+          "sha256": "8ff4ad8cc00f0381ca17e9025cb0326c9f1344e7869db62ea29bbe742bf21062"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Music.svg",
+          "bytes": 686,
+          "sha256": "cfd85b0ef7fa9c42aaa502760fa84e4ec781091486f0d109c32366f8ea7a09bd"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Nautilus.svg",
+          "bytes": 622,
+          "sha256": "2f0f88fe26055b18c7a4dc5ce18e4eb34f234e355f06546975f1d8f48b9e23b3"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Papers.svg",
+          "bytes": 618,
+          "sha256": "2c85a5dfadc6e9e447d14a4770450ba4f3059ee95b5fbb5fb8c1e7c24934f95a"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Photos.svg",
+          "bytes": 1069,
+          "sha256": "8ff4ad8cc00f0381ca17e9025cb0326c9f1344e7869db62ea29bbe742bf21062"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Settings.svg",
+          "bytes": 1422,
+          "sha256": "e26d3f6bc7e4286dc2b657b8cf7a2121d0fdd78406199efae6be2cb119599e92"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Software.svg",
+          "bytes": 694,
+          "sha256": "5cfeb1b7e3936df150231b5bc9ee497d5010d5f9cab22153d7f392add161cbb1"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.SystemMonitor.svg",
+          "bytes": 689,
+          "sha256": "4723b05b7e6bedc6d707f552ef2dbeb333f1ce47d9b78f7b9676918e0050c867"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Terminal.svg",
+          "bytes": 663,
+          "sha256": "3df22dcacaa8052a465d89d65d5909a012e04fe7fdd1a9f32da8c372c8a6e772"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.TextEditor.svg",
+          "bytes": 680,
+          "sha256": "8807ff6915b2bcd5ea5043bf4bedad3686d61f90b17f70e7c9178d36bf4f3a4f"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Totem.svg",
+          "bytes": 581,
+          "sha256": "0546db85f03c394fc236553cbaa10d4c70d1cd0164cf2a229945f4063010a73c"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.Weather.svg",
+          "bytes": 598,
+          "sha256": "024f9a2b46f1e298c202285963d01bb698a4b5ec8a9469b57352288b8c42ac2b"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.clocks.svg",
+          "bytes": 660,
+          "sha256": "3fa155b33074b39c18aea1aa598a734b97f4e0bdf2fb6ea346cec5a69c310f4b"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.eog.svg",
+          "bytes": 1069,
+          "sha256": "8ff4ad8cc00f0381ca17e9025cb0326c9f1344e7869db62ea29bbe742bf21062"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.gnome.gedit.svg",
+          "bytes": 680,
+          "sha256": "8807ff6915b2bcd5ea5043bf4bedad3686d61f90b17f70e7c9178d36bf4f3a4f"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.libreoffice.LibreOffice.calc.svg",
+          "bytes": 620,
+          "sha256": "857babcb0ba2519f5faebdcefe067a8622ce069594a2956bf802f97359e389ae"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.libreoffice.LibreOffice.impress.svg",
+          "bytes": 674,
+          "sha256": "f54e68a8983a4f2aa4c0fc12aa59dc4b6df0ac821ade0f363eba7e6579699e37"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/org.libreoffice.LibreOffice.writer.svg",
+          "bytes": 618,
+          "sha256": "2c85a5dfadc6e9e447d14a4770450ba4f3059ee95b5fbb5fb8c1e7c24934f95a"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/preferences-system.svg",
+          "bytes": 1422,
+          "sha256": "e26d3f6bc7e4286dc2b657b8cf7a2121d0fdd78406199efae6be2cb119599e92"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/rhythmbox.svg",
+          "bytes": 686,
+          "sha256": "cfd85b0ef7fa9c42aaa502760fa84e4ec781091486f0d109c32366f8ea7a09bd"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/saffroncore-compass.svg",
+          "bytes": 644,
+          "sha256": "e76e28a658adf1f0b919b9f208be90ff6a80abb7727fc4d4b563c2de6acb7609"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/saffroncore-library.svg",
+          "bytes": 780,
+          "sha256": "174b41fef48c7fc4b2baa69ae220558ade11bf657a99911e8c84f83d0075ea6d"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/saffroncore-notes.svg",
+          "bytes": 680,
+          "sha256": "8807ff6915b2bcd5ea5043bf4bedad3686d61f90b17f70e7c9178d36bf4f3a4f"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/saffroncore-update.svg",
+          "bytes": 654,
+          "sha256": "07296c6cdb0c37f50f2aaf428ad9ef41c904983ae73ae7e2dcfd1c5e7d9ce19e"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/saffroncore.svg",
+          "bytes": 663,
+          "sha256": "db2649b65551d1d210c4cda1e975b180631d5dce1564e2ae775767dbf2572677"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/shotwell.svg",
+          "bytes": 1069,
+          "sha256": "8ff4ad8cc00f0381ca17e9025cb0326c9f1344e7869db62ea29bbe742bf21062"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/system-file-manager.svg",
+          "bytes": 622,
+          "sha256": "2f0f88fe26055b18c7a4dc5ce18e4eb34f234e355f06546975f1d8f48b9e23b3"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/thunderbird.svg",
+          "bytes": 612,
+          "sha256": "7142e653e3c9a607af0ea448fcfc8def3ed96143a9d3c2a1ca16fbd363f4cebc"
+        },
+        {
+          "path": "./usr/share/icons/SaffronCore/scalable/apps/view-app-grid.svg",
+          "bytes": 780,
+          "sha256": "174b41fef48c7fc4b2baa69ae220558ade11bf657a99911e8c84f83d0075ea6d"
+        },
+        {
+          "path": "./usr/share/icons/hicolor/scalable/apps/saffroncore-compass.svg",
+          "bytes": 644,
+          "sha256": "e76e28a658adf1f0b919b9f208be90ff6a80abb7727fc4d4b563c2de6acb7609"
+        },
+        {
+          "path": "./usr/share/icons/hicolor/scalable/apps/saffroncore-focus-symbolic.svg",
+          "bytes": 305,
+          "sha256": "10bf828fae2b5cf8d9c03d135e0f324d742b608dc1dfc5128493582401924bda"
+        },
+        {
+          "path": "./usr/share/icons/hicolor/scalable/apps/saffroncore-library.svg",
+          "bytes": 780,
+          "sha256": "174b41fef48c7fc4b2baa69ae220558ade11bf657a99911e8c84f83d0075ea6d"
+        },
+        {
+          "path": "./usr/share/icons/hicolor/scalable/apps/saffroncore-notes.svg",
+          "bytes": 680,
+          "sha256": "8807ff6915b2bcd5ea5043bf4bedad3686d61f90b17f70e7c9178d36bf4f3a4f"
+        },
+        {
+          "path": "./usr/share/icons/hicolor/scalable/apps/saffroncore-update.svg",
+          "bytes": 654,
+          "sha256": "07296c6cdb0c37f50f2aaf428ad9ef41c904983ae73ae7e2dcfd1c5e7d9ce19e"
+        },
+        {
+          "path": "./usr/share/icons/hicolor/scalable/apps/saffroncore.svg",
+          "bytes": 663,
+          "sha256": "db2649b65551d1d210c4cda1e975b180631d5dce1564e2ae775767dbf2572677"
+        },
+        {
+          "path": "./usr/share/plymouth/themes/saffroncore/logo.png",
+          "bytes": 4485,
+          "sha256": "b2674f6e0ed0b31c2dcf5bc86feb64b144587fa6c7ba55fc38b02a9ccbe84b38"
+        },
+        {
+          "path": "./usr/share/plymouth/themes/saffroncore/saffroncore.plymouth",
+          "bytes": 217,
+          "sha256": "2ffd7aa781c12faf0ff517a5375a7de504528400a7c620492088bb1f862489da"
+        },
+        {
+          "path": "./usr/share/plymouth/themes/saffroncore/saffroncore.script",
+          "bytes": 2087,
+          "sha256": "bc94d2c56aff69f98e3134d06e24ae61e2059ebffb0dad52160d2dbf38207a62"
+        },
+        {
+          "path": "./usr/share/saffroncore/ask.py",
+          "bytes": 158,
+          "sha256": "1e19278bab19998306b4d194990809cb9a3d4cfa3020f1ae13be31e256bd66f6"
+        },
+        {
+          "path": "./usr/share/saffroncore/compass.py",
+          "bytes": 11977,
+          "sha256": "b2cec4bcecdd78ec5f8a000eb1d3f65a8fd7c82d1c9a43189296ba9c19e7f270"
+        },
+        {
+          "path": "./usr/share/saffroncore/hardware.py",
+          "bytes": 2627,
+          "sha256": "0ff4350e813ae040d57ce27099fb1d072b235da34b12d5eef8fa406aee882679"
+        },
+        {
+          "path": "./usr/share/saffroncore/migrate-system.py",
+          "bytes": 1739,
+          "sha256": "8b14291a2d4d8ca9f642094cf302c615181b1156d8524c41700d77947d877bff"
+        },
+        {
+          "path": "./usr/share/saffroncore/migration.py",
+          "bytes": 3196,
+          "sha256": "c0dd078f4cca6f5c669487f2a66854598d35203c8e4c6d5c3adb7a92ca4cb0bd"
+        },
+        {
+          "path": "./usr/share/saffroncore/notes.py",
+          "bytes": 13072,
+          "sha256": "4f8174a5e72d2c77f12dfa582978b9e1e691789ea1da4bbf0c3d45352ebcd9d0"
+        },
+        {
+          "path": "./usr/share/saffroncore/os-release",
+          "bytes": 370,
+          "sha256": "860148218e55b56433e23ea9b81469505c97590139ddf50da1f8931513f9470a"
+        },
+        {
+          "path": "./usr/share/saffroncore/search_core.py",
+          "bytes": 4712,
+          "sha256": "e04668f1a1dbb8ef5b9c0ba44d556f9afce8c510fda76fa5868ad741b2ce614b"
+        },
+        {
+          "path": "./usr/share/saffroncore/session.py",
+          "bytes": 3081,
+          "sha256": "1d7de060380d8540459cd6fd42ab6fb12034f98e66682e1e8ae2f55a4b53745e"
+        },
+        {
+          "path": "./usr/share/saffroncore/version",
+          "bytes": 6,
+          "sha256": "64d23f858ef51b0f996e4966d4e27c0371b437e2d2787890b1f7ad22d4ec5663"
+        },
+        {
+          "path": "./usr/share/saffroncore/welcome.css",
+          "bytes": 4294,
+          "sha256": "5852767c88d65611b5d666c5e727345e7ff645d8625b3cac0fe677109370143a"
+        },
+        {
+          "path": "./usr/share/saffroncore/welcome.py",
+          "bytes": 31666,
+          "sha256": "0431b9e2b468842b8a65c74eaa076d0bd33c5cfdb09bcf01d755d7295b47e1ed"
+        },
+        {
+          "path": "./usr/share/saffroncore/wordmark.png",
+          "bytes": 7646,
+          "sha256": "d383644db4dbf4d48e95c91e23d69f5fc66d779cd6795b66cee48c9efecd70e2"
+        },
+        {
+          "path": "./usr/share/saffroncore/wordmark.svg",
+          "bytes": 650,
+          "sha256": "2d2d69a6fd8c03ac9538f4d65827ea78092c5ecd5eb100a66af6077a6fd4eba6"
+        }
+      ],
+      "control_members": [
+        {
+          "path": "./conffiles",
+          "bytes": 465,
+          "sha256": "eea4f3549b75a0a076467830d8eaf83f7515d3166928bb2a4811f336424e5048"
+        },
+        {
+          "path": "./control",
+          "bytes": 694,
+          "sha256": "ee917b4ecda74c8cac19e6562da3fd0da3f577097d92b72d239511ab548af60e"
+        },
+        {
+          "path": "./postinst",
+          "bytes": 1180,
+          "sha256": "72f4175434e2aff049a5e8db25abac9521aee9acc8dd0b3b7fcf5ff882bb2bb0"
+        },
+        {
+          "path": "./postrm",
+          "bytes": 401,
+          "sha256": "507a758fe692f0fc6aedfd175abd588496b6d35411b295ac0ce4e112a9f137e4"
+        },
+        {
+          "path": "./preinst",
+          "bytes": 971,
+          "sha256": "721a741f88e0cc5a1768fb5748ad228159f1fd8d115bd09202d791e0ba124bdf"
+        }
+      ]
+    },
+    {
+      "name": "saffroncore-recovery-update_1.3.0_all.deb",
+      "bytes": 532666,
+      "sha256": "8701423202675d1102f448c79e20ac4c53445134e927e7a86ebff2e215bda87d",
+      "package_control": "Package: saffroncore-recovery-update\nVersion: 1.3.0\nSection: admin\nPriority: optional\nArchitecture: all\nConflicts: saffron-recovery-update\nReplaces: saffron-recovery-update\nMaintainer: SaffronCore Project <maintainers@saffroncore.invalid>\nDepends: python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, systemd, polkitd, pkexec, apt, passwd, openssl, ca-certificates\nDescription: SaffronCore restart installer and account recovery tools\n Includes the complete SaffronCore desktop update, an internal-drive offline\n installer, firmware setup access and local password recovery support.\n",
+      "data_members": [
+        {
+          "path": "./etc/xdg/autostart/org.saffroncore.UpdateResult.desktop",
+          "bytes": 180,
+          "sha256": "aa33183e08243c1e1f49932709bd8e5b92c29aca6087969523b493af58e34a91"
+        },
+        {
+          "path": "./usr/bin/saffroncore-system-update",
+          "bytes": 704,
+          "sha256": "dcd293dfe9d167ffa456546f20bec242bcf6f88a4f523ac5c801e05703d0badc"
+        },
+        {
+          "path": "./usr/lib/systemd/system/saffroncore-offline-update.service",
+          "bytes": 357,
+          "sha256": "4a0d179eedc2aa507220971db546d699bbec32b9f1cf5f016f99bb13b6f13485"
+        },
+        {
+          "path": "./usr/libexec/saffroncore-offline-update",
+          "bytes": 15181,
+          "sha256": "c8e6a35bca078392d281e3fa6dda437e6210af1077d160fbf654fa46c4ef63e4"
+        },
+        {
+          "path": "./usr/libexec/saffroncore-online-install",
+          "bytes": 6876,
+          "sha256": "06acd6328bff8482eede66f193296ff90dbede87fb2f651e2a8e48892775b5a8"
+        },
+        {
+          "path": "./usr/sbin/saffroncore-account-repair",
+          "bytes": 1748,
+          "sha256": "56e350c00b04433680889ca0d31bd5a6e3631425f22aed3133630d1d2800f133"
+        },
+        {
+          "path": "./usr/share/applications/org.saffroncore.SystemUpdate.desktop",
+          "bytes": 257,
+          "sha256": "23f5fbfca137d12ac51fab3b72c2f7db24f7604948f30e9b3b5560ed1b87d7eb"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-recovery-update/LOGIN-RECOVERY.txt",
+          "bytes": 2372,
+          "sha256": "d37214e541248faf5d628915221160401f63b3cc4e94a9c4b520405786894ca9"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-recovery-update/RISK-NOTICE.txt",
+          "bytes": 1277,
+          "sha256": "e7ad756571252b2503df8b958967ea7f27ab9eb997244900e20453eb7c51fa16"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-recovery-update/START-HERE.txt",
+          "bytes": 5226,
+          "sha256": "b9f136586687ebc5105b26e8f55b72f259f7c2e870da43523c808843d5d13c64"
+        },
+        {
+          "path": "./usr/share/doc/saffroncore-recovery-update/copyright",
+          "bytes": 35149,
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "path": "./usr/share/polkit-1/actions/org.saffroncore.online.policy",
+          "bytes": 712,
+          "sha256": "34e93c7803828e9d0a23b533b89328a6c3debed54d50ea3be74a8d629da8cd27"
+        },
+        {
+          "path": "./usr/share/polkit-1/actions/org.saffroncore.update.policy",
+          "bytes": 733,
+          "sha256": "37ef92d8a9f4d4d243d29e9d8a0cccb58fe1a0e3c443269bb02eb7d236b1b15b"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/app.py",
+          "bytes": 115,
+          "sha256": "e6bf95bbd7543fbffa5be8777ddc053e7006efafafdcb847e5be0bf70f81edcb"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/online.py",
+          "bytes": 8190,
+          "sha256": "13ed15563cb4c72a66dafd9c8687ca0d27703462cf7f70bdf10ffe536db94726"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/online_app.py",
+          "bytes": 151,
+          "sha256": "a6e5e61c652215fcc8ba27dfffa76aa00586d13bb548f8ca4c19c19b94494106"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/package_updates.py",
+          "bytes": 3906,
+          "sha256": "96461061c10b0d76595e6a2bbfbb2b69131baeb4d17525c924222b3418b5f71d"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/payload.json",
+          "bytes": 163,
+          "sha256": "5ac41a92aa5570677d2099715f1c4111a9618660f5cb3adecf1f6861f94063ab"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/saffroncore-desktop.deb",
+          "bytes": 500538,
+          "sha256": "c52932c0e9f28fe71349b19a09b54b7a94889db94095a812802779c2390a146e"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/update-key.pem",
+          "bytes": 113,
+          "sha256": "b20cfe2fb7ef2c37e76a90c57696410844b1cb3906a18efc5ff5e5a4c1c51ce3"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/update_app.py",
+          "bytes": 15514,
+          "sha256": "507c6861a41f4189efa8a353cd4129a3f8b39ae8217f95b1a75a0f7b2671d0d3"
+        },
+        {
+          "path": "./usr/share/saffroncore-recovery-update/updates.json",
+          "bytes": 110,
+          "sha256": "fe948cc4719d4bb56ffaff18e4813e6b8792c5ed4e40a7cbf03798b671deb4bc"
+        },
+        {
+          "path": "./usr/lib/systemd/system/system-update.target.wants/saffroncore-offline-update.service",
+          "bytes": 0,
+          "link_target": "../saffroncore-offline-update.service"
+        }
+      ],
+      "control_members": [
+        {
+          "path": "./conffiles",
+          "bytes": 56,
+          "sha256": "8174e7acc1b74eb7be460e70f72ddf03c98251d67de28c38456ad244b8c5df6c"
+        },
+        {
+          "path": "./control",
+          "bytes": 581,
+          "sha256": "a0f2ea893f96c95b88c1a6726bb8b95f89dcfb61364b8c2f62c27a291dd8bbe7"
+        },
+        {
+          "path": "./postinst",
+          "bytes": 736,
+          "sha256": "cc98789120e80735c4266ac91f8fb07bbc1c09d1cb8cba8aa54d8b93047115e4"
+        },
+        {
+          "path": "./prerm",
+          "bytes": 98,
+          "sha256": "6aeddece20df28bad6d502476dd5eb8cd64945d9eff3af771c920a19db02837d"
+        }
+      ]
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 831,
+      "sha256": "014205f6c7645e491919e36b5bc87ba25d0115cce66611ef88508fa61f772cf7"
+    },
+    {
+      "name": "START-HERE.txt",
+      "bytes": 5226,
+      "sha256": "b9f136586687ebc5105b26e8f55b72f259f7c2e870da43523c808843d5d13c64"
+    },
+    {
+      "name": "VERIFICATION.md",
+      "bytes": 6353,
+      "sha256": "08dce5c02aa34e166e3d3153eec41f5e46e47eb1a668a6aa8eef4933785273b5"
+    }
+  ]
+}

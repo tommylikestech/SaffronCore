@@ -1,5 +1,7 @@
 # SaffronCore 1.3.0 verification
 
+**Historical report:** all uploaded v1.3.0 release files have been removed. See the [removed-file inventory](REMOVED-1.3.0-FILES.md) and [current 1.3.1 verification](VERIFICATION-1.3.1.md).
+
 Tested on 29 November 2026 in disposable installed Debian 13 / GNOME 48 / Wayland QEMU guests, with 4 virtual CPUs, 6 GiB RAM and OVMF Secure Boot enabled. This release is a desktop/updater package update. No new ISO or physical Acer test is claimed.
 
 ## Installation and preservation

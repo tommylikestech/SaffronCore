@@ -1,5 +1,7 @@
 # SaffronCore 1.3.0 — Testing
 
+**Withdrawn:** all uploaded v1.3.0 release files have been removed. This page retains the historical release description. Use [1.3.1](VERSION-1.3.1.md) for current downloads and upgrade instructions. [Removed files and contents](REMOVED-1.3.0-FILES.md).
+
 1.3.0 is an in-place desktop update. It keeps your account, documents, photos, Notes, custom wallpaper and desktop preferences. Home is added to the end of your pinned apps once; you can move or unpin it afterward. Back up important files before testing. This is a package update, not a disk snapshot.
 
 ## What changed
