@@ -49,7 +49,7 @@
 .productivity-row { spacing: 8px; }
 .productivity-track { text-align: left; border-radius: 7px; padding: 2px 4px; }
 .productivity-track:hover, .productivity-track:focus { background-color: rgba(255,255,255,.10); }
-.productivity-expanded { spacing: 8px; padding: 16px 8px 6px; border-top: 1px solid rgba(255,255,255,.12); margin-top: 8px; }
+.productivity-expanded { spacing: 8px; padding: 16px 8px 6px; border-top: 1px solid rgba(255,255,255,.12); margin-top: 8px; background-color: #1b2338; border-radius: 8px; }
 .productivity-expanded-title { font-weight: 600; font-size: 12pt; }
 .productivity-controls { spacing: 22px; padding-top: 8px; }
 .productivity-controls .productivity-button { padding: 10px; border-radius: 12px; }
