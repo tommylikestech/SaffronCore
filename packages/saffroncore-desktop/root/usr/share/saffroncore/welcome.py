@@ -56,6 +56,7 @@ class SaffronCore(Adw.Application):
         self.window = None
         self.requested_page = 'home'
         self._focus_timer = 0
+        self._setting_connections = []
         self.connect('command-line', self.command_line)
         self.connect('activate', self.activate)
         self.connect('shutdown', self.cleanup)
@@ -75,6 +76,9 @@ class SaffronCore(Adw.Application):
             GLib.Source.remove(self._focus_timer)
         if getattr(self, '_look_id', 0):
             self._interface.disconnect(self._look_id)
+        for source, ident in self._setting_connections:
+            source.disconnect(ident)
+        self._setting_connections = []
 
     def activate(self, *_):
         if self.window:
@@ -120,7 +124,13 @@ class SaffronCore(Adw.Application):
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=180)
         self.stack.set_hexpand(True)
         body.append(self.stack)
-        pages = [('home', 'Home', 'go-home-symbolic', self.home), ('appearance', 'Scenes', 'applications-graphics-symbolic', self.appearance), ('hardware', 'System', 'computer-symbolic', self.hardware), ('shortcuts', 'Field guide', 'input-keyboard-symbolic', self.shortcuts)]
+        pages = [('home', 'Home', 'go-home-symbolic', self.home),
+                 ('appearance', 'Appearance', 'applications-graphics-symbolic', self.appearance),
+                 ('widgets', 'Widgets', 'preferences-desktop-display-symbolic', self.widgets),
+                 ('taskbar', 'Taskbar', 'view-grid-symbolic', self.taskbar),
+                 ('productivity', 'Productivity Bar', 'audio-x-generic-symbolic', self.productivity),
+                 ('hardware', 'System', 'computer-symbolic', self.hardware),
+                 ('shortcuts', 'Shortcuts', 'input-keyboard-symbolic', self.shortcuts)]
         self.rows = {}
         for key, name, glyph, create in pages:
             row = Gtk.ListBoxRow()
@@ -143,8 +153,8 @@ class SaffronCore(Adw.Application):
         sidebar.append(spacer)
         footer = box(spacing=7)
         margins(footer, 24)
-        footer.append(label('VERSION 1', 'eyebrow'))
-        footer.append(label('FIRST RELEASE', 'footer'))
+        footer.append(label('VERSION 1.1', 'eyebrow'))
+        footer.append(label('TESTING', 'footer'))
         footer.append(label('Intel + AMD · x86-64', 'footer'))
         footer.append(label('Built on Debian 13', 'footer'))
         footer.append(label('Experimental · use at your own risk', 'footer'))
@@ -217,14 +227,14 @@ class SaffronCore(Adw.Application):
         head = box(spacing=7)
         head.append(label(now.format('%A, %B %e').upper(), 'eyebrow'))
         head.append(label(greeting, 'page-title'))
-        head.append(label('A quieter space for your day.', 'subtitle'))
+        head.append(label('Apps, desktop preferences and system information.', 'subtitle'))
         page.append(head)
         tools = box(False, 16)
         launch = box(spacing=12, style='launch-card')
         launch.set_hexpand(True)
         launch.append(label('ASK SAFFRONCORE', 'eyebrow'))
-        launch.append(label('Less noise.\nMore room.', 'launch-title'))
-        launch.append(label('Search the web or open an app.\nOne place to begin.', 'hero-copy', True))
+        launch.append(label('Search', 'launch-title'))
+        launch.append(label('Open an app or search the web.', 'hero-copy', True))
         row = box(False, 12)
         row.append(self.button('Ask SaffronCore', lambda: self.shell_action('OpenCompass'), True))
         row.append(label('Super + K', 'keycap'))
@@ -235,8 +245,8 @@ class SaffronCore(Adw.Application):
         focus.append(label('FOCUS', 'eyebrow'))
         self.focus_counter = label('25:00', 'focus-clock')
         focus.append(self.focus_counter)
-        focus.append(label('One thing at a time.', 'card-heading'))
-        note = label('Pause notification banners.\nLet everything else wait.', 'subtitle', True)
+        focus.append(label('25-minute timer', 'card-heading'))
+        note = label('Pause notification banners until the timer ends.', 'subtitle', True)
         note.set_vexpand(True)
         focus.append(note)
         self.focus_button = self.button('Start focus', lambda: self.shell_action('ToggleFocus'))
@@ -247,20 +257,20 @@ class SaffronCore(Adw.Application):
         self._focus_timer = GLib.timeout_add_seconds(1, self.update_focus)
         self.update_focus()
         cards = Gtk.Box(spacing=16, homogeneous=True)
-        cards.append(self.card('A thought, kept.', 'Local notes and a checklist for your day.', 'saffroncore-notes', 'Open Notes', lambda: self.launch(['saffroncore-notes'])))
-        cards.append(self.card('Know your machine', 'Hardware facts and power profiles, in reach.', 'computer-symbolic', 'Open system', lambda: self.nav.select_row(self.rows['hardware'])))
+        cards.append(self.card('Notes and tasks', 'Notes and checklists saved on this computer.', 'saffroncore-notes', 'Open Notes', lambda: self.launch(['saffroncore-notes'])))
+        cards.append(self.card('System', 'Hardware information and power profiles.', 'computer-symbolic', 'Open system', lambda: self.nav.select_row(self.rows['hardware'])))
         page.append(cards)
         bottom = box(False, 16, 'system-strip')
         words = box(spacing=4)
         words.set_hexpand(True)
         live = Path('/run/live/medium/live/filesystem.squashfs').exists()
         if live:
-            words.append(label('Ready to make it yours?', 'card-heading'))
+            words.append(label('Live session', 'card-heading'))
             words.append(label('You are exploring a temporary live session.', 'caption'))
             bottom.append(words)
             bottom.append(self.button('Install SaffronCore', lambda: self.launch(['calamares-install-debian']), True))
         else:
-            words.append(label('SaffronCore Version 1 First Release', 'card-heading'))
+            words.append(label('SaffronCore 1.1 · Testing', 'card-heading'))
             words.append(label('USB updates recommended. Online updates are experimental.', 'caption'))
             bottom.append(words)
             bottom.append(self.button('Software & updates', lambda: self.launch(['saffroncore-system-update'])))
@@ -295,7 +305,7 @@ class SaffronCore(Adw.Application):
         self.notify('Glass effects enabled' if enabled else 'Glass effects reduced')
 
     def appearance(self):
-        page = self.heading('Change the atmosphere.', 'Scenes bring the wallpaper, colors and app appearance together.')
+        page = self.heading('Appearance', 'Choose a wallpaper, color scheme and desktop effects.')
         modes = Gtk.Box(spacing=14, homogeneous=True)
         for name, file, scheme in [('Orbit', 'orbit.svg', 'default'), ('Paper', 'paper.svg', 'default'), ('Night', 'night.svg', 'prefer-dark')]:
             card = box(spacing=12, style='card')
@@ -308,7 +318,7 @@ class SaffronCore(Adw.Application):
             modes.append(card)
         page.append(modes)
         layouts = box(False, 12)
-        layouts.append(self.button('Apply SaffronCore signature look', lambda: self.launch(['/usr/bin/python3', '/usr/share/saffroncore/session.py', '--apply'])))
+        layouts.append(self.button('Restore default appearance', lambda: self.launch(['/usr/bin/python3', '/usr/share/saffroncore/session.py', '--apply'])))
         layouts.append(self.button('Open app library', lambda: self.shell_action('OpenLibrary')))
         page.append(layouts)
         glass = settings('org.gnome.shell.extensions.blur-my-shell.panel')
@@ -316,17 +326,7 @@ class SaffronCore(Adw.Application):
         toggles = box(spacing=20, style='card')
         toggles.append(self.switch_row('Frosted glass', 'Blur the panel, dock and overview. Turn off to reduce GPU work.', glass.get_boolean('blur') if glass else False, self.set_glass))
         toggles.append(Gtk.Separator())
-        toggles.append(self.switch_row('Gentle motion', 'Smooth transitions when opening apps and moving between workspaces.', interface.get_boolean('enable-animations'), lambda enabled: interface.set_boolean('enable-animations', enabled)))
-        desktop = settings('org.gnome.shell.extensions.saffroncore')
-        if desktop:
-            toggles.append(Gtk.Separator())
-            cards_row = self.switch_row('Desktop cards', 'Clock, calendar and Focus behind your windows. Hidden on small displays.', desktop.get_boolean('show-desktop-cards'), lambda enabled: desktop.set_boolean('show-desktop-cards', enabled))
-            desktop.bind('show-desktop-cards', cards_row.toggle, 'active', Gio.SettingsBindFlags.DEFAULT)
-            toggles.append(cards_row)
-            toggles.append(Gtk.Separator())
-            bar_row = self.switch_row('Productivity Bar', 'Media controls and app activities beside the top-right clock.', desktop.get_boolean('show-productivity-bar'), lambda enabled: desktop.set_boolean('show-productivity-bar', enabled))
-            desktop.bind('show-productivity-bar', bar_row.toggle, 'active', Gio.SettingsBindFlags.DEFAULT)
-            toggles.append(bar_row)
+        toggles.append(self.switch_row('Animations', 'Transitions when opening apps and moving between workspaces.', interface.get_boolean('enable-animations'), lambda enabled: interface.set_boolean('enable-animations', enabled)))
         page.append(toggles)
         actions = box(False, 12)
         actions.append(self.button('More desktop settings', lambda: self.launch(['gnome-control-center', 'background'])))
@@ -335,13 +335,135 @@ class SaffronCore(Adw.Application):
         page.append(label('Glass applies to the GNOME shell. App windows keep their native, readable surfaces.', 'caption', True))
         return page
 
-    def set_layout(self, fixed):
-        dock = settings('org.gnome.shell.extensions.dash-to-dock')
-        if dock:
-            dock.set_boolean('dock-fixed', fixed)
-            dock.set_boolean('extend-height', False)
-            dock.set_int('dash-max-icon-size', 44)
-            self.notify('Signature dock enabled' if fixed else 'Dock hides when you need the space')
+    def preference_switch(self, source, key, title, subtitle):
+        row = self.switch_row(title, subtitle, source.get_boolean(key), lambda value: source.set_boolean(key, value))
+        source.bind(key, row.toggle, 'active', Gio.SettingsBindFlags.DEFAULT)
+        return row
+
+    def preference_choice(self, source, key, title, subtitle, choices):
+        row = box(False, 18)
+        words = box(spacing=5)
+        words.set_hexpand(True)
+        words.append(label(title, 'card-heading'))
+        words.append(label(subtitle, 'subtitle', True))
+        row.append(words)
+        values = [value for value, _ in choices]
+        dropdown = Gtk.DropDown.new_from_strings([name for _, name in choices])
+        dropdown.set_valign(Gtk.Align.CENTER)
+        dropdown.set_selected(values.index(source.get_value(key).unpack()))
+        def write(widget, _):
+            selected = widget.get_selected()
+            if selected >= len(values):
+                return
+            value = values[selected]
+            (source.set_int if isinstance(value, int) else source.set_string)(key, value)
+        dropdown.connect('notify::selected', write)
+        ident = source.connect('changed::' + key, lambda *_: dropdown.set_selected(values.index(source.get_value(key).unpack())))
+        self._setting_connections.append((source, ident))
+        row.append(dropdown)
+        return row
+
+    def widgets(self):
+        page = self.heading('Desktop widgets', 'Choose what appears behind your windows. Remove any widget with its × button, or restore it here.')
+        source = settings('org.gnome.shell.extensions.saffroncore')
+        group = box(spacing=18, style='card')
+        for key, title, subtitle in [
+            ('show-desktop-cards', 'Show desktop widgets', 'Turn all widgets on or off without changing your selection.'),
+            ('show-clock-widget', 'Clock', 'Local time and day of the week.'),
+            ('show-calendar-widget', 'Calendar', 'Date and a shortcut to Calendar.'),
+            ('show-focus-widget', 'Focus', 'Start or stop the 25-minute notification timer.'),
+        ]:
+            if key != 'show-desktop-cards':
+                group.append(Gtk.Separator())
+            group.append(self.preference_switch(source, key, title, subtitle))
+        page.append(group)
+        page.append(label('Widgets are hidden in multitasking and on displays smaller than 960 × 650 logical pixels.', 'caption', True))
+        return page
+
+    def productivity(self):
+        page = self.heading('Productivity Bar', 'Compact media controls, Focus and app activity at the top of the screen.')
+        source = settings('org.gnome.shell.extensions.saffroncore')
+        group = box(spacing=18, style='card')
+        group.append(self.preference_switch(source, 'show-productivity-bar', 'Show Productivity Bar', 'Turn the bar on or off.'))
+        group.append(Gtk.Separator())
+        group.append(self.preference_switch(source, 'productivity-auto-hide', 'Hide while using apps', 'Keep it visible on the desktop. Move to the top edge to reveal it over an app.'))
+        group.append(Gtk.Separator())
+        group.append(self.preference_choice(source, 'productivity-position', 'Position', 'Choose where it appears along the top edge.', [('left', 'Left'), ('center', 'Center'), ('right', 'Right')]))
+        page.append(group)
+        page.append(label('Press Super + B to reveal the bar with the keyboard. Tab moves between its controls; Escape closes it over an app. The bar stays out of fullscreen apps and multitasking.', 'subtitle', True))
+        page.append(self.button('Open Notes', lambda: self.launch(['saffroncore-notes'])))
+        return page
+
+    def taskbar(self):
+        page = self.heading('Taskbar', 'Drag pinned apps to rearrange them. Right-click an app to pin, unpin or move it.')
+        source = settings('org.gnome.shell.extensions.saffroncore')
+        group = box(spacing=18, style='card')
+        group.append(self.preference_choice(source, 'taskbar-icon-size', 'Icon size', 'Change the size of the taskbar and its icons.', [(n, str(n) + ' px') for n in range(24, 49)]))
+        group.append(Gtk.Separator())
+        group.append(self.preference_choice(source, 'taskbar-alignment', 'App alignment', 'Place the app strip in the center or on the left.', [('center', 'Center'), ('left', 'Left')]))
+        group.append(Gtk.Separator())
+        group.append(self.preference_switch(source, 'taskbar-translucent', 'Translucent background', 'Turn off for a solid taskbar.'))
+        group.append(Gtk.Separator())
+        group.append(self.preference_switch(source, 'taskbar-search-label', 'Show search label', 'Display “Ask SaffronCore” beside the search icon.'))
+        page.append(group)
+        pinned = box(spacing=12, style='card')
+        pinned.append(label('Pinned apps', 'card-heading'))
+        self._pinned_list = box(spacing=6)
+        pinned.append(self._pinned_list)
+        self._pinned_settings = settings('org.gnome.shell')
+        ident = self._pinned_settings.connect('changed::favorite-apps', lambda *_: self.refresh_pinned())
+        self._setting_connections.append((self._pinned_settings, ident))
+        self.refresh_pinned()
+        applications = sorted([app for app in Gio.AppInfo.get_all() if app.should_show() and app.get_id()], key=lambda app: app.get_display_name().casefold())
+        add_row = box(False, 10)
+        picker = Gtk.DropDown.new_from_strings([app.get_display_name() for app in applications])
+        picker.set_enable_search(True)
+        picker.set_hexpand(True)
+        add_row.append(picker)
+        def pin():
+            index = picker.get_selected()
+            if index >= len(applications): return
+            app_id = applications[index].get_id()
+            ids = self._pinned_settings.get_strv('favorite-apps')
+            if app_id not in ids:
+                self._pinned_settings.set_strv('favorite-apps', ids + [app_id])
+        add_row.append(self.button('Pin app', pin))
+        pinned.append(add_row)
+        page.append(pinned)
+        return page
+
+    def refresh_pinned(self):
+        while child := self._pinned_list.get_first_child():
+            self._pinned_list.remove(child)
+        ids = self._pinned_settings.get_strv('favorite-apps')
+        for index, app_id in enumerate(ids):
+            app = Gio.DesktopAppInfo.new(app_id)
+            row = box(False, 10)
+            if app and app.get_icon():
+                icon = Gtk.Image.new_from_gicon(app.get_icon())
+                icon.set_pixel_size(24)
+                row.append(icon)
+            name = label(app.get_display_name() if app else app_id)
+            name.set_hexpand(True)
+            name.set_ellipsize(Pango.EllipsizeMode.END)
+            row.append(name)
+            def move(ident, delta):
+                current = self._pinned_settings.get_strv('favorite-apps')
+                if ident not in current: return
+                old = current.index(ident)
+                new = old + delta
+                if 0 <= new < len(current):
+                    current[old], current[new] = current[new], current[old]
+                    self._pinned_settings.set_strv('favorite-apps', current)
+            for glyph, title, delta in [('go-up-symbolic', 'Move earlier', -1), ('go-down-symbolic', 'Move later', 1)]:
+                button = Gtk.Button(icon_name=glyph, tooltip_text=title)
+                button.set_sensitive(0 <= index + delta < len(ids))
+                button.connect('clicked', lambda _, ident=app_id, d=delta: move(ident, d))
+                row.append(button)
+            remove = Gtk.Button(icon_name='window-close-symbolic', tooltip_text='Unpin app')
+            remove.connect('clicked', lambda _, ident=app_id: self._pinned_settings.set_strv('favorite-apps', [item for item in self._pinned_settings.get_strv('favorite-apps') if item != ident]))
+            row.append(remove)
+            self._pinned_list.append(row)
 
     def set_look(self, file, scheme):
         interface = settings('org.gnome.desktop.interface')
@@ -352,10 +474,10 @@ class SaffronCore(Adw.Application):
         uri = 'file:///usr/share/backgrounds/saffroncore/' + file
         background.set_string('picture-uri', uri)
         background.set_string('picture-uri-dark', uri)
-        self.notify('Your desktop has a fresh look')
+        self.notify('Appearance updated')
 
     def hardware(self):
-        page = self.heading('Power, with a little perspective.', 'Real hardware information. Sensible defaults. You stay in control.')
+        page = self.heading('System', 'Hardware information and available power profiles.')
         self.hardware_content = box(spacing=18)
         page.append(self.hardware_content)
         self.hardware_content.append(label('Reading your hardware…', 'subtitle'))
@@ -423,10 +545,10 @@ class SaffronCore(Adw.Application):
         threading.Thread(target=work, daemon=True).start()
 
     def shortcuts(self):
-        page = self.heading('Find your bearings.', 'Ask SaffronCore gets you started. Spaces keep things separate. Focus gives you room.')
+        page = self.heading('Keyboard shortcuts', 'Open apps, switch desktops and control your workspace.')
         page.append(self.card('Meet Ask SaffronCore', 'Press Super + K from any app. Type a request and press Enter to search in your browser. Use the arrow keys to select local apps and actions below the web result.', 'saffroncore-compass', 'Try Ask SaffronCore', lambda: self.shell_action('OpenCompass')))
         shortcuts = box(spacing=0, style='card')
-        for name, keys in [('Ask SaffronCore', 'Super + K'), ('Find apps, files and settings', 'Super, then type'), ('Switch between applications', 'Alt + Tab'), ('Move between workspaces', 'Super + Alt + ← / →'), ('See your workspaces', 'Super'), ('Tile a window left or right', 'Super + ← / →'), ('Take a screenshot or recording', 'Print Screen'), ('Open a terminal', 'Ctrl + Alt + T'), ('Lock your desktop', 'Super + L'), ('Quick settings', 'Super + S')]:
+        for name, keys in [('Ask SaffronCore', 'Super + K'), ('Reveal Productivity Bar', 'Super + B'), ('Open Notes', 'Super + N'), ('App library', 'Super + A'), ('Find apps, files and settings', 'Super, then type'), ('Switch between applications', 'Alt + Tab'), ('Move between workspaces', 'Super + Alt + ← / →'), ('See your workspaces', 'Super'), ('Tile a window left or right', 'Super + ← / →'), ('Take a screenshot or recording', 'Print Screen'), ('Open a terminal', 'Ctrl + Alt + T'), ('Lock your desktop', 'Super + L'), ('Quick settings', 'Super + S')]:
             row = box(False, 14, 'fact')
             desc = label(name, None, True)
             desc.set_hexpand(True)

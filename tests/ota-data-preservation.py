@@ -1,0 +1,43 @@
+"""Disposable QEMU VM only: compare real user data across the OTA reboot."""
+import hashlib,json,os,pwd,subprocess,sys
+from pathlib import Path
+assert Path('/sys/class/dmi/id/sys_vendor').read_text().strip()=='QEMU'
+account=pwd.getpwnam('pilot'); home=Path(account.pw_dir)
+record=Path('/var/tmp/saffroncore-11-data-baseline.json')
+paths=['Documents/keep-this.txt','Pictures/keep-this.bin','.config/qa-editor/settings.json','.local/share/saffroncore/notes.json','.local/share/backgrounds/keep-this.svg']
+user=['runuser','-u','pilot','--','env',f'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{account.pw_uid}/bus']
+preferences=[('org.gnome.shell','favorite-apps'),('org.gnome.desktop.background','picture-uri'),('org.gnome.desktop.interface','clock-format'),('org.gnome.shell.extensions.saffroncore','show-desktop-cards')]
+def digest(data):return hashlib.sha256(data).hexdigest()
+def snapshot():
+ shadow=next(line for line in Path('/etc/shadow').read_text().splitlines() if line.startswith('pilot:'))
+ return {'files':{name:{'sha256':digest((home/name).read_bytes()),'mode':(home/name).stat().st_mode&0o777,'uid':(home/name).stat().st_uid} for name in paths},
+         'preferences':{schema+'/'+key:subprocess.check_output(user+['gsettings','get',schema,key],text=True).strip() for schema,key in preferences},
+         'account':{'uid':account.pw_uid,'gid':account.pw_gid,'home':account.pw_dir,'password_record_hash':digest(shadow.encode())},
+         'edited_config_hash':digest(Path('/etc/xdg/autostart/org.saffroncore.Welcome.desktop').read_bytes())}
+if sys.argv[1]=='setup':
+ assert not record.exists()
+ contents=[b'Keep my documents.\n\xe4\xbd\xa0\xe5\xa5\xbd\n',os.urandom(256*1024),b'{"font_size":15,"theme":"custom"}\n',
+  json.dumps({'notes':[{'id':'preserve-this-note','text':'Keep my notes\nSecond line, with caf\u00e9.'}],'tasks':[{'text':'Keep my unfinished task','done':False}]}).encode(),
+  Path('/usr/share/backgrounds/saffroncore/paper.svg').read_bytes()]
+ for name,data in zip(paths,contents):
+  dest=home/name
+  dest.parent.mkdir(parents=True,exist_ok=True); dest.write_bytes(data);dest.chmod(0o600);os.chown(dest,account.pw_uid,account.pw_gid)
+  parent=dest.parent
+  while parent!=home:
+   os.chown(parent,account.pw_uid,account.pw_gid);parent=parent.parent
+ for schema,key,value in [
+  ('org.gnome.shell','favorite-apps',"['org.saffroncore.Notes.desktop', 'firefox-esr.desktop', 'org.gnome.Nautilus.desktop']"),
+  ('org.gnome.desktop.background','picture-uri',(home/'.local/share/backgrounds/keep-this.svg').as_uri()),
+  ('org.gnome.desktop.interface','clock-format','24h'),
+  ('org.gnome.shell.extensions.saffroncore','show-desktop-cards','false')]:
+  subprocess.run(user+['gsettings','set',schema,key,value],check=True)
+ with Path('/etc/xdg/autostart/org.saffroncore.Welcome.desktop').open('a') as f:f.write('\n# Preserve my local configuration\n')
+ record.write_text(json.dumps(snapshot(),indent=2));record.chmod(0o600)
+ print('Saved document, picture, editor settings, Notes/tasks, wallpaper, preferences, account and modified configuration baselines')
+else:
+ expected=json.loads(record.read_text());actual=snapshot()
+ assert actual==expected, [key for key in expected if expected[key]!=actual[key]]
+ assert subprocess.check_output(['dpkg-query','-W','-f=${Version}','saffroncore-desktop'],text=True)=='1.2.11'
+ assert 'VERSION_ID="1.1"' in Path('/etc/os-release').read_text()
+ assert not subprocess.check_output(['dpkg','--audit'],text=True)
+ print('PASS: OTA retained all five personal files byte-for-byte, Notes/tasks, file ownership/modes, favorites, wallpaper, widget preference, account/password and modified config')

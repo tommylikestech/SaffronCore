@@ -10,8 +10,8 @@ strings:
   shortProductName: SaffronCore
   version: '1 First Release'
   shortVersion: '1'
-  versionedName: SaffronCore Version 1 First Release
-  shortVersionedName: SaffronCore Version 1 First Release
+  versionedName: SaffronCore 1.1 (Testing)
+  shortVersionedName: SaffronCore 1.1 (Testing)
   bootloaderEntryName: SaffronCore
   productUrl: https://www.debian.org/
   supportUrl: https://www.debian.org/support

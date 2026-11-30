@@ -1,6 +1,6 @@
 # SaffronCore Productivity Bar · API 1
 
-The top-right bar shows the local clock, media controls, Focus, and activities from running applications. Use the three-dot button to cycle through simultaneous activities. Hide it in SaffronCore Home → Scenes. It disappears while locked and in fullscreen applications.
+The compact top bar shows the local clock, media controls, Focus, and activities from running applications. In 1.1 it stays visible on the desktop and hides over apps; hover at the top edge or press Super+B to reveal it. Tab navigates its controls and Escape dismisses it over an app. Home → Productivity Bar offers left/center/right positioning, automatic hiding and a full off switch. Use the three-dot button to cycle through simultaneous activities. It disappears while locked, in multitasking and in fullscreen applications. Hiding the UI does not disconnect activity publishers.
 
 Media players use the standard `org.mpris.MediaPlayer2.Player` D-Bus interface. No SaffronCore plugin is needed for a player that implements MPRIS. The bar follows title, artist and playback changes and honors the player's control capabilities. It does not download cover art or poll media players.
 

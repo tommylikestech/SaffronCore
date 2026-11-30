@@ -2,10 +2,12 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GnomeDesktop from 'gi://GnomeDesktop';
+import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
+import {barVisible} from './layout.js';
 
 const MEDIA = `<node><interface name="org.mpris.MediaPlayer2.Player">
 <method name="PlayPause"/><method name="Next"/><method name="Previous"/>
@@ -44,16 +46,36 @@ export class ProductivityBar {
         this._dead = false;
         this._refresh = 0;
         this.actor = new St.BoxLayout({style_class: 'saffroncore-productivity', reactive: true, accessible_name: 'Productivity Bar'});
-        // A transparent edge-connected container reserves work area. The glass
-        // itself floats below the edge without covering maximized title bars.
-        this._chrome = new St.Bin({child: this.actor, style: 'padding-top: 12px; padding-bottom: 10px;'});
-        Main.layoutManager.addChrome(this._chrome, {affectsStruts: true, trackFullscreen: true});
-        this._struts = true;
+        this._connect(this.actor, 'destroy', () => { this._dead = true; });
+        this._revealed = false;
+        this._showTimer = this._hideTimer = 0;
+        this._chrome = new St.Bin({child: this.actor, reactive: true, track_hover: true,
+            style: 'padding-top: 6px; padding-bottom: 4px;'});
+        this._edge = new St.Widget({reactive: true, track_hover: true, accessible_name: 'Reveal Productivity Bar'});
+        // Overlay only: hidden controls must not leave an empty strip above apps.
+        Main.layoutManager.addChrome(this._chrome, {affectsStruts: false, trackFullscreen: true});
+        Main.layoutManager.addChrome(this._edge, {affectsStruts: false, trackFullscreen: true});
+        this._connect(this._edge, 'notify::hover', () => this._edgeHover());
+        this._connect(this._chrome, 'notify::hover', () => this._queueHide());
+        this._connect(global.stage, 'notify::key-focus', () => this._queueHide());
+        this._connect(global.display, 'notify::focus-window', () => this._focusChanged());
+        this._connect(global.workspace_manager, 'active-workspace-changed', () => this._focusChanged());
+        this._connect(Main.overview, 'showing', () => this._layout());
+        this._connect(Main.overview, 'hidden', () => this._layout());
+        this._connect(this.actor, 'key-press-event', (_actor, event) => {
+            if (event.get_key_symbol() !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
+            global.stage.set_key_focus(null);
+            this._revealed = false;
+            this._syncVisibility();
+            return Clutter.EVENT_STOP;
+        });
         this._clock = new GnomeDesktop.WallClock();
         this._connect(this._clock, 'notify::clock', () => this._render());
         this._connect(Main.layoutManager, 'monitors-changed', () => this._layout());
         this._connect(Main.sessionMode, 'updated', () => this._layout());
         this._connect(settings, 'changed::show-productivity-bar', () => this._layout());
+        this._connect(settings, 'changed::productivity-auto-hide', () => this._layout());
+        this._connect(settings, 'changed::productivity-position', () => this._layout());
         this._exported = Gio.DBusExportedObject.wrapJSObject(API, this);
         this._exported.export(Gio.DBus.session, PATH);
         this._nameId = Gio.bus_own_name_on_connection(Gio.DBus.session, 'org.saffroncore.Productivity', Gio.BusNameOwnerFlags.NONE, null, null);
@@ -78,6 +100,7 @@ export class ProductivityBar {
                     if (!this._dead) names.filter(name => name.startsWith('org.mpris.MediaPlayer2.')).forEach(name => this._addPlayer(name));
                 } catch (error) { if (!this._dead) console.warn(`SaffronCore media discovery: ${error.message}`); }
             });
+        this._focusChanged();
         this._layout();
     }
 
@@ -159,24 +182,90 @@ export class ProductivityBar {
     }
 
     _layout() {
+        if (this._dead) return;
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) return;
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this.actor.visible = this._settings.get_boolean('show-productivity-bar') && !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter;
-        this._chrome.visible = this.actor.visible;
-        if (this._struts !== this.actor.visible) {
-            Main.layoutManager.untrackChrome(this._chrome);
-            Main.layoutManager.trackChrome(this._chrome, {affectsStruts: this.actor.visible, trackFullscreen: true});
-            this._struts = this.actor.visible;
-        }
-        const width = Math.min(490, monitor.width / scale - 32);
+        const width = Math.min(330, monitor.width / scale - 48);
         this.actor.set_style(`width: ${width}px;`);
-        this._chrome.set_position(monitor.x + monitor.width - (width + 40) * scale, monitor.y);
-        this._render();
+        const total = (width + 22) * scale;
+        const position = this._settings.get_string('productivity-position');
+        const x = position === 'left' ? 12 * scale : position === 'center' ? (monitor.width - total) / 2 : monitor.width - total - 12 * scale;
+        this._chrome.set_position(monitor.x + Math.max(0, x), monitor.y);
+        this._edge.set_position(monitor.x, monitor.y);
+        this._edge.set_size(monitor.width, Math.max(2, 3 * scale));
+        this._revealed = false;
+        this._syncVisibility();
+    }
+
+    _focusChanged() {
+        if (this._window && this._windowSignal) this._window.disconnect(this._windowSignal);
+        this._window = global.display.focus_window;
+        this._windowSignal = this._window?.connect('notify::minimized', () => this._syncVisibility()) ?? 0;
+        this._revealed = false;
+        this._syncVisibility();
+    }
+
+    _focused() {
+        if (this._dead) return false;
+        const actor = global.stage.get_key_focus();
+        return !!actor && this.actor.contains(actor);
+    }
+
+    _syncVisibility() {
+        if (this._dead) return;
+        const enabled = this._settings.get_boolean('show-productivity-bar');
+        const locked = Main.sessionMode.isLocked || Main.sessionMode.isGreeter;
+        const window = global.display.focus_window;
+        const desktop = !window || window.minimized || window.get_window_type() === Meta.WindowType.DESKTOP;
+        this._edge.visible = enabled && !locked && !Main.overview.visible;
+        const visible = barVisible({enabled, locked, overview: Main.overview.visible,
+            autoHide: this._settings.get_boolean('productivity-auto-hide'), desktop,
+            revealed: this._revealed, focused: this._focused()});
+        this._chrome.visible = visible;
+        this.actor.visible = visible;
+        if (visible) this._render();
+    }
+
+    _edgeHover() {
+        if (this._showTimer) GLib.Source.remove(this._showTimer);
+        this._showTimer = 0;
+        if (this._edge.hover) {
+            if (this._hideTimer) GLib.Source.remove(this._hideTimer);
+            this._hideTimer = 0;
+            this._showTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 130, () => {
+                this._showTimer = 0;
+                if (!this._dead && this._edge.hover) { this._revealed = true; this._syncVisibility(); }
+                return GLib.SOURCE_REMOVE;
+            });
+        } else this._queueHide();
+    }
+
+    _queueHide() {
+        if (this._hideTimer) GLib.Source.remove(this._hideTimer);
+        this._hideTimer = 0;
+        if (this._dead || this._edge.hover || this._chrome.hover || this._focused()) return;
+        this._hideTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
+            this._hideTimer = 0;
+            if (!this._dead && !this._edge.hover && !this._chrome.hover && !this._focused()) {
+                this._revealed = false;
+                this._syncVisibility();
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    reveal() {
+        if (Main.sessionMode.isLocked || Main.sessionMode.isGreeter || !this._settings.get_boolean('show-productivity-bar')) return;
+        Main.overview.hide();
+        this._revealed = true;
+        this._syncVisibility();
+        this.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
     }
 
     _render() {
-        if (!this.actor.visible || this._dead) return;
+        if (this._dead || !this.actor.visible) return;
+        const focused = this._focused() ? global.stage.get_key_focus()?.accessible_name : null;
         this.actor.destroy_all_children();
         const clock = new St.Label({text: GLib.DateTime.new_now_local().format('%H:%M'), style_class: 'productivity-clock', y_align: Clutter.ActorAlign.CENTER});
         this.actor.add_child(clock);
@@ -186,8 +275,8 @@ export class ProductivityBar {
         if (this._focus.active) items.push({focus: true});
         this._selection %= Math.max(1, items.length);
         const item = items[this._selection];
-        let title = 'Productivity Bar';
-        let subtitle = 'A little room to get things done';
+        let title = 'No active tasks';
+        let subtitle = '';
         let icon = 'saffroncore-notes';
         if (item?.proxy) {
             const metadata = item.proxy.Metadata ?? {};
@@ -203,13 +292,15 @@ export class ProductivityBar {
             subtitle = item.progress < 0 ? item.subtitle : `${Math.round(item.progress * 100)}% · ${item.subtitle}`;
             icon = item.icon;
         }
-        this.actor.add_child(new St.Icon({icon_name: icon, icon_size: 26, y_align: Clutter.ActorAlign.CENTER}));
+        this.actor.add_child(new St.Icon({icon_name: icon, icon_size: 18, y_align: Clutter.ActorAlign.CENTER}));
         const words = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         const heading = new St.Label({text: title, style_class: 'productivity-title'});
         const detail = new St.Label({text: subtitle, style_class: 'productivity-detail'});
         heading.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         detail.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        words.add_child(heading); words.add_child(detail);
+        words.add_child(heading);
+        if (subtitle) words.add_child(detail);
+        else detail.destroy();
         this.actor.add_child(words);
         if (item?.proxy) {
             const proxy = item.proxy;
@@ -221,7 +312,10 @@ export class ProductivityBar {
             this.actor.add_child(this._button('media-playback-stop-symbolic', 'End focus', this._toggleFocus));
         } else if (item) {
             for (const [action, label] of Object.entries(item.actions)) {
-                const button = new St.Button({label, style_class: 'productivity-action', can_focus: true});
+                const caption = new St.Label({text: label});
+                caption.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+                const button = new St.Button({child: caption, accessible_name: label,
+                    style_class: 'productivity-action', style: 'max-width: 70px;', can_focus: true});
                 button.connect('clicked', () => {
                     if (!Main.sessionMode.isLocked)
                         Gio.DBus.session.emit_signal(item.owner, PATH, 'org.saffroncore.Productivity1', 'ActionInvoked', new GLib.Variant('(ss)', [item.id, action]));
@@ -233,12 +327,19 @@ export class ProductivityBar {
         }
         if (items.length > 1)
             this.actor.add_child(this._button('view-more-symbolic', 'Next activity', () => { this._selection++; this._render(); }));
+        if (focused) {
+            const replacement = this.actor.get_children().find(child => child.can_focus && child.accessible_name === focused);
+            if (replacement) replacement.grab_key_focus();
+        }
     }
 
     destroy() {
         this._dead = true;
         this._cancel.cancel();
         if (this._refresh) GLib.Source.remove(this._refresh);
+        if (this._showTimer) GLib.Source.remove(this._showTimer);
+        if (this._hideTimer) GLib.Source.remove(this._hideTimer);
+        if (this._window && this._windowSignal) this._window.disconnect(this._windowSignal);
         for (const [object, id] of this._signals) object.disconnect(id);
         Gio.DBus.session.signal_unsubscribe(this._busSignal);
         this._exported.unexport();
@@ -247,6 +348,8 @@ export class ProductivityBar {
         this._providers.clear();
         this._clock.run_dispose();
         Main.layoutManager.removeChrome(this._chrome);
+        Main.layoutManager.removeChrome(this._edge);
+        this._edge.destroy();
         this._chrome.destroy();
     }
 }

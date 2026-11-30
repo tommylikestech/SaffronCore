@@ -1,4 +1,4 @@
-SAFFRONCORE VERSION 1 FIRST RELEASE — USB UPDATE (RECOMMENDED)
+SAFFRONCORE 1.1 (TESTING) — IN-PLACE UPDATE
 
 Use at your own risk. Experimental; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
@@ -7,15 +7,15 @@ OTA updates are experimental and may not work; USB is recommended.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the entire SaffronCore Version 1 First Release desktop payload.
+needed. It includes the entire SaffronCore 1.1 desktop payload.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_1.2.10-1_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_1.2.11-1_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.2.10-1_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.2.11-1_all.deb
 
 3. Open "SaffronCore System Update" in the app menu. Save your work and connect
    the charger, then choose "Restart & install" and authenticate.
@@ -69,18 +69,28 @@ is requested. Open the app to read its saved log. Configuration backups are
 under /var/backups/saffroncore/. These are not full disk snapshots; package
 installation is not an atomic filesystem rollback.
 
-PRIVATE OTA TESTING
+OTA TESTING — NO REINSTALL
 
-Open SaffronCore System Update, then Online updates. Choose Testing and enter a
-GitHub token with Contents read access for tommylikestech/SaffronCore. The private
-raw-file HTTPS URL is already configured. No GitHub API is used. The same
+Open SaffronCore System Update, then Online updates. Choose Testing and leave
+the token field empty. The public raw-file HTTPS URL is already configured.
+No GitHub API is used. The same
 "Update SaffronCore & Debian packages" action checks the text file, downloads a
 new SaffronCore build if available, refreshes Debian package lists and upgrades
 installed Debian packages. Save work before starting; package updates run
 now. Restart manually afterward to finish any staged SaffronCore desktop update.
 Stable never receives Testing automatically. The release list and packages
 are fetched as ordinary files from raw.githubusercontent.com. The repository
-remains private; the access token stays in memory and is never saved.
+is public. Optional private-mirror access tokens stay in memory and are never saved.
 "Update Debian packages only" works even without a SaffronCore release host.
 USB updates do not require an online feed or automatically run APT upgrades.
 See PRIVATE-OTA.md included in the USB bundle for hosting and release steps.
+
+This is a desktop package update, not a clean installation. It does not format
+your disk, erase your home folder or reset your account password. Existing
+notes, documents and desktop preferences are retained. Save work and back up
+important files before testing. Package installation is not a disk snapshot.
+
+1.1 includes a smaller top-edge Productivity Bar, individual widget removal,
+configurable taskbar icons and one taskbar in multitasking. Home has separate
+Widgets, Taskbar and Productivity Bar pages. The product version is 1.1;
+internal package versions are 1.2.11 and 1.2.11-1 for upgrade ordering.

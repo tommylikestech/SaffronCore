@@ -1,5 +1,7 @@
 # SaffronCore · Version 1 First Release
 
+**1.1 Testing:** [desktop controls and in-place OTA update instructions](docs/VERSION-1.1.md). The smaller bar hides over apps, widgets can be removed individually, and the taskbar supports rearranging apps and appearance settings. The Version 1 ISO below remains the fresh-install image; 1.1 is a desktop package update.
+
 A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs. SaffronCore's signature build brings an original bottom shelf, app library, rounded icons, Orbit wallpaper, desktop cards, local Notes and Tasks, a Productivity Bar, and a personalized frosted sign-in screen. The HarmonyOS-inspired direction uses original SaffronCore code and artwork.
 
 **Experimental. Use at your own risk. USB updates are recommended; OTA updates may not work.** Back up before installation or updating. SaffronCore is provided without warranty. To the extent permitted by law, its authors are not responsible for data loss, boot failure or a bricked device. Read [RISK-NOTICE.txt](RISK-NOTICE.txt).

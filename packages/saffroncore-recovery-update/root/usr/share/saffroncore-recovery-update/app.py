@@ -34,7 +34,7 @@ class Update(Adw.Application):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
         for side in ('top', 'bottom', 'start', 'end'):
             getattr(content, 'set_margin_' + side)(28)
-        title = Gtk.Label(label='SaffronCore Version 1 First Release', xalign=0)
+        title = Gtk.Label(label='SaffronCore 1.1 · Testing', xalign=0)
         title.add_css_class('title-1'); content.append(title)
         intro = Gtk.Label(label='USB updates are recommended. Install the update package from USB, then finish from your internal drive. Once prepared, the USB can be removed.', wrap=True, xalign=0)
         content.append(intro)

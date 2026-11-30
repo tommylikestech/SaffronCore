@@ -12,27 +12,27 @@ export class DesktopCards {
         this._focus = focus;
         this._signals = [];
         this.actor = new St.BoxLayout({vertical: true, style_class: 'saffroncore-cards'});
-        const pair = new St.BoxLayout({style_class: 'saffroncore-card-pair'});
+        this._pair = new St.BoxLayout({style_class: 'saffroncore-card-pair'});
         this._clock = new St.Label({style_class: 'saffroncore-card-clock'});
         this._day = new St.Label({style_class: 'saffroncore-card-day'});
         this._date = new St.Label({style_class: 'saffroncore-card-date'});
         this._month = new St.Label({style_class: 'saffroncore-card-caption'});
-        pair.add_child(this._card('saffroncore-clock-card', 'Open clocks', [
+        this._clockCard = this._card('saffroncore-clock-card', 'Clock', 'show-clock-widget', [
             new St.Label({text: 'LOCAL TIME', style_class: 'saffroncore-card-eyebrow'}), this._clock, this._day,
-        ], () => Util.spawn(['gnome-clocks'])));
-        pair.add_child(this._card('saffroncore-calendar-card', 'Open calendar', [
+        ], () => Util.spawn(['gnome-clocks']));
+        this._pair.add_child(this._clockCard);
+        this._calendarCard = this._card('saffroncore-calendar-card', 'Calendar', 'show-calendar-widget', [
             new St.Label({text: 'TODAY', style_class: 'saffroncore-card-eyebrow'}), this._date, this._month,
-        ], () => Util.spawn(['gnome-calendar'])));
-        this.actor.add_child(pair);
+        ], () => Util.spawn(['gnome-calendar']));
+        this._pair.add_child(this._calendarCard);
+        this.actor.add_child(this._pair);
         this._focusTime = new St.Label({style_class: 'saffroncore-card-focus-time'});
         this._focusCaption = new St.Label({style_class: 'saffroncore-card-caption'});
-        this.actor.add_child(this._card('saffroncore-focus-card', 'Start or end a 25 minute focus', [
-            new St.Label({text: 'A MOMENT FOR YOU', style_class: 'saffroncore-card-eyebrow'}),
+        this._focusCard = this._card('saffroncore-focus-card', 'Focus', 'show-focus-widget', [
+            new St.Label({text: 'FOCUS', style_class: 'saffroncore-card-eyebrow'}),
             this._focusTime, this._focusCaption,
-        ], toggleFocus));
-        this.actor.add_child(this._card('saffroncore-personalize-card', 'Personalize SaffronCore', [
-            new St.Label({text: 'Make it yours  ↗', style_class: 'saffroncore-card-personalize'}),
-        ], () => Util.spawn(['saffroncore-welcome', '--page=appearance'])));
+        ], toggleFocus);
+        this.actor.add_child(this._focusCard);
         Main.layoutManager._backgroundGroup.add_child(this.actor);
         Main.layoutManager.trackChrome(this.actor, {affectsStruts: false, trackFullscreen: true});
         this._connect(Main.layoutManager, 'monitors-changed', () => this._layout());
@@ -40,6 +40,8 @@ export class DesktopCards {
         this._connect(Main.overview, 'showing', () => this._layout());
         this._connect(Main.overview, 'hidden', () => this._layout());
         this._connect(settings, 'changed::show-desktop-cards', () => this._layout());
+        for (const key of ['show-clock-widget', 'show-calendar-widget', 'show-focus-widget'])
+            this._connect(settings, `changed::${key}`, () => this._layout());
         this._connect(settings, 'changed::focus-until', () => this._tick());
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
             this._tick(); return GLib.SOURCE_CONTINUE;
@@ -50,23 +52,40 @@ export class DesktopCards {
 
     _connect(object, signal, callback) { this._signals.push([object, object.connect(signal, callback)]); }
 
-    _card(style, name, children, action) {
-        const button = new St.Button({style_class: `saffroncore-desktop-card ${style}`, can_focus: true, accessible_name: name});
+    _card(style, name, setting, children, action) {
+        const card = new St.BoxLayout({vertical: true, style_class: `saffroncore-desktop-card ${style}`});
+        const header = new St.BoxLayout();
+        const title = children.shift();
+        title.x_expand = true;
+        header.add_child(title);
+        const remove = new St.Button({style_class: 'saffroncore-widget-remove', can_focus: true,
+            x_align: Clutter.ActorAlign.END, accessible_name: `Remove ${name} widget`,
+            child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 12})});
+        remove.connect('clicked', () => this._settings.set_boolean(setting, false));
+        header.add_child(remove);
+        card.add_child(header);
+        const button = new St.Button({style_class: 'saffroncore-widget-open', can_focus: true, accessible_name: `Open ${name}`});
         const content = new St.BoxLayout({vertical: true, style_class: 'saffroncore-card-content'});
         for (const child of children) content.add_child(child);
         button.set_child(content);
         button.connect('clicked', action);
-        return button;
+        card.add_child(button);
+        return card;
     }
 
     _layout() {
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) return;
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this._clockCard.visible = this._settings.get_boolean('show-clock-widget');
+        this._calendarCard.visible = this._settings.get_boolean('show-calendar-widget');
+        this._focusCard.visible = this._settings.get_boolean('show-focus-widget');
+        this._pair.visible = this._clockCard.visible || this._calendarCard.visible;
         this.actor.visible = this._settings.get_boolean('show-desktop-cards') &&
+            (this._pair.visible || this._focusCard.visible) &&
             !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter && !Main.overview.visible &&
             monitor.width / scale >= 960 && monitor.height / scale >= 650;
-        this.actor.set_position(monitor.x + monitor.width - 338 * scale, monitor.y + 76 * scale);
+        this.actor.set_position(monitor.x + monitor.width - 330 * scale, monitor.y + 68 * scale);
         this._tick();
     }
 
@@ -78,7 +97,7 @@ export class DesktopCards {
         this._date.text = now.format('%e').trim();
         this._month.text = now.format('%B %Y');
         this._focusTime.text = this._focus.active ? this._focus.text : '25:00';
-        this._focusCaption.text = this._focus.active ? 'In focus · tap to finish' : 'Less noise. One thing at a time.';
+        this._focusCaption.text = this._focus.active ? 'End focus' : 'Start 25-minute timer';
     }
 
     refresh() { this._tick(); }

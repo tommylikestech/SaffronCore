@@ -6,6 +6,16 @@
   <key name="focus-previous-banners" type="b"><default>true</default><summary>Banner preference to restore after Focus</summary></key>
   <key name="show-desktop-cards" type="b"><default>true</default><summary>Show clock, calendar and Focus cards on the desktop</summary></key>
   <key name="show-productivity-bar" type="b"><default>true</default><summary>Show media and application activities in the Productivity Bar</summary></key>
+  <key name="productivity-auto-hide" type="b"><default>true</default><summary>Hide the bar over apps until the pointer reaches the top edge</summary></key>
+  <key name="productivity-position" type="s"><choices><choice value="right"/><choice value="center"/><choice value="left"/></choices><default>'right'</default><summary>Position of the Productivity Bar at the top edge</summary></key>
+  <key name="open-productivity" type="as"><default>['&lt;Super&gt;b']</default><summary>Reveal and focus the Productivity Bar</summary></key>
+  <key name="show-clock-widget" type="b"><default>true</default><summary>Show the desktop clock widget</summary></key>
+  <key name="show-calendar-widget" type="b"><default>true</default><summary>Show the desktop calendar widget</summary></key>
+  <key name="show-focus-widget" type="b"><default>true</default><summary>Show the desktop Focus widget</summary></key>
+  <key name="taskbar-icon-size" type="i"><range min="24" max="48"/><default>32</default><summary>Taskbar icon size in logical pixels</summary></key>
+  <key name="taskbar-alignment" type="s"><choices><choice value="center"/><choice value="left"/></choices><default>'center'</default><summary>Pinned application alignment</summary></key>
+  <key name="taskbar-translucent" type="b"><default>true</default><summary>Use a translucent taskbar background</summary></key>
+  <key name="taskbar-search-label" type="b"><default>false</default><summary>Show the full Ask SaffronCore label on the taskbar</summary></key>
   <key name="open-notes" type="as"><default>['&lt;Super&gt;n']</default><summary>Open SaffronCore Notes</summary></key>
  </schema>
 </schemalist>

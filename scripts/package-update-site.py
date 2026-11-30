@@ -32,9 +32,9 @@ args.output.mkdir(parents=True, exist_ok=True)
 for location, source in verified.items():
     shutil.copyfile(source, args.output / location)
 (args.output / 'releases.txt').write_bytes(data)
-readme = ('SaffronCore Version 1 First Release — static update files\n\n'
-          'Keep private until the owner authorizes publication. Serve this directory\n'
-          'over HTTPS. Enter https://YOUR-HOST/releases.txt in SaffronCore System Update.\n'
+readme = ('SaffronCore — static update files\n\n'
+          'Serve this directory over HTTPS, publicly or on a private mirror.\n'
+          'Enter https://YOUR-HOST/releases.txt in SaffronCore System Update.\n'
           'No GitHub API, CGI, database or application server is needed. If protected,\n'
           'configure your web server to require a bearer token for the entire directory.\n'
           'Never put the signing private key or hosting credentials in this directory.\n'

@@ -18,12 +18,17 @@ import {Greeting} from './greeting.js';
 import {ProductivityBar} from './productivity.js';
 
 const Launcher = GObject.registerClass(class Launcher extends PanelMenu.Button {
-    _init(open) {
+    _init(open, settings) {
         super._init(0.0, 'Ask SaffronCore', true);
         const button = new St.Button({style_class: 'saffroncore-launcher', can_focus: true, accessible_name: 'Open Ask SaffronCore, Super K'});
         const line = new St.BoxLayout({style_class: 'saffroncore-brand'});
         line.add_child(new St.Icon({icon_name: 'saffroncore', icon_size: 22}));
-        line.add_child(new St.Label({text: 'Ask SaffronCore', y_align: Clutter.ActorAlign.CENTER}));
+        const label = new St.Label({text: 'Ask SaffronCore', y_align: Clutter.ActorAlign.CENTER});
+        line.add_child(label);
+        const update = () => { label.visible = settings.get_boolean('taskbar-search-label'); };
+        const changed = settings.connect('changed::taskbar-search-label', update);
+        this.connect('destroy', () => settings.disconnect(changed));
+        update();
         line.add_child(new St.Icon({icon_name: 'system-search-symbolic', icon_size: 13, style_class: 'saffroncore-launch-glyph'}));
         button.set_child(line);
         button.connect('clicked', open);
@@ -51,13 +56,13 @@ const Spaces = GObject.registerClass(class Spaces extends PanelMenu.Button {
         const current = manager.get_active_workspace_index();
         this._label.text = '◫';
         this.menu.removeAll();
-        const heading = new PopupMenu.PopupMenuItem('A little room to think', {reactive: false});
+        const heading = new PopupMenu.PopupMenuItem('Workspaces', {reactive: false});
         heading.add_style_class_name('saffroncore-menu-heading');
         this.menu.addMenuItem(heading);
         for (let i = 0; i < manager.n_workspaces; i++) {
             const workspace = manager.get_workspace_by_index(i);
             const windows = workspace.list_windows().filter(window => !window.skip_taskbar);
-            const item = this.menu.addAction(`Space ${String(i + 1).padStart(2, '0')}   ${windows.length ? `${windows.length} open` : 'A fresh start'}`,
+            const item = this.menu.addAction(`Desktop ${i + 1}   ${windows.length ? `${windows.length} windows` : 'Empty'}`,
                 () => workspace.activate(global.get_current_time()));
             if (i === current) item.setOrnament(PopupMenu.Ornament.DOT);
         }
@@ -74,7 +79,7 @@ const FocusIndicator = GObject.registerClass(class FocusIndicator extends PanelM
         this.label = new St.Label({text: 'Focus', y_align: Clutter.ActorAlign.CENTER});
         line.add_child(this.label);
         this.add_child(line);
-        const heading = new PopupMenu.PopupMenuItem('Make room for one thing.', {reactive: false});
+        const heading = new PopupMenu.PopupMenuItem('Focus timer', {reactive: false});
         heading.add_style_class_name('saffroncore-menu-heading');
         this.menu.addMenuItem(heading);
         this.action = this.menu.addAction('Start a 25-minute focus', toggle);
@@ -97,7 +102,7 @@ export default class SaffronCoreExtension extends Extension {
         if (this._greeterOnly) return;
         this._settings = this.getSettings();
         Main.panel.add_style_class_name('saffroncore-panel');
-        this._launcher = new Launcher(() => this.OpenCompass());
+        this._launcher = new Launcher(() => this.OpenCompass(), this._settings);
         this._spaces = new Spaces();
         this._focusIndicator = new FocusIndicator(() => this.ToggleFocus());
         this._focus = new Focus(this._settings, new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'}), () => {
@@ -111,7 +116,7 @@ export default class SaffronCoreExtension extends Extension {
         Main.panel.addToStatusArea('saffroncore-launcher', this._launcher, 0, 'left');
         Main.panel.addToStatusArea('saffroncore-spaces', this._spaces, 1, 'left');
         Main.panel.addToStatusArea('saffroncore-focus', this._focusIndicator, 0, 'right');
-        this._shelf = new Shelf(() => this.OpenLibrary());
+        this._shelf = new Shelf(this._settings, () => this.OpenLibrary());
         this._cards = new DesktopCards(this._settings, this._focus, () => this.ToggleFocus());
         this._productivity = new ProductivityBar(this._settings, this._focus, () => this.ToggleFocus());
         this._activities = Main.panel.statusArea.activities;
@@ -121,6 +126,8 @@ export default class SaffronCoreExtension extends Extension {
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => this.OpenCompass());
         Main.wm.addKeybinding('open-notes', this._settings, Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => Util.spawn(['saffroncore-notes']));
+        Main.wm.addKeybinding('open-productivity', this._settings, Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL, () => this._productivity.reveal());
         Main.wm.setCustomKeybindingHandler('toggle-application-view',
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => this.OpenLibrary());
         this._exported = Gio.DBusExportedObject.wrapJSObject(DBUS, this);
@@ -163,10 +170,13 @@ export default class SaffronCoreExtension extends Extension {
         return [
             {title: 'App library', detail: 'All your apps, in one place', icon: 'saffroncore-library', keywords: 'apps applications launcher', activate: () => this.OpenLibrary()},
             {title: 'SaffronCore Notes', detail: 'Private local notes and a daily checklist', icon: 'saffroncore-notes', keywords: 'write task todo productivity', activate: () => Util.spawn(['saffroncore-notes'])},
-            {title: 'SaffronCore Home', detail: 'Your desktop, brought together', icon: 'saffroncore', keywords: 'welcome settings system', activate: () => Util.spawn(['saffroncore-welcome'])},
+            {title: 'SaffronCore Home', detail: 'Desktop preferences and system information', icon: 'saffroncore', keywords: 'welcome settings system', activate: () => Util.spawn(['saffroncore-welcome'])},
             {title: this._focus.active ? 'End focus' : 'Start a focus', detail: this._focus.active ? `${this._focus.text} remaining · restore notification banners` : '25 minutes with notification banners paused', icon: 'saffroncore-focus-symbolic', keywords: 'quiet notifications timer', activate: () => this.ToggleFocus()},
-            {title: 'Scenes & appearance', detail: 'Change the atmosphere of your desktop', icon: 'applications-graphics-symbolic', keywords: 'wallpaper dock theme glass', activate: () => Util.spawn(['saffroncore-welcome', '--page=appearance'])},
-            {title: 'Hardware & power', detail: 'Know your machine. Set its pace.', icon: 'computer-symbolic', keywords: 'cpu intel amd battery performance', activate: () => Util.spawn(['saffroncore-welcome', '--page=hardware'])},
+            {title: 'Desktop appearance', detail: 'Wallpaper, colors and effects', icon: 'applications-graphics-symbolic', keywords: 'wallpaper dock theme glass', activate: () => Util.spawn(['saffroncore-welcome', '--page=appearance'])},
+            {title: 'Taskbar settings', detail: 'Size, appearance and pinned apps', icon: 'view-grid-symbolic', keywords: 'dock icons reorder move pin customize', activate: () => Util.spawn(['saffroncore-welcome', '--page=taskbar'])},
+            {title: 'Desktop widgets', detail: 'Choose clock, calendar and Focus widgets', icon: 'preferences-desktop-display-symbolic', keywords: 'cards remove customize', activate: () => Util.spawn(['saffroncore-welcome', '--page=widgets'])},
+            {title: 'Productivity Bar settings', detail: 'Position, visibility and keyboard access', icon: 'audio-x-generic-symbolic', keywords: 'media autohide top bar', activate: () => Util.spawn(['saffroncore-welcome', '--page=productivity'])},
+            {title: 'Hardware & power', detail: 'Hardware information and power profiles', icon: 'computer-symbolic', keywords: 'cpu intel amd battery performance', activate: () => Util.spawn(['saffroncore-welcome', '--page=hardware'])},
             {title: 'See your spaces', detail: 'Windows and workspaces, together', icon: 'view-grid-symbolic', keywords: 'overview switch desktop', activate: () => Main.overview.show()},
             {title: 'System updates', detail: 'USB recommended · online testing available', icon: 'org.gnome.Software', keywords: 'install update packages', activate: () => Util.spawn(['saffroncore-system-update'])},
         ];
@@ -179,6 +189,7 @@ export default class SaffronCoreExtension extends Extension {
         if (this._sessionId) Main.sessionMode.disconnect(this._sessionId);
         Main.wm.removeKeybinding('open-compass');
         Main.wm.removeKeybinding('open-notes');
+        Main.wm.removeKeybinding('open-productivity');
         Main.wm.setCustomKeybindingHandler('toggle-application-view',
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => Main.overview.showApps());
         this._exported?.unexport();

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Inside a disposable VM, after login. Restores the original notification setting.
 set -euo pipefail
+trap 'echo "FAIL at desktop workflow line $LINENO: $BASH_COMMAND" >&2' ERR
 TEST_USER=${1:-saffroncore}
 TEST_UID=$(id -u "$TEST_USER")
 user() { runuser -u "$TEST_USER" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$TEST_UID/bus" "$@"; }

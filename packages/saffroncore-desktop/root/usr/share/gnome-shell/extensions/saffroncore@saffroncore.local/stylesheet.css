@@ -171,3 +171,20 @@
 .productivity-control:hover, .productivity-control:focus, .productivity-action:hover, .productivity-action:focus { background-color: rgba(202, 218, 255, 0.15); }
 .productivity-action { padding: 7px; border-radius: 12px; font-size: 9pt; }
 .saffroncore-welcome-toast { color: #eff2ff; background-color: rgba(27, 35, 56, 0.85); border: 1px solid rgba(202, 218, 255, 0.22); border-radius: 22px; padding: 15px 22px; font-size: 18pt; font-weight: 500; }
+
+/* 1.1: compact controls, optional widgets, one configurable taskbar. */
+#panel.saffroncore-bottom.saffroncore-solid { background-color: #181e31; }
+.saffroncore-shelf-button.drop-target { background-color: rgba(220, 225, 255, 0.24); box-shadow: inset 2px 0 #c9d5ff; }
+.saffroncore-bottom .saffroncore-launcher { padding: 7px 10px; }
+.saffroncore-productivity { border-radius: 15px; padding: 6px 10px; spacing: 7px; }
+.productivity-clock { font-size: 10pt; font-weight: 500; padding: 0 8px 0 0; }
+.productivity-title { font-size: 9pt; font-weight: 500; }
+.productivity-detail { font-size: 8pt; padding-top: 1px; }
+.productivity-control { padding: 5px 3px; border-radius: 8px; }
+.productivity-action { padding: 5px; border-radius: 8px; font-size: 8pt; }
+.saffroncore-desktop-card { border-radius: 18px; padding: 16px; }
+.saffroncore-clock-card, .saffroncore-calendar-card { width: 114px; height: 130px; }
+.saffroncore-widget-remove { padding: 2px; border-radius: 5px; color: inherit; opacity: 0.6; }
+.saffroncore-widget-remove:hover, .saffroncore-widget-remove:focus { background-color: rgba(127, 140, 180, 0.25); opacity: 1; }
+.saffroncore-widget-open { text-align: left; padding-top: 4px; border-radius: 8px; }
+.saffroncore-widget-open:focus { background-color: rgba(127, 140, 180, 0.15); }

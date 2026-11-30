@@ -30,7 +30,7 @@ class Online(Adw.Application):
                 settings = {}
         except (OSError, ValueError):
             settings = {}
-        window = Adw.ApplicationWindow(application=self, title='SaffronCore Version 1 First Release · Updates', default_width=660, default_height=720)
+        window = Adw.ApplicationWindow(application=self, title='SaffronCore · Updates', default_width=660, default_height=720)
         window.connect('close-request', lambda *_: self.busy)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(Adw.HeaderBar())
@@ -51,7 +51,7 @@ class Online(Adw.Application):
         label('HTTPS release list · releases.txt')
         self.url = Gtk.Entry(placeholder_text='https://your-update-host/releases.txt', text=str(settings.get('url', feed_url())))
         content.append(self.url)
-        label('Private host token · GitHub: repository Contents read access')
+        label('Optional token for private mirrors · leave empty for SaffronCore')
         self.token = Gtk.PasswordEntry(show_peek_icon=True)
         content.append(self.token)
         label('Kept in memory only, sent only to the release-list host. No GitHub API requests.', css_classes=['caption'])
