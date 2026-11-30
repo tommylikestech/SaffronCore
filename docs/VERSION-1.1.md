@@ -20,3 +20,5 @@ The product version is **1.1**; internal package versions are desktop **1.2.12**
 - Home uses direct labels and separate settings pages. Decorative slogans and the extra personalization card have been removed.
 
 The Productivity Bar API remains version 1. No new kernel, firmware flasher or CPU-specific edition is included. Existing EFI paths, BootOrder and other OS loaders remain outside this desktop update. Debian package maintenance can update kernel/GRUB files under the existing no-NVRAM policy. The physical Acer Aspire 14 AI remains untested.
+
+See the [completed verification and screenshots](VERIFICATION-1.1-CORE.md) for OTA data-preservation checks, desktop tests and current limitations.

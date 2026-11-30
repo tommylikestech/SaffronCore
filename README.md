@@ -17,7 +17,7 @@ A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs.
 
 The product is called **SaffronCore Version 1 First Release**. This maintenance build uses internal versions 1.2.10 / 1.2.10-1 to upgrade correctly from earlier previews and tests. The generic `amd64` image supports Intel and AMD x86-64 processors; 32-bit PCs are unsupported.
 
-See [name migration](docs/NAME-MIGRATION.md) for legacy data and boot-path compatibility. Install the USB/local update once before using the renamed online feed.
+See [name migration](docs/NAME-MIGRATION.md) for legacy data and boot-path compatibility. Only older Saffron-branded installations need the USB/local migration before using the renamed online feed. Existing SaffronCore installations can update to 1.1 directly through Testing.
 
 ## Everyday features
 
@@ -58,7 +58,7 @@ The recovery package contains its complete desktop payload. `scripts/package-upd
 
 For a package-only maintenance image, `scripts/refresh-live-image.py ORIGINAL.iso DESKTOP.deb UPDATER.deb OUTPUT.iso --workdir EMPTY-LINUX-DIRECTORY` refreshes the trusted existing ISO and replays its hybrid boot layout. Use the full live-build recipe above for Debian base, kernel or package-list changes. Both routes need fresh boot verification; the maintenance script retains its work directory for inspection.
 
-Earlier verification documents describe earlier preview releases. Only checks explicitly recorded in the Version One record apply to this build. Hardware-specific Wi-Fi, suspend, fingerprint and battery behavior require laptop testing.
+See the [1.1 verification report](docs/VERIFICATION-1.1-CORE.md) for desktop customization and OTA data-preservation checks. The [Version 1 record](docs/VERIFICATION-SIGNATURE.md) covers the published ISO. Hardware-specific Wi-Fi, suspend, fingerprint and battery behavior require laptop testing.
 
 Original SaffronCore code and artwork are GPL-3.0-or-later. Debian packages retain their respective licenses. See [LICENSE](LICENSE) and [third-party notes](docs/THIRD-PARTY.md). SaffronCore is independent of Debian, Acer and Apple.
 
