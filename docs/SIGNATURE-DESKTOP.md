@@ -2,7 +2,7 @@
 
 This build follows the interaction and visual direction of the supplied HarmonyOS photographs: a unified bottom shelf, a spacious app library, rounded colorful icons, desktop cards, and restrained glass. The artwork, icons and SaffronCore code are original. No Huawei branding, proprietary applications or HarmonyOS binaries are included.
 
-Version **1.1** is offered in Testing. Debian package versions `1.2.11` and `1.2.11-1` are increasing build identifiers, so existing Version 1 installations upgrade correctly without reinstalling. The Version 1 ISO remains available for fresh installations.
+Version **1.1** is offered in Testing. Debian package versions `1.2.12` and `1.2.12-1` are increasing build identifiers, so existing Version 1 installations upgrade correctly without reinstalling. The Version 1 ISO remains available for fresh installations.
 
 ## Everyday use
 

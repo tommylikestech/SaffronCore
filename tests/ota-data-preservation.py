@@ -37,7 +37,7 @@ if sys.argv[1]=='setup':
 else:
  expected=json.loads(record.read_text());actual=snapshot()
  assert actual==expected, [key for key in expected if expected[key]!=actual[key]]
- assert subprocess.check_output(['dpkg-query','-W','-f=${Version}','saffroncore-desktop'],text=True)=='1.2.11'
+ assert subprocess.check_output(['dpkg-query','-W','-f=${Version}','saffroncore-desktop'],text=True)=='1.2.12'
  assert 'VERSION_ID="1.1"' in Path('/etc/os-release').read_text()
  assert not subprocess.check_output(['dpkg','--audit'],text=True)
  print('PASS: OTA retained all five personal files byte-for-byte, Notes/tasks, file ownership/modes, favorites, wallpaper, widget preference, account/password and modified config')

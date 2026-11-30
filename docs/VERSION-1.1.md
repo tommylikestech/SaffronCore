@@ -9,7 +9,7 @@
 3. Choose **Update SaffronCore & Debian packages**, authenticate and wait for preparation to complete. Debian packages update during this step.
 4. Save work, keep power connected and restart. SaffronCore installs the staged desktop package during startup, then returns to the normal login screen.
 
-The product version is **1.1**; internal package versions are desktop **1.2.11** and updater **1.2.11-1**, so this is newer than the Version 1 internal builds. Testing never reaches Stable automatically. USB/local installation is the recommended fallback if the online host or network fails. Older Saffron-branded previews need the SaffronCore name-migration package once before using this feed.
+The product version is **1.1**; internal package versions are desktop **1.2.12** and updater **1.2.12-1**, so this is newer than the Version 1 internal builds. Testing never reaches Stable automatically. USB/local installation is the recommended fallback if the online host or network fails. Older Saffron-branded previews need the SaffronCore name-migration package once before using this feed.
 
 ## Changes
 

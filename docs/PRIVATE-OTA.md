@@ -1,4 +1,4 @@
-# SaffronCore Version 1 First Release updates
+# SaffronCore updates
 
 **USB is recommended. Online updates are experimental and may not work.** The source repository and GitHub releases are now public. Leave the token field empty for the configured feed. Install the new USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the new ordinary text-file endpoint. The old signed feed and package bytes are retained under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed. The first SaffronCore build is in Testing; Stable remains empty until owner testing and explicit promotion.
 
@@ -12,7 +12,7 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-1. Install the complete `saffroncore-recovery-update_1.2.10-1_all.deb` from the USB bundle, then finish its restart update. It includes every SaffronCore file needed for this update.
+1. On an existing SaffronCore installation, open System Update directly. If you need the USB fallback or are migrating a legacy Saffron installation, install the complete `saffroncore-recovery-update_1.2.12-1_all.deb` from the 1.1 bundle and finish its restart update. It includes every SaffronCore file needed for the desktop update.
 2. Open **SaffronCore System Update → Online updates · experimental**. Choose **Testing** for opt-in previews or **Stable** for approved builds. Testing is publicly readable, not a private channel.
 3. The public HTTPS URL is already configured. **Leave the token field empty.** A different private HTTPS mirror can still use an optional bearer token, retained only in memory and sent only to that origin. No GitHub API endpoint is contacted.
 4. **Check SaffronCore releases** shows the channel's release history without installing anything.
@@ -32,7 +32,7 @@ The complete static hosting ZIP is an optional mirror/backup. A different privat
 
 ## Publish and promote
 
-Build packages with increasing internal versions; the product remains **SaffronCore Version 1 First Release**. This maintenance build is desktop **1.2.10**, updater **1.2.10-1**. Private test builds may have higher internal numbers.
+Build packages with increasing internal versions. Product **SaffronCore 1.1** uses desktop **1.2.12**, updater **1.2.12-1**. These internal numbers preserve upgrade ordering from the Version 1 previews. Further test builds must use higher numbers.
 
 Copy the complete updater into `updates/packages/`, then sign and append its record:
 

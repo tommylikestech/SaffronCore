@@ -34,7 +34,10 @@ export class DesktopCards {
         ], toggleFocus);
         this.actor.add_child(this._focusCard);
         Main.layoutManager._backgroundGroup.add_child(this.actor);
-        Main.layoutManager.trackChrome(this.actor, {affectsStruts: false, trackFullscreen: true});
+        // GNOME's fullscreen tracker sets actor.visible itself at login and
+        // overview transitions. Keep visibility owned by the widget settings;
+        // this background layer already stays below fullscreen windows.
+        Main.layoutManager.trackChrome(this.actor, {affectsStruts: false, trackFullscreen: false});
         this._connect(Main.layoutManager, 'monitors-changed', () => this._layout());
         this._connect(Main.sessionMode, 'updated', () => this._layout());
         this._connect(Main.overview, 'showing', () => this._layout());

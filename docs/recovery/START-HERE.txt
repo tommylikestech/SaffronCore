@@ -12,10 +12,10 @@ It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_1.2.11-1_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_1.2.12-1_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.2.11-1_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.2.12-1_all.deb
 
 3. Open "SaffronCore System Update" in the app menu. Save your work and connect
    the charger, then choose "Restart & install" and authenticate.
@@ -93,4 +93,4 @@ important files before testing. Package installation is not a disk snapshot.
 1.1 includes a smaller top-edge Productivity Bar, individual widget removal,
 configurable taskbar icons and one taskbar in multitasking. Home has separate
 Widgets, Taskbar and Productivity Bar pages. The product version is 1.1;
-internal package versions are 1.2.11 and 1.2.11-1 for upgrade ordering.
+internal package versions are 1.2.12 and 1.2.12-1 for upgrade ordering.

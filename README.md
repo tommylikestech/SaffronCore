@@ -39,6 +39,13 @@ System Update offers an explicit **Restart into firmware settings** action where
 
 ## Build and verify
 
+For the published Version 1 ISO recipe, use tag `v1.0-first-release`. The current branch contains the 1.1 desktop update. To build its two packages without creating an ISO:
+
+```sh
+sudo bash scripts/package.sh out/1.1/saffroncore-desktop_1.2.12_all.deb
+sudo python3 scripts/package-recovery.py out/1.1/saffroncore-desktop_1.2.12_all.deb out/1.1/saffroncore-recovery-update_1.2.12-1_all.deb
+```
+
 Build as root on a Linux filesystem with Debian live-build, debootstrap/Trixie support, the Debian archive keyring, squashfs-tools, xorriso, isolinux, syslinux-common, grub-pc-bin, grub-efi-amd64-bin, mtools, dosfstools, rsync, librsvg2-bin and Python 3 installed.
 
 ```sh

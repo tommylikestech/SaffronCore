@@ -53,12 +53,15 @@ export class ProductivityBar {
             style: 'padding-top: 6px; padding-bottom: 4px;'});
         this._edge = new St.Widget({reactive: true, track_hover: true, accessible_name: 'Reveal Productivity Bar'});
         // Overlay only: hidden controls must not leave an empty strip above apps.
-        Main.layoutManager.addChrome(this._chrome, {affectsStruts: false, trackFullscreen: true});
-        Main.layoutManager.addChrome(this._edge, {affectsStruts: false, trackFullscreen: true});
+        // Own visibility, including fullscreen, so GNOME cannot re-show a
+        // disabled bar or its input edge during startup/overview transitions.
+        Main.layoutManager.addChrome(this._chrome, {affectsStruts: false, trackFullscreen: false});
+        Main.layoutManager.addChrome(this._edge, {affectsStruts: false, trackFullscreen: false});
         this._connect(this._edge, 'notify::hover', () => this._edgeHover());
         this._connect(this._chrome, 'notify::hover', () => this._queueHide());
         this._connect(global.stage, 'notify::key-focus', () => this._queueHide());
         this._connect(global.display, 'notify::focus-window', () => this._focusChanged());
+        this._connect(global.display, 'in-fullscreen-changed', () => this._syncVisibility());
         this._connect(global.workspace_manager, 'active-workspace-changed', () => this._focusChanged());
         this._connect(Main.overview, 'showing', () => this._layout());
         this._connect(Main.overview, 'hidden', () => this._layout());
@@ -215,7 +218,8 @@ export class ProductivityBar {
     _syncVisibility() {
         if (this._dead) return;
         const enabled = this._settings.get_boolean('show-productivity-bar');
-        const locked = Main.sessionMode.isLocked || Main.sessionMode.isGreeter;
+        const locked = Main.sessionMode.isLocked || Main.sessionMode.isGreeter ||
+            !!Main.layoutManager.primaryMonitor?.inFullscreen;
         const window = global.display.focus_window;
         const desktop = !window || window.minimized || window.get_window_type() === Meta.WindowType.DESKTOP;
         this._edge.visible = enabled && !locked && !Main.overview.visible;
