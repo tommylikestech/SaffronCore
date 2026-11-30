@@ -45,7 +45,8 @@ readme = ('SaffronCore — static update files\n\n'
 (args.output / 'README.txt').write_text(readme)
 names = ['releases.txt', 'README.txt', *sorted(verified)]
 (args.output / 'SHA256SUMS').write_text(''.join(hashlib.sha256((args.output / name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in names))
-with zipfile.ZipFile(args.output.with_suffix('.zip'), 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+archive_path=args.output.with_name(args.output.name+'.zip')
+with zipfile.ZipFile(archive_path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
     for name in [*names, 'SHA256SUMS']:
         archive.write(args.output / name, name)
-print('Complete static hosting bundle:', args.output.with_suffix('.zip'))
+print('Complete static hosting bundle:', archive_path)

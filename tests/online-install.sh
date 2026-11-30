@@ -4,6 +4,7 @@
 set -euo pipefail
 helper=/usr/libexec/saffroncore-online-install
 expected=${2:-1.2.8}
+expected_updater=${3:-$expected-1}
 case ${1:?prepare or verify} in
 prepare)
     before=$(dpkg-query -W -f='${Version}' saffroncore-recovery-update)
@@ -19,7 +20,7 @@ prepare)
     grep -q 'regular file' /tmp/ota-fifo.log
     test "$(dpkg-query -W -f='${Version}' saffroncore-recovery-update)" = "$before"
     "$helper" /tmp/ota
-    test "$(dpkg-query -W -f='${Version}' saffroncore-recovery-update)" = "$expected-1"
+    test "$(dpkg-query -W -f='${Version}' saffroncore-recovery-update)" = "$expected_updater"
     test "$(dpkg-query -W -f='${Version}' saffroncore-desktop)" = "$before_desktop"
     test -L /etc/system-update
     pkcon offline-cancel
