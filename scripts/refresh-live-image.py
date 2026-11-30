@@ -89,6 +89,10 @@ os.replace(work / 'filesystem.squashfs', squash)
 (binary / 'live/filesystem.packages').write_bytes(manifest)
 changed = [squash, binary / 'live/filesystem.packages']
 removed = []
+# This identifies the refreshed media, not the original Debian snapshot.
+media_info = binary / '.disk/info'
+if media_info.is_file():
+    media_info.write_text(f'SaffronCore {version} (Testing) - Debian trixie amd64 live\n')
 legacy_notice = binary / 'SAFFRON.txt'
 if legacy_notice.exists():
     legacy_notice.rename(binary / 'SAFFRONCORE.txt')

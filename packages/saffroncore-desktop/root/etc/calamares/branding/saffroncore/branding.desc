@@ -8,10 +8,10 @@ windowPlacement: center
 strings:
   productName: SaffronCore
   shortProductName: SaffronCore
-  version: "1.3.0"
-  shortVersion: "1.3.0"
-  versionedName: "SaffronCore 1.3.0 (Testing)"
-  shortVersionedName: "SaffronCore 1.3.0 (Testing)"
+  version: "1.3.1"
+  shortVersion: "1.3.1"
+  versionedName: "SaffronCore 1.3.1 (Testing)"
+  shortVersionedName: "SaffronCore 1.3.1 (Testing)"
   bootloaderEntryName: SaffronCore
   productUrl: https://www.debian.org/
   supportUrl: https://www.debian.org/support

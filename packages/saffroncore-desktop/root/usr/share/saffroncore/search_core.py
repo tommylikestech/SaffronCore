@@ -1,12 +1,9 @@
-"""Bounded filename search and explicit, read-only web-result retrieval."""
+"""Bounded local filename search and browser search URLs."""
 from pathlib import Path
 import os
-import re
 import time
 import unicodedata
 import urllib.parse
-import urllib.request
-import xml.etree.ElementTree as ET
 
 
 def normalize(value):
@@ -67,39 +64,3 @@ def safe_web_url(value):
         return url.scheme in ('https', 'http') and bool(url.hostname) and not url.username and not url.password and not any(ord(c) < 32 for c in value)
     except ValueError:
         return False
-
-
-class SecureRedirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urllib.parse.urlsplit(newurl).scheme != 'https':
-            raise ValueError('The search provider redirected to an insecure address.')
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def parse_results(data):
-    if len(data) > 2 * 1024 * 1024 or b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
-        raise ValueError('The search provider returned an unsupported response.')
-    root = ET.fromstring(data)
-    if root.tag != 'rss':
-        raise ValueError('The search provider did not return results. Try opening the search in your browser.')
-    results, seen = [], set()
-    for item in root.findall('./channel/item')[:20]:
-        url = (item.findtext('link') or '').strip()
-        if not safe_web_url(url) or url in seen:
-            continue
-        seen.add(url)
-        clean = lambda text: re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', '', text or '')).strip()
-        title = clean(item.findtext('title'))[:200]
-        if title:
-            results.append({'title': title, 'detail': clean(item.findtext('description'))[:400],
-                            'url': url, 'domain': urllib.parse.urlsplit(url).hostname, 'kind': 'Web', 'icon': 'web-browser-symbolic'})
-    return results[:8]
-
-
-def search_web(query):
-    # Only called after an explicit Web search. No background suggestions or keys.
-    url = 'https://www.bing.com/search?' + urllib.parse.urlencode({'format': 'rss', 'q': query[:500]})
-    request = urllib.request.Request(url, headers={'Accept': 'application/rss+xml, application/xml', 'User-Agent': 'SaffronCore/1.3'})
-    with urllib.request.build_opener(SecureRedirects()).open(request, timeout=15) as response:
-        data = response.read(2 * 1024 * 1024 + 1)
-    return parse_results(data)

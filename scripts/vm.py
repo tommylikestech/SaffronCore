@@ -55,6 +55,7 @@ def main():
     sub = parser.add_subparsers(dest='action', required=True)
     boot = sub.add_parser('boot')
     boot.add_argument('--iso', type=Path)
+    boot.add_argument('--usb', action='store_true', help='Boot the ISO as a read-only raw USB image instead of a CD-ROM')
     boot.add_argument('--uefi', action='store_true')
     boot.add_argument('--secure-boot', action='store_true')
     boot.add_argument('--installed', action='store_true')
@@ -106,7 +107,11 @@ def main():
         if not args.installed:
             if not args.iso:
                 parser.error('--iso is required for live boot')
-            cmd.extend(['-cdrom', str(args.iso.resolve()), '-boot', 'd'])
+            if args.usb:
+                cmd.extend(['-drive', f'file={args.iso.resolve()},format=raw,if=none,readonly=on,id=liveusb',
+                            '-device', 'usb-storage,drive=liveusb,bootindex=1'])
+            else:
+                cmd.extend(['-cdrom', str(args.iso.resolve()), '-boot', 'd'])
         if args.uefi:
             variables = state / ('OVMF_VARS.ms.fd' if args.secure_boot else 'OVMF_VARS.fd')
             if not variables.exists():

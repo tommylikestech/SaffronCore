@@ -14,6 +14,7 @@ changes={
 }
 expected={}
 for path,(pattern,value) in changes.items():expected[path]=re.sub(pattern,value,path.read_text(),flags=re.M)
+expected[root/'config/includes.chroot/etc/saffroncore-release']=expected[desktop/'root/etc/saffroncore-release']
 release=desktop/'root/usr/share/saffroncore/os-release'
 text=release.read_text()
 for key,value in [('PRETTY_NAME',f'SaffronCore {version} (Testing)'),('VERSION_ID',version),('VERSION',version+' (Testing)')]:

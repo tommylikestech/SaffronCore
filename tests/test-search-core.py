@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.parse
 spec=importlib.util.spec_from_file_location('search_core',Path(__file__).resolve().parents[1]/'packages/saffroncore-desktop/root/usr/share/saffroncore/search_core.py')
 s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
 
@@ -20,14 +21,16 @@ class Search(unittest.TestCase):
             self.assertEqual(s.find_files(root,'indexed')[0],[])
             self.assertEqual(s.find_files(root,'cafe',lambda:True)[0],[])
             self.assertTrue(s.find_files(root,'cafe',budget=0)[1])
-    def test_untrusted_web_output(self):
-        data=b'<rss><channel><item><title>&lt;b&gt;Good&lt;/b&gt;</title><link>https://example.org/a</link><description>Summary</description></item><item><title>Bad</title><link>file:///etc/passwd</link></item><item><title>Bad</title><link>javascript:alert(1)</link></item></channel></rss>'
-        result=s.parse_results(data);self.assertEqual(len(result),1);self.assertEqual(result[0]['title'],'Good')
-        with self.assertRaises(ValueError):s.parse_results(b'<!DOCTYPE rss><rss/>')
-        with self.assertRaises(ValueError):s.parse_results(b'<html>Blocked</html>')
+    def test_unsafe_urls(self):
+        self.assertFalse(s.safe_web_url('file:///etc/passwd'))
+        self.assertFalse(s.safe_web_url('javascript:alert(1)'))
         self.assertFalse(s.safe_web_url('https://user:secret@example.org'))
         self.assertFalse(s.safe_web_url('https://example.org/\nfoo'))
     def test_query_encoding(self):
-        self.assertIn('q=a%26b',s.web_url('a&b'))
+        query='café & tea #1; $(example)'
+        url=urllib.parse.urlsplit(s.web_url(query))
+        self.assertEqual((url.scheme,url.netloc,url.path),('https','www.bing.com','/search'))
+        self.assertEqual(urllib.parse.parse_qs(url.query),{'q':[query]})
+        self.assertEqual(url.fragment,'')
 
 if __name__=='__main__':unittest.main()

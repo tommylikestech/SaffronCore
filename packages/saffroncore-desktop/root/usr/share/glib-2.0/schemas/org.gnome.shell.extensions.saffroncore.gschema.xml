@@ -21,6 +21,6 @@
   <key name="focus-duration" type="i"><range min="5" max="120"/><default>25</default><summary>Focus duration in minutes</summary></key>
   <key name="menu-effects" type="b"><default>true</default><summary>Use SaffronCore glass surfaces in quick settings and the calendar</summary></key>
   <key name="search-files" type="b"><default>true</default><summary>Search visible filenames in home folders</summary></key>
-  <key name="search-web" type="b"><default>true</default><summary>Allow explicitly submitted inline Bing searches</summary></key>
+  <key name="search-web" type="b"><default>true</default><summary>Allow explicitly submitted browser web searches</summary></key>
  </schema>
 </schemalist>

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Small local launcher with explicit inline web search."""
+"""Small local launcher with explicit browser web search."""
 from pathlib import Path
 import subprocess
 import sys
@@ -8,7 +8,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
-from search_core import rank, find_files, search_web, web_url, safe_web_url
+from search_core import rank, find_files, web_url, safe_web_url
 
 SETTINGS = [
  ('Customize SaffronCore', 'Appearance, widgets, taskbar and productivity', ['saffroncore-welcome'], 'personalize home'),
@@ -68,7 +68,7 @@ class Ask(Adw.Application):
             button.connect('toggled', self.filter_changed, name)
             filters.append(button)
         root.append(filters)
-        self.message = Gtk.Label(label='Search this device. Web searches are sent to Bing only when submitted.', wrap=True, xalign=0)
+        self.message = Gtk.Label(label='Search this device. Web searches open Bing in your browser only when submitted.', wrap=True, xalign=0)
         self.message.add_css_class('dim-label');root.append(self.message)
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self.list.add_css_class('boxed-list')
@@ -112,10 +112,10 @@ class Ask(Adw.Application):
         self.generation += 1
         generation=self.generation;query=self.entry.get_text().strip()[:500]
         if not query:
-            self.render([]);self.message.set_text('Search this device. Web searches are sent to Bing only when submitted.');return
+            self.render([]);self.message.set_text('Search this device. Web searches open Bing in your browser only when submitted.');return
         if self.mode=='Web':
             self.render([self.web_action(query)] if self.source.get_boolean('search-web') else [])
-            self.message.set_text('Press Enter to search Bing, or choose a local search category.' if self.source.get_boolean('search-web') else 'Web search is off. Change it in SaffronCore Home → Search.');return
+            self.message.set_text('Press Enter to search Bing in your browser, or choose a local category.' if self.source.get_boolean('search-web') else 'Web search is off. Change it in SaffronCore Home → Search.');return
         if self.mode=='Files' and not self.source.get_boolean('search-files'):
             self.render([]);self.message.set_text('File search is off. Change it in SaffronCore Home → Search.');return
         pool=[]
@@ -131,7 +131,7 @@ class Ask(Adw.Application):
             threading.Thread(target=work,daemon=True).start()
 
     def web_action(self, query):
-        return {'title':'Search the web','detail':query+' · Bing results here','kind':'Search','query':query,'icon':'system-search-symbolic'}
+        return {'title':'Search the web','detail':query+' · Opens Bing in your browser','kind':'Search','query':query,'icon':'system-search-symbolic'}
 
     def files_ready(self,generation,matches,files,partial,query):
         if generation!=self.generation or not self.window:return False
@@ -184,20 +184,11 @@ class Ask(Adw.Application):
         query=self.entry.get_text().strip()[:500]
         if not query or not self.source.get_boolean('search-web'):
             self.message.set_text('Web search is off. Change it in SaffronCore Home → Search.');return
-        self.generation+=1;generation=self.generation
-        self.render([]);self.message.set_text('Searching Bing… Results will appear here.')
-        def work():
-            try:results=search_web(query);error=None
-            except Exception as exception:results=[];error=str(exception)
-            GLib.idle_add(self.web_ready,generation,query,results,error)
-        threading.Thread(target=work,daemon=True).start()
-
-    def web_ready(self,generation,query,results,error):
-        if generation!=self.generation or not self.window:return False
-        fallback={'title':'Open this search in your browser','detail':query,'url':web_url(query),'kind':'Web','icon':'web-browser-symbolic'}
-        self.render(results+[fallback])
-        self.message.set_text('Web search unavailable: '+error if error else ('Bing · Select a result to open it in your browser.' if results else 'No web results returned.'))
-        return False
+        try:
+            Gio.AppInfo.launch_default_for_uri(web_url(query), None)
+            self.window.close()
+        except Exception as error:
+            self.message.set_text('Could not open your browser: ' + str(error))
 
 
 if __name__=='__main__':Ask().run(sys.argv)

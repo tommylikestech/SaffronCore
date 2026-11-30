@@ -12,7 +12,7 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-In 1.3.0, **SaffronCore System Update** has two independent tabs:
+In 1.3.0 and later, **SaffronCore System Update** has two independent tabs:
 
 1. **System updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Choose Testing, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
 2. Choose **Download & prepare** for an online build or **Prepare update** for a newer installed USB payload. Administrator authentication is required. Save work, then explicitly choose **Restart & install**. Preparation schedules the update for the next restart, including a restart initiated elsewhere.
@@ -20,9 +20,9 @@ In 1.3.0, **SaffronCore System Update** has two independent tabs:
 
 The package action runs strict `apt-get update`, then `apt-get --yes --with-new-pkgs --no-remove upgrade`. It respects holds and local configuration edits, allows new dependencies, and refuses removals. It handles configured Debian repositories, not Flatpak apps or a new Debian major release. Package updates may require a later manual restart. An APT failure is reported; some packages may already have changed during an interrupted installation. There is no transactional disk rollback.
 
-On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive 1.3.0. That legacy combined action also updates Debian. After the restart, use the new separate tabs. Legacy Saffron-branded systems need the USB/local name-migration package first.
+On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate tabs. Legacy Saffron-branded systems need the USB/local name-migration package first.
 
-USB is the recommended fallback: install `saffroncore-recovery-update_1.3.0_all.deb`, then check and prepare its embedded desktop payload in the System tab. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **Logs and recovery**. Complete or cancel any scheduled offline update before package maintenance.
+USB is the recommended fallback: install `saffroncore-recovery-update_1.3.1_all.deb`, then check and prepare its embedded desktop payload in the System tab. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **Logs and recovery**. Complete or cancel any scheduled offline update before package maintenance.
 
 ## Hosting and privacy
 

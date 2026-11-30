@@ -383,12 +383,12 @@ class SaffronCore(Adw.Application):
         return page
 
     def search_preferences(self):
-        page = self.heading('Ask SaffronCore', 'A small search window for apps, files, settings and web results.')
+        page = self.heading('Ask SaffronCore', 'A small search window for apps, files and settings, with web searches in your browser.')
         source = settings('org.gnome.shell.extensions.saffroncore')
         group = box(spacing=18, style='card')
         group.append(self.preference_switch(source, 'search-files', 'Search file names', 'Search visible home folders without reading file contents. Hidden folders and symlinks are excluded.'))
         group.append(Gtk.Separator())
-        group.append(self.preference_switch(source, 'search-web', 'Inline web results', 'Submitted web queries go to Bing. Typing a local search never sends it online.'))
+        group.append(self.preference_switch(source, 'search-web', 'Web search in browser', 'Submitted web queries open Bing in your browser. Local searches stay on this device.'))
         page.append(group)
         page.append(label('Super + K opens search. Enter opens the selected local result; choose Web or use Alt + Enter to search online. Select a web result to open it in your browser.', 'subtitle', True))
         page.append(self.button('Open Ask SaffronCore', lambda: self.launch(['saffroncore-compass'])))
@@ -546,7 +546,7 @@ class SaffronCore(Adw.Application):
 
     def shortcuts(self):
         page = self.heading('Keyboard shortcuts', 'Open apps, switch desktops and control your workspace.')
-        page.append(self.card('Meet Ask SaffronCore', 'Press Super + K to find apps, files and settings. Choose Web or press Alt + Enter to see web results here; a selected link opens in your browser.', 'saffroncore-compass', 'Try Ask SaffronCore', lambda: self.shell_action('OpenCompass')))
+        page.append(self.card('Meet Ask SaffronCore', 'Press Super + K to find apps, files and settings. Choose Web or press Alt + Enter to search Bing in your browser.', 'saffroncore-compass', 'Try Ask SaffronCore', lambda: self.shell_action('OpenCompass')))
         shortcuts = box(spacing=0, style='card')
         for name, keys in [('Ask SaffronCore', 'Super + K'), ('Reveal Productivity Bar', 'Super + B'), ('Open Notes', 'Super + N'), ('App library', 'Super + A'), ('Find apps, files and settings', 'Super, then type'), ('Switch between applications', 'Alt + Tab'), ('Move between workspaces', 'Super + Alt + ← / →'), ('See your workspaces', 'Super'), ('Tile a window left or right', 'Super + ← / →'), ('Take a screenshot or recording', 'Print Screen'), ('Open a terminal', 'Ctrl + Alt + T'), ('Lock your desktop', 'Super + L'), ('Quick settings', 'Super + S')]:
             row = box(False, 14, 'fact')
