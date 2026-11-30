@@ -1,6 +1,6 @@
 # SaffronCore
 
-**1.3.0 Testing:** [release notes and in-place update instructions](docs/VERSION-1.3.0.md). Home customization, a checked two-tab updater, inline search results and expandable media controls. One version now identifies the product and both packages.
+**[Download 1.3.0 Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.0)** · [Release notes and in-place update instructions](docs/VERSION-1.3.0.md). Home customization, a checked two-tab updater, inline search results and expandable media controls. One version now identifies the product and both packages.
 
 A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs. SaffronCore's signature build brings an original bottom shelf, app library, rounded icons, Orbit wallpaper, desktop cards, local Notes and Tasks, a Productivity Bar, and a personalized frosted sign-in screen. The HarmonyOS-inspired direction uses original SaffronCore code and artwork.
 

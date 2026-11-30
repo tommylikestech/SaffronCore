@@ -1,71 +1,71 @@
-# SaffronCore 1.1 screenshots
+# SaffronCore 1.3.0 screenshots
 
-Actual captures of the published **1.1 Testing** desktop (internal build 1.2.12), running in the installed QEMU/Wayland test system at 1280 × 800. These are screenshots, not mockups. The Version 1 ISO contains the earlier desktop; install the [1.1 update](VERSION-1.1.md) for the controls shown here.
+Actual captures from the installed GNOME/Wayland test desktop at 1280 × 800. Install the [1.3.0 update](VERSION-1.3.0.md) to get these controls; the original Version 1 ISO contains an earlier desktop. The account and media shown are disposable test fixtures.
 
 ## Desktop
 
-Orbit wallpaper, removable widgets and the compact Productivity Bar. The bar hides when an app has focus and returns when the pointer reaches the top edge.
+Orbit, removable widgets, a compact Productivity Bar and one bottom taskbar.
 
-![Orbit desktop with the compact bar and removable widgets](screenshots/1.1-desktop.png)
+![SaffronCore 1.3.0 desktop](screenshots/1.3.0-desktop.png)
 
-The same desktop with widgets hidden and the Paper wallpaper, captured after OTA with the user's preferences retained.
+Paper with widgets hidden; the OTA test retained this user's chosen layout.
 
-![Minimal Paper desktop with widgets disabled](screenshots/1.1-desktop-minimal.png)
+![Minimal Paper desktop](screenshots/1.3.0-desktop-minimal.png)
 
-## Apps and multitasking
+## Home is customization
 
-The app library opens with Super+A.
+Home is pinned once on upgrade and leads with the desktop's customization controls.
 
-![SaffronCore app library](screenshots/1.1-app-library.png)
+![Home customization hub](screenshots/1.3.0-home.png)
 
-The overview keeps one SaffronCore taskbar.
+![Appearance scenes and effects](screenshots/1.3.0-appearance.png)
 
-![Multitasking overview with one taskbar](screenshots/1.1-overview.png)
+![Accent color, clock, date, calendar and menu options](screenshots/1.3.0-appearance-details.png)
 
-## Home and customization
+![Individual widgets and their position](screenshots/1.3.0-widgets.png)
 
-![Home with search, Focus, Notes and system information](screenshots/1.1-home.png)
+![Taskbar appearance and pinned-app ordering](screenshots/1.3.0-taskbar.png)
 
-Choose a wallpaper, appearance and desktop effects.
+![Productivity Bar visibility, position and Focus duration](screenshots/1.3.0-productivity-settings.png)
 
-![Appearance settings](screenshots/1.1-appearance.png)
+![Independent file and web search preferences](screenshots/1.3.0-search-settings.png)
 
-Show or hide widgets independently.
+## Ask SaffronCore
 
-![Widget settings](screenshots/1.1-widgets.png)
+Super+K opens a small search window. Local typing sends no web request.
 
-Change taskbar icon size, alignment, transparency and pinned apps.
+![Minimal Ask window](screenshots/1.3.0-ask.png)
 
-![Taskbar customization](screenshots/1.1-taskbar.png)
+![Filename results from the preserved test documents](screenshots/1.3.0-search-files.png)
 
-Control the Productivity Bar's position and auto-hide behavior.
+Explicit Web searches show results inline. Selecting a result opens the default browser. This capture contains live Bing results, not generated answers.
 
-![Productivity Bar settings](screenshots/1.1-productivity.png)
+![Inline web search results](screenshots/1.3.0-search-web.png)
 
-Home in the Night appearance.
+## Media, control center and calendar
 
-![Home in Night appearance](screenshots/1.1-night.png)
+Click the track to expand playback controls. The media fixture confirmed previous, play/pause and next requests; supported actions depend on the player.
 
-## Sign-in
+![Expanded media controls](screenshots/1.3.0-media.png)
 
-The frosted clock and greeting use the actual account name. “Test Pilot” is the disposable test account.
+![SaffronCore control center](screenshots/1.3.0-control-center.png)
 
-![Personalized Hello and password prompt](screenshots/1.1-sign-in.png)
+![Calendar and notifications](screenshots/1.3.0-calendar.png)
 
-![Welcome message after successful authentication](screenshots/1.1-welcome.png)
+## Updates
 
-## Notes and updates
+System and Package updates have separate tabs. A current system offers no installation or restart action. Package installation is offered only after checking finds available upgrades.
 
-This note was present before the OTA test and retained after the update.
+![System updates after checking](screenshots/1.3.0-system-updates.png)
 
-![Notes preserved after OTA](screenshots/1.1-notes-preserved.png)
+![Package updates before checking](screenshots/1.3.0-package-updates.png)
 
-The complete local/USB updater installs on restart without booting an ISO.
+## Apps, multitasking and sign-in
 
-![System Update after a completed 1.1 installation](screenshots/1.1-updates.png)
+![App library](screenshots/1.3.0-app-library.png)
 
-The online updater checks the signed text-file feed. The token field is empty for the public SaffronCore feed.
+![Multitasking with one taskbar](screenshots/1.3.0-overview.png)
 
-![Public text-file update settings](screenshots/1.1-online.png)
+![Frosted clock and personalized password prompt](screenshots/1.3.0-sign-in.png)
 
-See [1.1 verification](VERIFICATION-1.1-CORE.md) for test coverage and limitations. Older test captures are [archived separately](screenshots/archive/README.md) so historical reports retain their original evidence.
+[Verification and limits](VERIFICATION-1.3.0.md) · [Historical 1.1 gallery](SCREENSHOTS-1.1.md). Historical release screenshots retain their original versions.

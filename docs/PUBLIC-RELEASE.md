@@ -2,6 +2,8 @@
 
 SaffronCore's repository, Git history, releases and Testing catalog are public. A Testing channel is a release-selection boundary, not an access-control boundary. Stable remains empty until a tested package is explicitly promoted. The 1.1 desktop update is developed and tested separately before it is offered through the catalog.
 
+**1.3.0 update:** the current two-tab update workflow and its package, search, data-preservation and EFI checks are recorded in [1.3.0 verification](VERIFICATION-1.3.0.md). The publication review below describes the original visibility change; use the [current upgrade guide](VERSION-1.3.0.md) for today's controls. Historical binaries and signed release records remain unchanged.
+
 ## Updating without reinstalling
 
 For SaffronCore Version 1, open System Update → Online updates, select Testing and **leave the token field empty**. The configured `raw.githubusercontent.com` URL serves the signed `releases.txt` and its packages anonymously. The updater does not query GitHub's API. The update action also upgrades Debian packages, then stages any newer SaffronCore desktop package for installation on restart. This does not format disks, recreate users or erase home directories. Save work and maintain a personal backup; installation is not a transactional filesystem rollback.
