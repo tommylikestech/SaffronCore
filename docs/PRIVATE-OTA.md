@@ -1,6 +1,6 @@
 # SaffronCore updates
 
-**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 is the first Stable release; Stable and Testing both offer its signed payload to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
+**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable and Testing now offer the signed 1.4.1 maintenance update to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
 
 ## One text file, no GitHub API
 

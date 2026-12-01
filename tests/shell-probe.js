@@ -1,5 +1,6 @@
 // Read-only integration probe, installed ONLY in disposable QA VMs, never shipped.
 import Gio from 'gi://Gio';
+import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 export default class Probe extends Extension {
@@ -17,12 +18,31 @@ export default class Probe extends Extension {
         };
         const ext = Main.extensionManager.lookup('saffroncore@saffroncore.local')?.stateObj;
         const bar = ext?._productivity;
+        const library = ext?._library;
+        const tray = Main.messageTray;
         const cards = ext?._cards;
         const shelf = ext?._shelf;
         const monitor = Main.layoutManager.primaryMonitor;
         const work = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+        const frame = global.display.focus_window?.get_frame_rect();
         return JSON.stringify({
+            animations: St.Settings.get().enable_animations,
             bar: bar?._chrome.visible, barMapped: bar?._chrome.mapped,
+            notificationActive: !!bar?._notificationActive,
+            notificationState: tray._notificationState,
+            notificationScale: [tray._bannerBin.scale_x, tray._bannerBin.scale_y],
+            notificationBounds: [...tray._bannerBin.get_transformed_position(), ...tray._bannerBin.get_transformed_size()],
+            notificationTitle: tray._notification?.title ?? null,
+            notificationNativeActions: tray._notification?.actions?.length ?? 0,
+            notificationStyled: tray._banner?.has_style_class_name('saffroncore-notification') ?? false,
+            libraryOpen: library?.visible,
+            libraryPage: library?._page,
+            libraryProgress: library?._adjustment?.value,
+            libraryPages: library?._pages,
+            libraryCachedPages: library?._pageActors?.size,
+            librarySwipe: library?._swipe?.enabled,
+            libraryBounds: library ? [...library.dialogLayout.get_transformed_position(), ...library.dialogLayout.get_transformed_size()] : null,
+            libraryViewport: library ? [...library._viewport.get_transformed_position(), ...library._viewport.get_transformed_size()] : null,
             barOpacity: bar?._chrome.opacity,
             barTransition: !!bar?._chrome.get_transition('opacity'),
             barHeadingId: actorId(bar?._heading),
@@ -45,6 +65,8 @@ export default class Probe extends Extension {
             panelY: Main.layoutManager.panelBox.y, panelHeight: Main.panel.height,
             overview: Main.overview.visible, locked: Main.sessionMode.isLocked,
             focusedWindow: global.display.focus_window?.get_title() ?? null,
+            focusedApp: global.display.focus_window?.get_gtk_application_id() ?? null,
+            focusedBounds: frame ? [frame.x, frame.y, frame.width, frame.height] : null,
             workTop: work.y, monitorTop: monitor.y,
         });
     }

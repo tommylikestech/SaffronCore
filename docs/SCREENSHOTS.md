@@ -1,72 +1,44 @@
-# SaffronCore 1.4.0 screenshots
+# SaffronCore 1.4.1 screenshots
 
-Actual captures from an installed GNOME/Wayland 1.4.0 test desktop at
-1280 × 800. The accounts and media are disposable test fixtures. These
-are running applications, not design mockups. [Get 1.4.0](VERSION-1.4.0.md).
+Actual captures from the released 1.4.1 ISO’s live GNOME desktop at 1280 × 800.
+The notification is a disposable test fixture; these are running applications,
+not design mockups. [Download and update](VERSION-1.4.1.md).
 
-## Desktop and customization
+## Desktop
 
-The original rounded icons, Orbit wallpaper, removable widgets and one taskbar.
+Original icons, removable widgets and one taskbar. Home remains pinned by default.
 
-![SaffronCore desktop](screenshots/1.4.0-desktop.png)
+![SaffronCore 1.4.1 desktop](screenshots/1.4.1-desktop.png)
 
-Home is the customization center, pinned to the taskbar by default.
+## App library
 
-![Home](screenshots/1.4.0-home.png)
+Swipe horizontally to change pages, or use the wheel, page buttons and keyboard.
+Tap/click outside or press Escape to dismiss.
 
-![Appearance](screenshots/1.4.0-appearance.png)
+![Swipeable app library](screenshots/1.4.1-app-library.png)
 
-Inter is the new default. Interface, reading and code fonts remain adjustable.
+## Ask SaffronCore
 
-![Typography](screenshots/1.4.0-typography.png)
+A compact search field with local apps, filenames and settings beneath it.
+Explicit Web submission opens the browser; typing sends no web requests.
 
-![Removable widgets](screenshots/1.4.0-widgets.png)
+![Ask search results](screenshots/1.4.1-ask.png)
 
-![Taskbar layout and pinned-app ordering](screenshots/1.4.0-taskbar.png)
+## Notifications
 
-![Productivity Bar visibility and Focus settings](screenshots/1.4.0-productivity-settings.png)
+Notifications expand from the Productivity Bar’s position and retreat after their
+native timeout. Action buttons still belong to the application. This screenshot
+shows a test notification expanded to expose its action.
 
-## Search
+![Productivity Bar notification](screenshots/1.4.1-notification.png)
 
-Super+K searches local apps, filenames and settings. Typing sends no web request;
-an explicit Web search opens the ordinary search page in your browser.
+## Customization
 
-![Ask SaffronCore](screenshots/1.4.0-ask.png)
+Home → Productivity Bar includes the notification presentation switch alongside
+position, media and visibility settings.
 
-![Independent file and browser-search preferences](screenshots/1.4.0-search-settings.png)
+![Productivity Bar preferences](screenshots/1.4.1-productivity-settings.png)
 
-## Media and desktop controls
-
-Click a track to expand playback controls. Supported actions depend on the player.
-
-![Expanded media controls](screenshots/1.4.0-media.png)
-
-![Control center](screenshots/1.4.0-control-center.png)
-
-![Calendar and notifications](screenshots/1.4.0-calendar.png)
-
-![App library](screenshots/1.4.0-app-library.png)
-
-![Multitasking with one taskbar](screenshots/1.4.0-overview.png)
-
-The frosted lock screen uses the account's name and GNOME authentication.
-
-![Personalized password prompt](screenshots/1.4.0-sign-in.png)
-
-## Updates and security
-
-System and Package updates have separate checks. Neither page installs or
-restarts merely because it is opened. USB/local updates remain available.
-
-![System updates](screenshots/1.4.0-system-updates.png)
-
-![Package updates](screenshots/1.4.0-package-updates.png)
-
-Home reports the current machine's security state. This example uses an
-encrypted installation with Secure Boot; those depend on installation choices.
-
-![Security status](screenshots/1.4.0-security.png)
-
-[Verification and limits](VERIFICATION-1.4.0.md) ·
-[Historical 1.1 gallery](SCREENSHOTS-1.1.md). Historical release images retain
-their original filenames and versions.
+[Verification and limits](VERIFICATION-1.4.1.md) ·
+[1.4.0 gallery](SCREENSHOTS-1.4.0.md) · [1.1 gallery](SCREENSHOTS-1.1.md).
+Historical screenshots retain their original versions.

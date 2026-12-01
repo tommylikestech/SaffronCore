@@ -7,6 +7,7 @@
   <key name="show-desktop-cards" type="b"><default>true</default><summary>Show clock, calendar and Focus cards on the desktop</summary></key>
   <key name="show-productivity-bar" type="b"><default>true</default><summary>Show media and application activities in the Productivity Bar</summary></key>
   <key name="productivity-auto-hide" type="b"><default>true</default><summary>Hide the bar over apps until the pointer reaches the top edge</summary></key>
+  <key name="productivity-notifications" type="b"><default>true</default><summary>Expand notification banners from the Productivity Bar</summary></key>
   <key name="productivity-position" type="s"><choices><choice value="right"/><choice value="center"/><choice value="left"/></choices><default>'right'</default><summary>Position of the Productivity Bar at the top edge</summary></key>
   <key name="open-productivity" type="as"><default>['&lt;Super&gt;b']</default><summary>Reveal and focus the Productivity Bar</summary></key>
   <key name="show-clock-widget" type="b"><default>true</default><summary>Show the desktop clock widget</summary></key>

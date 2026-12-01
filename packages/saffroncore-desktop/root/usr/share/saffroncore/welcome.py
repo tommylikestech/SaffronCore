@@ -430,6 +430,8 @@ class SaffronCore(Adw.Application):
         group.append(Gtk.Separator())
         group.append(self.preference_switch(source, 'productivity-auto-hide', 'Hide while using apps', 'Keep it visible on the desktop. Move to the top edge to reveal it over an app.'))
         group.append(Gtk.Separator())
+        group.append(self.preference_switch(source, 'productivity-notifications', 'Notifications from the bar', 'Banners expand from the bar and retreat when dismissed. Focus and notification settings still apply.'))
+        group.append(Gtk.Separator())
         group.append(self.preference_choice(source, 'productivity-position', 'Position', 'Choose where it appears along the top edge.', [('left', 'Left'), ('center', 'Center'), ('right', 'Right')]))
         page.append(group)
         page.append(label('Press Super + B to reveal the bar with the keyboard. Tab moves between its controls; Escape closes it over an app. The bar stays out of fullscreen apps and multitasking.', 'subtitle', True))

@@ -237,7 +237,8 @@ export class ProductivityBar {
             autoHide: this._settings.get_boolean('productivity-auto-hide'), desktop,
             revealed: this._revealed, focused: this._focused()});
         this._visible = visible;
-        this._motion.setVisible(visible, locked || Main.overview.visible || !enabled);
+        this._motion.setVisible(visible && !this._notificationActive,
+            locked || Main.overview.visible || !enabled || this._notificationActive);
         if (visible) this.actor.show();
         if (!visible) this._expanded = false;
         if (visible) this._render();
@@ -277,6 +278,12 @@ export class ProductivityBar {
         this._revealed = true;
         this._syncVisibility();
         this.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+    }
+
+    setNotificationActive(active) {
+        this._notificationActive = active;
+        if (active) this._expanded = false;
+        this._syncVisibility();
     }
 
     _render() {
@@ -337,7 +344,7 @@ export class ProductivityBar {
         detail.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         words.add_child(heading);
         if (subtitle) words.add_child(detail);
-        else detail.destroy();
+        else { detail.destroy(); this._detail = null; }
         if (item?.proxy) {
             const expand = new St.Button({child: words, x_expand: true, can_focus: true,
                 style_class: 'productivity-track', accessible_name: 'Toggle media controls'});

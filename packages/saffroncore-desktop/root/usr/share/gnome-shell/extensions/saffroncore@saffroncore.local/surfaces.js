@@ -2,6 +2,7 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
+import {animateIn} from './motion.js';
 
 // Keep GNOME's working controls, accessibility and menu lifecycle intact.
 export class Surfaces {
@@ -20,7 +21,10 @@ export class Surfaces {
             header.add_child(customize);
             menu.box.insert_child_at_index(header, 0);
             menu.actor.add_style_class_name('saffroncore-surface');
-            this._items.push({menu, header});
+            const opened = menu.connect('open-state-changed', (_menu, open) => {
+                if (open) animateIn(menu.box, {y: 5, duration: 160});
+            });
+            this._items.push({menu, header, opened});
         }
         this._changed = settings.connect('changed::menu-effects', () => this.sync());
         this.sync();
@@ -33,7 +37,11 @@ export class Surfaces {
     }
     destroy() {
         this._settings.disconnect(this._changed);
-        for (const {menu, header} of this._items) {
+        for (const {menu, header, opened} of this._items) {
+            menu.disconnect(opened);
+            menu.box.remove_all_transitions();
+            menu.box.opacity = 255;
+            menu.box.translation_y = 0;
             menu.actor.remove_style_class_name('saffroncore-surface');
             menu.actor.remove_style_class_name('saffroncore-glass');
             header.destroy();

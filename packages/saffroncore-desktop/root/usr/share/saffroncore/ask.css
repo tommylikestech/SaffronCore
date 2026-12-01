@@ -1,0 +1,19 @@
+/* Ask inherits the user's font and Adwaita light/dark palette. */
+window.ask-window { border-radius: 22px; }
+.ask-root { padding: 16px; }
+.ask-search-bar { padding: 2px 2px 12px; }
+.ask-entry { font-size: 18px; min-height: 46px; padding: 0 10px; border-radius: 12px; background: transparent; box-shadow: none; }
+.ask-entry:focus-within { background: alpha(@view_fg_color, 0.04); box-shadow: none; outline-color: alpha(@accent_color, 0.65); }
+.ask-entry image { -gtk-icon-size: 16px; opacity: 0.55; }
+.ask-filters { padding: 0 0 12px 0; }
+.ask-filter { min-height: 30px; padding: 0 14px; border-radius: 9px; font-size: 12px; font-weight: 500; }
+.ask-filter:checked { background: alpha(@accent_bg_color, 0.14); color: @accent_color; }
+.ask-filter:hover { background: alpha(@view_fg_color, 0.07); }
+.ask-results { background: transparent; padding: 4px 0 8px; }
+.ask-result { border-radius: 12px; margin: 2px 0; transition: background-color 120ms ease-out; }
+.ask-result:selected { background: alpha(@accent_bg_color, 0.13); color: @window_fg_color; }
+.ask-result:hover { background: alpha(@view_fg_color, 0.06); }
+.ask-result-title { font-size: 14px; font-weight: 600; }
+.ask-kind { font-size: 10px; opacity: 0.65; padding: 3px 7px; border-radius: 6px; background: alpha(@view_fg_color, 0.06); }
+.ask-footer { border-top: 1px solid alpha(@view_fg_color, 0.08); padding: 11px 3px 1px; font-size: 11px; }
+.ask-keys { opacity: 0.55; font-size: 10px; }

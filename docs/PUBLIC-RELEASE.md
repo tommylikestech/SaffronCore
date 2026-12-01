@@ -1,11 +1,11 @@
 # Public release review
 
-## Current release: 1.4.0 Stable
+## Current release: 1.4.1 Stable
 
-Stable and Testing offer the same signed 1.4.0 payload to older clients.
-Use [the 1.4.0 update guide](VERSION-1.4.0.md) for the separate System and
+Stable and Testing offer the same signed 1.4.1 payload to older clients.
+Use [the 1.4.1 update guide](VERSION-1.4.1.md) for the separate System and
 Package update controls and the USB fallback. No token or GitHub API is
-needed for the public text feed. The [1.4.0 verification record](VERIFICATION-1.4.0.md)
+needed for the public text feed. The [1.4.1 verification record](VERIFICATION-1.4.1.md)
 covers the final image, package/source checks and installation/update tests.
 Earlier ISO downloads were withdrawn following the documented
 [firmware distribution issue](FIRMWARE-DISTRIBUTION.md); their source archives
@@ -32,4 +32,4 @@ Legacy Saffron installations need the SaffronCore USB/local migration once befor
 - After visibility changed to Public, the installed updater fetched the catalog and complete package anonymously from the configured raw-file URL, verified catalog sequence 2026113008 and matched the published package SHA-256. No token or GitHub API was used.
 - Added the exact upstream [corresponding source](CORRESPONDING-SOURCE.md) beside the ISO downloads. Immutable historical package bytes and signed catalogs remain intact.
 
-This is a focused publication review, not a claim that the operating system has no vulnerabilities. Physical Acer compatibility, firmware recovery and arbitrary third-party applications remain outside the VM test coverage. Experimental status and the risk notice remain visible.
+This is a focused publication review, not a claim that the operating system has no vulnerabilities. Physical Acer compatibility, firmware recovery and arbitrary third-party applications remain outside the VM test coverage. Test limitations and the risk notice remain visible.

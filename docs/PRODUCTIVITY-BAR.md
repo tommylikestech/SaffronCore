@@ -4,6 +4,18 @@ The compact top bar shows the local clock, media controls, Focus, and activities
 
 Media players use the standard `org.mpris.MediaPlayer2.Player` D-Bus interface. No SaffronCore plugin is needed for a player that implements MPRIS. The bar follows title, artist and playback changes and honors the player's control capabilities. It does not download cover art or poll media players.
 
+## Notifications in 1.4.1
+
+Applications continue to use standard desktop notifications. Banners expand from
+the bar’s left/center/right position, then retreat after the native timeout or
+dismissal. GNOME retains notification actions, urgency, queueing, sound, Do Not
+Disturb and lock-screen privacy. Notifications do not use the activity API below.
+
+Home → Productivity Bar → **Notifications from the bar** disables this presentation.
+When the bar is off, in overview or fullscreen, or a system menu is open, new
+notifications use GNOME’s normal presentation. Reduced motion removes the animation.
+The custom banner integration targets the shipped GNOME Shell 48.
+
 ## Application integration
 
 Connect to the **user session bus** and keep that connection alive:

@@ -41,3 +41,12 @@ original artwork, maintainer scripts and full build recipe are at tag
 [`v1.4.0`](https://github.com/tommylikestech/SaffronCore/tree/v1.4.0).
 Installed notices remain under `/usr/share/doc`. The repository's GPL
 license does not replace the licenses of the included Debian packages.
+
+## 1.4.1 Stable maintenance update
+
+The 1.4.1 ISO retains the 1.4.0 Debian package versions and firmware selection.
+Only the two SaffronCore packages change. The existing four source archives
+cover all 1,628 upstream binary versions in the image; `source-coverage.json`
+and `ISO-package-manifest.tsv` accompany the release. SaffronCore integration
+source is tag [`v1.4.1`](https://github.com/tommylikestech/SaffronCore/tree/v1.4.1).
+The release includes input/output hashes and the recipe revision in `iso-build.json`.

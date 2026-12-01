@@ -17,6 +17,7 @@ import {DesktopCards} from './cards.js';
 import {Greeting} from './greeting.js';
 import {ProductivityBar} from './productivity.js';
 import {Surfaces} from './surfaces.js';
+import {NotificationMotion} from './notifications.js';
 
 const Launcher = GObject.registerClass(class Launcher extends PanelMenu.Button {
     _init(open, settings) {
@@ -121,6 +122,7 @@ export default class SaffronCoreExtension extends Extension {
         this._shelf = new Shelf(this._settings, () => this.OpenLibrary());
         this._cards = new DesktopCards(this._settings, this._focus, () => this.ToggleFocus());
         this._productivity = new ProductivityBar(this._settings, this._focus, () => this.ToggleFocus());
+        this._notifications = new NotificationMotion(this._settings, this._productivity);
         this._activities = Main.panel.statusArea.activities;
         this._activitiesVisible = this._activities?.visible;
         this._activities?.hide();
@@ -198,6 +200,8 @@ export default class SaffronCoreExtension extends Extension {
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, () => Main.overview.showApps());
         this._exported?.unexport();
         this._compass?.destroy();
+        this._notifications?.destroy();
+        this._notifications = null;
         this._productivity?.destroy();
         this._productivity = null;
         this._library?.destroy();

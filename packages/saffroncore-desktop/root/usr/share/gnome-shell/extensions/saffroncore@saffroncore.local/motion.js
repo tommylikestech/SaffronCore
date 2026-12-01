@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 // Keep motion on the compositor's timeline and honor GNOME accessibility.
-export function animateIn(actor, {x = 0, y = 8, duration = 160} = {}) {
+export function animateIn(actor, {x = 0, y = 8, duration = 180} = {}) {
     actor.remove_all_transitions();
     if (!St.Settings.get().enable_animations) {
         actor.opacity = 255;
@@ -40,10 +40,10 @@ export class RevealMotion {
                 actor.translation_y = -8;
             }
             actor.show();
-            actor.ease({opacity: 255, translation_y: 0, duration: 160,
+            actor.ease({opacity: 255, translation_y: 0, duration: 180,
                 mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
         } else {
-            actor.ease({opacity: 0, translation_y: -6, duration: 110,
+            actor.ease({opacity: 0, translation_y: -6, duration: 140,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                 onComplete: () => { if (!this.visible) actor.hide(); }});
         }
