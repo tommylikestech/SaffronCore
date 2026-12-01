@@ -14,6 +14,21 @@ A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs.
 
 Shown: **1.4.0 installed desktop**. [View the screenshot gallery](docs/SCREENSHOTS.md) for Home, typography, security and desktop features.
 
+## Minimum specs — 1.4.0
+
+| Component | Requirement |
+| --- | --- |
+| Processor | 64-bit Intel or AMD (x86-64); 32-bit PCs are unsupported |
+| RAM | 3 GiB available to the installer |
+| Storage | 25 GiB (about 27 GB) available for installation |
+| Installation USB | 8 GB or larger for a fresh installation |
+
+RAM and storage are the current installer thresholds, not a measured minimum
+for smooth everyday performance. The installer measures these in GiB.
+Reference VM testing used **4 virtual CPU cores and 6 GiB RAM**; physical
+hardware compatibility still needs testing. OTA and USB/local updates do not
+require a bootable installation USB. See [verification](docs/VERIFICATION-1.4.0.md).
+
 ## Install or update
 
 - **Existing SaffronCore:** [update over the air or with the complete USB bundle](docs/VERSION-1.4.0.md). Stable and Testing both offer 1.4.0 to older clients. System and Package updates have separate checks. Your account and personal files stay in place.

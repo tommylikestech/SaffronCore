@@ -45,6 +45,21 @@ Personal files, accounts, passwords and existing customization remain in
 place. This is an in-place Debian package update, not an atomic filesystem
 rollback. [Recovery and terminal instructions](recovery/START-HERE.txt).
 
+## Minimum specs
+
+| Component | Requirement |
+| --- | --- |
+| Processor | 64-bit Intel or AMD (x86-64); 32-bit PCs are unsupported |
+| RAM | 3 GiB available to the installer |
+| Storage | 25 GiB (about 27 GB) available for installation |
+| Installation USB | 8 GB or larger for a fresh installation |
+
+RAM and storage are the current installer thresholds, not a measured minimum
+for smooth everyday performance. The installer measures these in GiB.
+Reference VM testing used **4 virtual CPU cores and 6 GiB RAM**; physical
+hardware compatibility still needs testing. OTA and USB/local updates do not
+require a bootable installation USB. See [verification](VERIFICATION-1.4.0.md).
+
 ## Install on a new system
 
 Use `saffroncore-1.4.0-amd64.iso` for a fresh installation on a 64-bit Intel
