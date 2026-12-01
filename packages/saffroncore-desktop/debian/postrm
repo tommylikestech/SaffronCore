@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 if [ "$1" = remove ] || [ "$1" = purge ]; then
+    if [ -d /run/systemd/system ]; then
+        systemctl disable --now saffroncore-firewall.service saffroncore-security-init.service || true
+        systemctl daemon-reload
+    fi
     if [ -f /usr/lib/os-release.saffroncore-debian ] && [ "$(dpkg-divert --listpackage /usr/lib/os-release)" = saffroncore-desktop ]; then
         rm -f /usr/lib/os-release
         dpkg-divert --package saffroncore-desktop --remove --rename --divert /usr/lib/os-release.saffroncore-debian /usr/lib/os-release

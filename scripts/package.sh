@@ -30,10 +30,12 @@ PY
 mkdir -p "$STAGING/usr/share/doc/saffroncore-desktop"
 cp "$SOURCE/RISK-NOTICE.txt" "$STAGING/usr/share/doc/saffroncore-desktop/"
 cp "$SOURCE/docs/SIGNATURE-DESKTOP.md" "$SOURCE/docs/PRODUCTIVITY-BAR.md" "$STAGING/usr/share/doc/saffroncore-desktop/"
+cp "$SOURCE/docs/SECURITY.md" "$SOURCE/docs/BOOT-POLICY.md" "$STAGING/usr/share/doc/saffroncore-desktop/"
 mkdir -p "$STAGING/usr/share/doc/saffroncore-desktop/examples"
 cp "$SOURCE/examples/productivity-progress.py" "$STAGING/usr/share/doc/saffroncore-desktop/examples/"
 (cd "$STAGING" && find etc -type f -printf '/%p\n' | sort > DEBIAN/conffiles)
 find "$STAGING" -type f -exec chmod 644 {} +
 find "$STAGING" -type d -exec chmod 755 {} +
 chmod 755 "$STAGING/DEBIAN/preinst" "$STAGING/DEBIAN/postinst" "$STAGING/DEBIAN/postrm" "$STAGING/usr/bin/"*
+chmod 755 "$STAGING/usr/libexec/"*
 dpkg-deb --root-owner-group --build "$STAGING" "$DESTINATION"

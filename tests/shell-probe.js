@@ -8,6 +8,13 @@ export default class Probe extends Extension {
         this._bus.export(Gio.DBus.session, '/org/saffroncore/TestProbe');
     }
     Read() {
+        this._actorIds ??= new WeakMap();
+        this._nextActorId ??= 0;
+        const actorId = actor => {
+            if (!actor) return 0;
+            if (!this._actorIds.has(actor)) this._actorIds.set(actor, ++this._nextActorId);
+            return this._actorIds.get(actor);
+        };
         const ext = Main.extensionManager.lookup('saffroncore@saffroncore.local')?.stateObj;
         const bar = ext?._productivity;
         const cards = ext?._cards;
@@ -16,6 +23,11 @@ export default class Probe extends Extension {
         const work = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
         return JSON.stringify({
             bar: bar?._chrome.visible, barMapped: bar?._chrome.mapped,
+            barOpacity: bar?._chrome.opacity,
+            barTransition: !!bar?._chrome.get_transition('opacity'),
+            barHeadingId: actorId(bar?._heading),
+            barDetail: bar?._detail?.text,
+            barFont: bar?._heading?.get_theme_node().get_font().to_string(),
             barWidth: bar?.actor.width, barHeight: bar?.actor.height,
             barX: bar?._chrome.x, barY: bar?._chrome.y,
             mediaExpanded: bar?._expanded,

@@ -1,7 +1,7 @@
-PRETTY_NAME="SaffronCore 1.3.1 (Testing)"
+PRETTY_NAME="SaffronCore 1.4.0 (Stable)"
 NAME="SaffronCore"
-VERSION_ID="1.3.1"
-VERSION="1.3.1 (Testing)"
+VERSION_ID="1.4.0"
+VERSION="1.4.0 (Stable)"
 VERSION_CODENAME=trixie
 ID=saffroncore
 ID_LIKE=debian

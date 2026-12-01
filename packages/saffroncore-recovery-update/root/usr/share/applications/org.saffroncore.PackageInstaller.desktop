@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore Package Installer
+Comment=Inspect and install a local Debian package
+Exec=saffroncore-package-installer %F
+Icon=application-x-deb
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.debian.binary-package;application/x-deb;
+Categories=System;PackageManager;GTK;
+StartupNotify=true

@@ -1,0 +1,4 @@
+// Refresh signed package metadata daily. Installation remains an explicit action.
+APT::Periodic::Enable "1";
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::AutocleanInterval "7";

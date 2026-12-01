@@ -53,6 +53,7 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
             continue
         path.chmod(0o755 if path.is_dir() else 0o644)
     for name in ('DEBIAN/postinst', 'DEBIAN/prerm', 'usr/bin/saffroncore-system-update',
+                 'usr/bin/saffroncore-package-installer', 'usr/libexec/saffroncore-package-install',
                  'usr/sbin/saffroncore-account-repair', 'usr/libexec/saffroncore-offline-update', 'usr/libexec/saffroncore-online-install'):
         (root / name).chmod(0o755)
     (root / 'DEBIAN/conffiles').write_text('/etc/xdg/autostart/org.saffroncore.UpdateResult.desktop\n')

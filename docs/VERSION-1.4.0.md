@@ -1,0 +1,86 @@
+# SaffronCore 1.4.0 — first Stable release
+
+1.4.0 keeps the original rounded SaffronCore icons and Papirus fallback,
+adds adjustable Inter typography, and makes Home lighter to open. The
+Productivity Bar animates without rebuilding its controls on every tick,
+and respects the system's reduced-animation preference.
+
+Home remains the customization center. Its new Security page explains
+the current firewall, AppArmor, Secure Boot and disk-encryption status.
+The default firewall blocks unsolicited incoming traffic while retaining
+normal outbound connections and local discovery. Existing firewalls and
+listening-server configurations are preserved. Security settings do not
+disable CPU mitigations or application sandboxes.
+
+Opening a `.deb` from Files now opens the small SaffronCore Package
+Installer. Review its identity and dependency changes, choose Install and
+authenticate. A Debian package can execute administrator-level scripts;
+install packages only from sources you trust. Opening it alone does not
+authorize installation.
+
+## Update an existing installation
+
+Back up important files first. No ISO boot or disk formatting is required.
+
+1. Open **SaffronCore System Update → System updates**.
+2. Check for updates. Stable and Testing both offer this 1.4.0 release to
+   older clients. Your selected channel is preserved.
+3. Choose **Download & prepare** only when a newer update is shown.
+4. Save your work, connect the charger and choose **Restart & install**.
+
+Package updates remain a separate, checked action. Checking does not
+install packages or restart the computer. The system updater reads a
+signed HTTPS `releases.txt` and ordinary package files; it does not call
+GitHub's API. Normal hosting limits still apply.
+
+**USB/local update is recommended if OTA is unavailable.** Download
+`SaffronCore-1.4.0-USB.zip` from the release, extract every file, and run
+`bash INSTALL-USB.sh` inside the extracted directory. Then use System
+updates to prepare and restart. The USB does not need to be bootable.
+The bundle includes the complete desktop payload. It also provides the
+one-time migration from the older Saffron package names; those old clients
+cannot discover newly named packages themselves.
+
+Personal files, accounts, passwords and existing customization remain in
+place. This is an in-place Debian package update, not an atomic filesystem
+rollback. [Recovery and terminal instructions](recovery/START-HERE.txt).
+
+## Install on a new system
+
+Use `saffroncore-1.4.0-amd64.iso` for a fresh installation on a 64-bit Intel
+or AMD PC. Verify its SHA-256 against the release's checksum file, then
+write it to an 8 GB or larger USB with a disk-image writer. Writing the
+image erases that USB. Live login is `saffroncore` with password `live`;
+choose your own account and a password of at least ten characters during
+installation.
+
+Review the disk and partition plan before confirming. Erase disk destroys
+the selected disk's contents. To keep an existing operating system, use
+unallocated space or a carefully reviewed manual layout, and reuse its
+EFI System Partition at `/boot/efi` **without formatting it**. Back up the
+existing OS first. Encrypted installation also requires the disk passphrase
+at boot; losing it prevents access to the encrypted data.
+
+SaffronCore does not flash firmware or rearrange UEFI BootOrder. Existing
+EFI loaders and fallback files are preserved. Another OS can consequently
+remain first: select SaffronCore through your existing boot manager or
+firmware file picker. A second SaffronCore installation uses a separate
+`EFI/SaffronCore-<root-UUID>/shimx64.efi` path. [Boot policy](BOOT-POLICY.md).
+
+The corrected image excludes the documented nonredistributable extracted
+b43/b43legacy firmware found in earlier ISOs. Existing users' locally
+installed firmware is not removed by OTA. Some old wireless adapters need
+optional firmware obtained separately. [Firmware details](FIRMWARE-DISTRIBUTION.md).
+
+## Evidence and limitations
+
+[Verification results](VERIFICATION-1.4.0.md) distinguish measured checks
+from hardware coverage. Physical Acer firmware access, suspend, Wi-Fi,
+fingerprint readers and every dual-boot layout cannot be guaranteed by VM
+tests. Stable is a release designation, not a promise of perfect security
+or universal compatibility. Use at your own risk, with backups; see the
+[risk notice](../RISK-NOTICE.txt).
+
+[Artwork and licensing review](ARTWORK-AND-ICONS.md) ·
+[Typography](TYPOGRAPHY.md) · [Security defaults](SECURITY.md) ·
+[Corresponding source](CORRESPONDING-SOURCE.md).

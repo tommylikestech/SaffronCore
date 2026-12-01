@@ -24,6 +24,9 @@ if os.geteuid() != 0:
     parser.error('Root is required for squashfs extraction and chroot package installation')
 source = Path(__file__).resolve().parents[1]
 version=(source/'VERSION').read_text().strip()
+channel=(source/'CHANNEL').read_text().strip()
+if channel not in ('stable', 'testing'):
+    parser.error('CHANNEL must be stable or testing')
 work = args.workdir.resolve()
 if str(work).startswith('/mnt/') or (work.exists() and any(work.iterdir()) and not args.reuse_work_tree):
     parser.error('Use an empty directory on a Linux filesystem')
@@ -92,7 +95,7 @@ removed = []
 # This identifies the refreshed media, not the original Debian snapshot.
 media_info = binary / '.disk/info'
 if media_info.is_file():
-    media_info.write_text(f'SaffronCore {version} (Testing) - Debian trixie amd64 live\n')
+    media_info.write_text(f'SaffronCore {version} ({channel.title()}) - Debian trixie amd64 live\n')
 legacy_notice = binary / 'SAFFRON.txt'
 if legacy_notice.exists():
     legacy_notice.rename(binary / 'SAFFRONCORE.txt')

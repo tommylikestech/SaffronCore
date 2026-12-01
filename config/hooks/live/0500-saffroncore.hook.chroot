@@ -18,7 +18,11 @@ p.write_text('backend: apt\nupdate_db: false\noperations:\n  - remove:\n      - 
 p = Path('/etc/calamares/modules/welcome.conf')
 p.write_text('showSupportUrl: false\nshowKnownIssuesUrl: false\nshowReleaseNotesUrl: false\nrequirements:\n  requiredStorage: 25\n  requiredRam: 3.0\n  check: [storage, ram, power, root]\n  required: [storage, ram, root]\n')
 p = Path('/etc/calamares/modules/partition.conf')
-p.write_text('efi:\n  mountPoint: /boot/efi\n  recommendedSize: 512MiB\n  minimumSize: 300MiB\n  label: SAFFRONCORE_EFI\nuserSwapChoices: [small, none]\ninitialSwapChoice: small\ninitialPartitioningChoice: none\ndefaultFileSystemType: ext4\n')
+p.write_text('efi:\n  mountPoint: /boot/efi\n  recommendedSize: 512MiB\n  minimumSize: 64MiB\n  label: SAFFRONCORE_EFI\nuserSwapChoices: [small, none]\ninitialSwapChoice: small\ninitialPartitioningChoice: none\ndefaultFileSystemType: ext4\n')
+# Permit passphrases without requiring arbitrary character classes.
+p = Path('/etc/calamares/modules/users.conf')
+s = p.read_text().replace('minLength: -1', 'minLength: 10').replace('minlen=0', 'minlen=10')
+p.write_text(s)
 # Debian's installer disables screen locking through a packaged override. Its
 # removal on installation restores the standard schema; dconf stays unlocked.
 p = Path('/usr/share/applications/calamares-install-debian.desktop')
@@ -39,12 +43,21 @@ version=$(cat /usr/share/saffroncore/version)
 printf 'SaffronCore %s \\n \\l\n' "$version" > /etc/issue
 printf 'SaffronCore %s\n' "$version" > /etc/issue.net
 mkdir -p /etc/default/grub.d
-printf 'GRUB_DISTRIBUTOR="SaffronCore"\nGRUB_TIMEOUT_STYLE=menu\nGRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX_DEFAULT="quiet splash"\nGRUB_BACKGROUND="/usr/share/backgrounds/saffroncore/boot.png"\nGRUB_COLOR_NORMAL="light-gray/black"\nGRUB_COLOR_HIGHLIGHT="white/dark-gray"\n' > /etc/default/grub.d/saffroncore.cfg
+cat > /etc/default/grub.d/saffroncore.cfg <<'GRUB_DEFAULTS'
+# Keep an installation-specific loader ID, regardless of fragment load order.
+GRUB_DISTRIBUTOR="${GRUB_DISTRIBUTOR:-SaffronCore}"
+GRUB_TIMEOUT_STYLE=menu
+GRUB_TIMEOUT=5
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_BACKGROUND="/usr/share/backgrounds/saffroncore/boot.png"
+GRUB_COLOR_NORMAL="light-gray/black"
+GRUB_COLOR_HIGHLIGHT="white/dark-gray"
+GRUB_DEFAULTS
 # thermald already performs an Intel CPU check; this explicit condition keeps
 # unsupported AMD hosts quiet without replacing kernel power management.
 mkdir -p /etc/systemd/system/thermald.service.d
 printf '[Unit]\nConditionVirtualization=false\n[Service]\nExecCondition=/usr/bin/grep -q GenuineIntel /proc/cpuinfo\n' > /etc/systemd/system/thermald.service.d/saffroncore.conf
-systemctl enable NetworkManager.service gdm3.service fstrim.timer power-profiles-daemon.service
+systemctl enable NetworkManager.service gdm3.service fstrim.timer power-profiles-daemon.service apparmor.service apt-daily.timer apt-daily-upgrade.timer saffroncore-security-init.service
 printf '/usr/sbin/gdm3\n' > /etc/X11/default-display-manager
 ln -sf /usr/lib/systemd/system/gdm.service /etc/systemd/system/display-manager.service
 systemctl set-default graphical.target

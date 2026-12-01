@@ -1,69 +1,72 @@
-# SaffronCore screenshots
+# SaffronCore 1.4.0 screenshots
 
-Actual captures from installed GNOME/Wayland test desktops at 1280 × 800. Desktop, Home, Ask and search-settings images were captured from a fresh [1.3.1 ISO installation](ISO-1.3.1.md). Other images below show unchanged controls from 1.3.0 and are identified by their image filenames. The account and media shown are disposable test fixtures. [Update to 1.3.1](VERSION-1.3.1.md).
+Actual captures from an installed GNOME/Wayland 1.4.0 test desktop at
+1280 × 800. The accounts and media are disposable test fixtures. These
+are running applications, not design mockups. [Get 1.4.0](VERSION-1.4.0.md).
 
-## Desktop
+## Desktop and customization
 
-Orbit, removable widgets, a compact Productivity Bar and one bottom taskbar.
+The original rounded icons, Orbit wallpaper, removable widgets and one taskbar.
 
-![SaffronCore 1.3.1 desktop](screenshots/1.3.1-desktop.png)
+![SaffronCore desktop](screenshots/1.4.0-desktop.png)
 
-Paper with widgets hidden; the OTA test retained this user's chosen layout.
+Home is the customization center, pinned to the taskbar by default.
 
-![Minimal Paper desktop](screenshots/1.3.0-desktop-minimal.png)
+![Home](screenshots/1.4.0-home.png)
 
-## Home is customization
+![Appearance](screenshots/1.4.0-appearance.png)
 
-Home is pinned once on upgrade and leads with the desktop's customization controls.
+Inter is the new default. Interface, reading and code fonts remain adjustable.
 
-![Home customization hub in 1.3.1](screenshots/1.3.1-home.png)
+![Typography](screenshots/1.4.0-typography.png)
 
-![Appearance scenes and effects](screenshots/1.3.0-appearance.png)
+![Removable widgets](screenshots/1.4.0-widgets.png)
 
-![Accent color, clock, date, calendar and menu options](screenshots/1.3.0-appearance-details.png)
+![Taskbar layout and pinned-app ordering](screenshots/1.4.0-taskbar.png)
 
-![Individual widgets and their position](screenshots/1.3.0-widgets.png)
+![Productivity Bar visibility and Focus settings](screenshots/1.4.0-productivity-settings.png)
 
-![Taskbar appearance and pinned-app ordering](screenshots/1.3.0-taskbar.png)
+## Search
 
-![Productivity Bar visibility, position and Focus duration](screenshots/1.3.0-productivity-settings.png)
+Super+K searches local apps, filenames and settings. Typing sends no web request;
+an explicit Web search opens the ordinary search page in your browser.
 
-![Independent file and browser web search preferences in 1.3.1](screenshots/1.3.1-search-settings.png)
+![Ask SaffronCore](screenshots/1.4.0-ask.png)
 
-## Ask SaffronCore
+![Independent file and browser-search preferences](screenshots/1.4.0-search-settings.png)
 
-Super+K opens a small search window. Local typing sends no web request.
+## Media and desktop controls
 
-![Minimal Ask window in 1.3.1 with explicit browser search](screenshots/1.3.1-ask.png)
+Click a track to expand playback controls. Supported actions depend on the player.
 
-![Filename results from the preserved test documents](screenshots/1.3.0-search-files.png)
+![Expanded media controls](screenshots/1.4.0-media.png)
 
-Explicit Web searches open the ordinary Bing search page in the default browser. Version 1.3.1 does not fetch, parse or display inline search-engine results.
+![Control center](screenshots/1.4.0-control-center.png)
 
-## Media, control center and calendar
+![Calendar and notifications](screenshots/1.4.0-calendar.png)
 
-Click the track to expand playback controls. The media fixture confirmed previous, play/pause and next requests; supported actions depend on the player.
+![App library](screenshots/1.4.0-app-library.png)
 
-![Expanded media controls](screenshots/1.3.0-media.png)
+![Multitasking with one taskbar](screenshots/1.4.0-overview.png)
 
-![SaffronCore control center](screenshots/1.3.0-control-center.png)
+The frosted lock screen uses the account's name and GNOME authentication.
 
-![Calendar and notifications](screenshots/1.3.0-calendar.png)
+![Personalized password prompt](screenshots/1.4.0-sign-in.png)
 
-## Updates
+## Updates and security
 
-System and Package updates have separate tabs. A current system offers no installation or restart action. Package installation is offered only after checking finds available upgrades.
+System and Package updates have separate checks. Neither page installs or
+restarts merely because it is opened. USB/local updates remain available.
 
-![System updates after checking](screenshots/1.3.0-system-updates.png)
+![System updates](screenshots/1.4.0-system-updates.png)
 
-![Package updates before checking](screenshots/1.3.0-package-updates.png)
+![Package updates](screenshots/1.4.0-package-updates.png)
 
-## Apps, multitasking and sign-in
+Home reports the current machine's security state. This example uses an
+encrypted installation with Secure Boot; those depend on installation choices.
 
-![App library](screenshots/1.3.0-app-library.png)
+![Security status](screenshots/1.4.0-security.png)
 
-![Multitasking with one taskbar](screenshots/1.3.0-overview.png)
-
-![Frosted clock and personalized password prompt](screenshots/1.3.0-sign-in.png)
-
-[Verification and limits](VERIFICATION-1.3.0.md) · [Historical 1.1 gallery](SCREENSHOTS-1.1.md). Historical release screenshots retain their original versions.
+[Verification and limits](VERIFICATION-1.4.0.md) ·
+[Historical 1.1 gallery](SCREENSHOTS-1.1.md). Historical release images retain
+their original filenames and versions.

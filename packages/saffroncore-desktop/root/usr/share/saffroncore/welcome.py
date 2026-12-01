@@ -13,6 +13,7 @@ from hardware import snapshot
 
 DATA = Path('/usr/share/saffroncore')
 VERSION = (DATA / 'version').read_text().strip()
+CHANNEL = (DATA / 'channel').read_text().strip()
 
 
 def label(text, style=None, wrap=False, xalign=0):
@@ -131,9 +132,11 @@ class SaffronCore(Adw.Application):
                  ('taskbar', 'Taskbar', 'view-grid-symbolic', self.taskbar),
                  ('productivity', 'Productivity Bar', 'audio-x-generic-symbolic', self.productivity),
                  ('search', 'Search', 'system-search-symbolic', self.search_preferences),
+                 ('security', 'Security', 'security-high-symbolic', self.security),
                  ('hardware', 'System', 'computer-symbolic', self.hardware),
                  ('shortcuts', 'Shortcuts', 'input-keyboard-symbolic', self.shortcuts)]
         self.rows = {}
+        self._pages = {}
         for key, name, glyph, create in pages:
             row = Gtk.ListBoxRow()
             line = box(False, 12)
@@ -144,11 +147,9 @@ class SaffronCore(Adw.Application):
             self.nav.append(row)
             self.rows[key] = row
             scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-            content = create()
-            margins(content, 28)
-            scroll.set_child(content)
+            self._pages[key] = (scroll, create)
             self.stack.add_named(scroll, key)
-        self.nav.connect('row-selected', lambda _, row: self.stack.set_visible_child_name(row.key) if row else None)
+        self.nav.connect('row-selected', self.select_page)
         self.nav.select_row(self.rows.get(self.requested_page, self.rows['home']))
         spacer = box()
         spacer.set_vexpand(True)
@@ -156,15 +157,30 @@ class SaffronCore(Adw.Application):
         footer = box(spacing=7)
         margins(footer, 24)
         footer.append(label('VERSION ' + VERSION, 'eyebrow'))
-        footer.append(label('TESTING', 'footer'))
+        footer.append(label(CHANNEL.upper(), 'footer'))
         footer.append(label('Intel + AMD · x86-64', 'footer'))
         footer.append(label('Built on Debian 13', 'footer'))
-        footer.append(label('Experimental · use at your own risk', 'footer'))
+        footer.append(label('Keep your system up to date', 'footer'))
         sidebar.append(footer)
         self._interface = settings('org.gnome.desktop.interface')
         self._look_id = self._interface.connect('changed::color-scheme', lambda *_: self.apply_app_look())
         self.apply_app_look()
         self.window.present()
+
+    def select_page(self, _, row):
+        if row is None:
+            return
+        scroll, create = self._pages[row.key]
+        if scroll.get_child() is None:
+            content = create()
+            margins(content, 28)
+            scroll.set_child(content)
+        self.stack.set_visible_child_name(row.key)
+        if self._focus_timer:
+            GLib.Source.remove(self._focus_timer)
+            self._focus_timer = 0
+        if row.key == 'home':
+            self.update_focus()
 
     def apply_app_look(self):
         light = self._interface.get_string('color-scheme') != 'prefer-dark'
@@ -246,18 +262,24 @@ class SaffronCore(Adw.Application):
         focus.append(self.focus_counter)
         self.focus_button = self.button('Start focus', lambda: self.shell_action('ToggleFocus'))
         focus.append(self.focus_button);page.append(focus)
-        self._focus_timer = GLib.timeout_add_seconds(1, self.update_focus)
-        self.update_focus()
+        for key in ('focus-until', 'focus-duration'):
+            ident = self._focus_settings.connect('changed::' + key, lambda *_: self.update_focus())
+            self._setting_connections.append((self._focus_settings, ident))
         return page
 
 
     def update_focus(self):
+        if self._focus_timer:
+            GLib.Source.remove(self._focus_timer)
+            self._focus_timer = 0
         until = self._focus_settings.get_int64('focus-until') if self._focus_settings else 0
         seconds = max(0, until - GLib.get_real_time() // 1000000)
         duration = self._focus_settings.get_int('focus-duration')
         self.focus_counter.set_text(f'{seconds // 60:02d}:{seconds % 60:02d}' if seconds else f'{duration}:00')
         self.focus_button.set_label('End focus' if seconds else 'Start focus')
-        return True
+        if seconds and self.stack.get_visible_child_name() == 'home':
+            self._focus_timer = GLib.timeout_add_seconds(1, self.update_focus)
+        return False
 
     def switch_row(self, title, subtitle, active, callback):
         row = box(False, 20)
@@ -303,6 +325,13 @@ class SaffronCore(Adw.Application):
         toggles.append(Gtk.Separator())
         toggles.append(self.switch_row('Animations', 'Transitions when opening apps and moving between workspaces.', interface.get_boolean('enable-animations'), lambda enabled: interface.set_boolean('enable-animations', enabled)))
         page.append(toggles)
+        typography = box(spacing=18, style='card')
+        typography.append(label('Typography', 'section-title'))
+        typography.append(label('Clear, comfortable text across your desktop. Apps with their own font settings may use those instead.', 'subtitle', True))
+        for key, title in [('font-name', 'Interface'), ('document-font-name', 'Reading'), ('monospace-font-name', 'Code and terminal')]:
+            typography.append(self.font_preference(interface, key, title))
+        typography.append(self.button('Restore SaffronCore fonts', lambda: self.restore_fonts(interface)))
+        page.append(typography)
         detail = box(spacing=18, style='card')
         detail.append(self.preference_choice(interface, 'accent-color', 'Accent color', 'Used by supported apps and SaffronCore controls.', [(v, v.title()) for v in ['blue','teal','green','yellow','orange','red','pink','purple','slate']]))
         detail.append(self.preference_choice(interface, 'clock-format', 'Clock format', 'Taskbar and desktop clocks.', [('24h','24-hour'),('12h','12-hour')]))
@@ -317,6 +346,32 @@ class SaffronCore(Adw.Application):
         page.append(actions)
         page.append(label('Glass applies to the GNOME shell. App windows keep their native, readable surfaces.', 'caption', True))
         return page
+
+    def font_preference(self, source, key, title):
+        row = box(False, 18)
+        name = label(title, 'card-heading')
+        name.set_hexpand(True)
+        row.append(name)
+        chooser = Gtk.FontDialogButton(dialog=Gtk.FontDialog(title=title + ' font'))
+        chooser.set_valign(Gtk.Align.CENTER)
+        chooser.set_font_desc(Pango.FontDescription.from_string(source.get_string(key)))
+        chooser.set_use_font(False)
+        chooser.set_use_size(False)
+        def changed(widget, _):
+            value = widget.get_font_desc().to_string()
+            if value != source.get_string(key):
+                source.set_string(key, value)
+        chooser.connect('notify::font-desc', changed)
+        ident = source.connect('changed::' + key, lambda *_: chooser.set_font_desc(Pango.FontDescription.from_string(source.get_string(key))))
+        self._setting_connections.append((source, ident))
+        row.append(chooser)
+        return row
+
+    def restore_fonts(self, interface):
+        for key, value in [('font-name', 'Inter 11'), ('document-font-name', 'Inter 11'), ('monospace-font-name', 'Monospace 10')]:
+            interface.set_string(key, value)
+        settings('org.gnome.desktop.wm.preferences').set_string('titlebar-font', 'Inter Semi-Bold 11')
+        self.notify('SaffronCore fonts restored')
 
     def preference_switch(self, source, key, title, subtitle):
         row = self.switch_row(title, subtitle, source.get_boolean(key), lambda value: source.set_boolean(key, value))
@@ -390,9 +445,36 @@ class SaffronCore(Adw.Application):
         group.append(Gtk.Separator())
         group.append(self.preference_switch(source, 'search-web', 'Web search in browser', 'Submitted web queries open Bing in your browser. Local searches stay on this device.'))
         page.append(group)
-        page.append(label('Super + K opens search. Enter opens the selected local result; choose Web or use Alt + Enter to search online. Select a web result to open it in your browser.', 'subtitle', True))
+        page.append(label('Super + K opens search. Enter opens the selected local result; choose Web or use Alt + Enter to search in your browser.', 'subtitle', True))
         page.append(self.button('Open Ask SaffronCore', lambda: self.launch(['saffroncore-compass'])))
         return page
+
+    def security(self):
+        page = self.heading('Security', 'Protection status from this computer. Keep Debian packages and SaffronCore up to date.')
+        self.security_content = box(spacing=16, style='card')
+        self.security_content.append(label('Reading security status…', 'subtitle'))
+        page.append(self.security_content)
+        page.append(self.button('Check package updates', lambda: self.launch(['saffroncore-system-update', '--packages'])))
+        page.append(self.button('Security and firewall guide', lambda: Gio.AppInfo.launch_default_for_uri('file:///usr/share/doc/saffroncore-desktop/SECURITY.md', None)))
+        def collect():
+            from security_status import snapshot as security_snapshot
+            try:
+                facts = security_snapshot()
+            except Exception:
+                facts = [('Status unavailable', 'Open the security guide or try again after restarting.')]
+            GLib.idle_add(self.show_security, facts)
+        threading.Thread(target=collect, daemon=True).start()
+        return page
+
+    def show_security(self, facts):
+        while child := self.security_content.get_first_child():
+            self.security_content.remove(child)
+        for title, text in facts:
+            item = box(spacing=5)
+            item.append(label(title, 'card-heading'))
+            item.append(label(text, 'subtitle', True))
+            self.security_content.append(item)
+        return False
 
     def taskbar(self):
         page = self.heading('Taskbar', 'Drag pinned apps to rearrange them. Right-click an app to pin, unpin or move it.')

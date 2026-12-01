@@ -1,0 +1,16 @@
+# This transaction changes only SaffronCore's table, never another firewall.
+add table inet saffroncore
+flush table inet saffroncore
+table inet saffroncore {
+    chain input {
+        type filter hook input priority 10; policy drop;
+        iifname "lo" accept
+        ct state invalid drop
+        ct state established,related accept
+        meta l4proto { icmp, ipv6-icmp } accept
+        udp sport 67 udp dport 68 accept
+        udp sport 547 udp dport 546 accept
+        ip daddr 224.0.0.251 udp dport 5353 accept
+        ip6 daddr ff02::fb udp dport 5353 accept
+    }
+}

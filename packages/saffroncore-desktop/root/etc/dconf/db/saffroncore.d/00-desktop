@@ -1,7 +1,7 @@
 [org/gnome/desktop/interface]
 color-scheme='default'
 accent-color='orange'
-font-name='Inter 10'
+font-name='Inter 11'
 document-font-name='Inter 11'
 monospace-font-name='Monospace 10'
 icon-theme='SaffronCore'
@@ -26,7 +26,7 @@ lock-enabled=true
 
 [org/gnome/desktop/wm/preferences]
 button-layout=':minimize,maximize,close'
-titlebar-font='Inter Bold 10'
+titlebar-font='Inter Semi-Bold 11'
 
 [org/gnome/desktop/peripherals/touchpad]
 tap-to-click=true

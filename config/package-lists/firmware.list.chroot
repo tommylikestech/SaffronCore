@@ -1,0 +1,33 @@
+# Explicit Debian-packaged redistributable firmware. Do not automatically add
+# contrib firmware installers which download separately licensed binary files.
+atmel-firmware
+bluez-firmware
+dahdi-firmware-nonfree
+indi-dsi
+# Keep the free extraction utility; no separately downloaded firmware is bundled.
+b43-fwcutter
+fxload
+wget
+firmware-ast
+firmware-ath9k-htc
+firmware-bnx2
+firmware-bnx2x
+firmware-brcm80211
+firmware-carl9170
+firmware-cavium
+firmware-cirrus
+firmware-intel-misc
+firmware-libertas
+firmware-linux
+firmware-linux-free
+firmware-linux-nonfree
+firmware-marvell-prestera
+firmware-mediatek
+firmware-misc-nonfree
+firmware-myricom
+firmware-netronome
+firmware-netxen
+firmware-nvidia-graphics
+firmware-qlogic
+firmware-siano
+firmware-zd1211

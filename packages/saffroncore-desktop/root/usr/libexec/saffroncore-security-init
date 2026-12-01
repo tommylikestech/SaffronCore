@@ -1,0 +1,63 @@
+#!/usr/bin/python3 -I
+"""Set a first-boot firewall default without replacing an administrator's policy."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+
+os.environ.clear()
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C', HOME='/root')
+state = Path('/var/lib/saffroncore/security/firewall-default.json')
+
+
+def command(args):
+    return subprocess.run(args, capture_output=True, text=True, timeout=20)
+
+
+def choose_default():
+    if not Path('/usr/sbin/nft').exists():
+        return 'not-configured', 'nftables is not installed; use System Update to repair dependencies.'
+    for unit in ('ufw.service', 'firewalld.service', 'nftables.service'):
+        if command(['systemctl', 'is-active', '--quiet', unit]).returncode == 0:
+            return 'existing-policy', 'An existing firewall service was preserved.'
+    rules = command(['nft', '-j', 'list', 'ruleset'])
+    if rules.returncode:
+        raise RuntimeError('Could not inspect the existing firewall; no rules were changed.')
+    if any('table' in item and item['table'].get('name') != 'saffroncore' for item in json.loads(rules.stdout)['nftables']):
+        return 'existing-policy', 'Existing nftables tables were preserved.'
+    listeners = command(['ss', '-H', '-lntup'])
+    if listeners.returncode:
+        raise RuntimeError('Could not inspect listening services; no rules were changed.')
+    for line in listeners.stdout.splitlines():
+        fields = line.split()
+        if len(fields) < 6:
+            raise RuntimeError('Unexpected socket report; no rules were changed.')
+        protocol, address = fields[0], fields[4]
+        host, _, port = address.rpartition(':')
+        host = host.strip('[]').split('%', 1)[0]
+        if host == '::1' or host.startswith('127.'):
+            continue
+        if protocol == 'udp' and port in ('68', '546', '5353', '5355'):
+            continue
+        # Avahi binds ephemeral UDP sockets for replies to outbound discovery.
+        # Verify the executable rather than trusting a process's display name.
+        if protocol == 'udp':
+            owners = re.findall(r'pid=(\d+)', line)
+            if owners and all(Path('/proc/' + pid + '/exe').resolve() == Path('/usr/sbin/avahi-daemon') for pid in owners):
+                continue
+        return 'existing-services', 'A listening network service was preserved. Review the firewall instructions in Home → Security.'
+    result = command(['systemctl', 'enable', '--now', 'saffroncore-firewall.service'])
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or 'Could not enable the firewall.')
+    return 'enabled', 'Incoming connections are filtered; established connections and local discovery remain available.'
+
+
+if os.geteuid() != 0:
+    raise SystemExit('Administrator privileges are required.')
+if not state.exists():
+    outcome, explanation = choose_default()
+    state.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+    state.write_text(json.dumps({'initial_default': outcome, 'explanation': explanation}, indent=2) + '\n')
+    state.chmod(0o644)
+    print(explanation)

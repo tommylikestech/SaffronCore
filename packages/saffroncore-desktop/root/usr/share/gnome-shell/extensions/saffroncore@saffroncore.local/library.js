@@ -7,12 +7,14 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import {rankMatches} from './search.js';
+import {animateIn} from './motion.js';
 
 export const Library = GObject.registerClass(class Library extends ModalDialog.ModalDialog {
     _init(ask) {
         super._init({styleClass: 'saffroncore-library', destroyOnClose: false});
         this._ask = ask;
         this._page = 0;
+        this._appsDirty = true;
         const top = new St.BoxLayout({style_class: 'library-top'});
         const title = new St.BoxLayout({vertical: true, x_expand: true});
         title.add_child(new St.Label({text: 'SAFFRONCORE', style_class: 'library-eyebrow'}));
@@ -56,11 +58,21 @@ export const Library = GObject.registerClass(class Library extends ModalDialog.M
             }
             return Clutter.EVENT_PROPAGATE;
         });
-        this._installedId = Shell.AppSystem.get_default().connect('installed-changed', () => this._loadApps());
-        this.connect('destroy', () => Shell.AppSystem.get_default().disconnect(this._installedId));
+        this._installedId = Shell.AppSystem.get_default().connect('installed-changed', () => {
+            this._appsDirty = true;
+            this._gridKey = null;
+            if (this.visible) this._loadApps();
+        });
+        this._favorites = AppFavorites.getAppFavorites();
+        this._favoritesId = this._favorites.connect('changed', () => { this._appsDirty = true; });
+        this.connect('destroy', () => {
+            Shell.AppSystem.get_default().disconnect(this._installedId);
+            this._favorites.disconnect(this._favoritesId);
+        });
     }
 
     _loadApps() {
+        this._appsDirty = false;
         const system = Shell.AppSystem.get_default();
         const favorites = AppFavorites.getAppFavorites().getFavorites().map(app => app.get_id());
         this._apps = system.get_installed().filter(info => info.should_show())
@@ -81,13 +93,16 @@ export const Library = GObject.registerClass(class Library extends ModalDialog.M
         this.dialogLayout.set_style(`width: ${this._columns * 112 + 72}px;`);
         this._page = 0;
         this._entry.set_text('');
-        this._loadApps();
+        if (this._appsDirty) this._loadApps();
+        else this._render();
         this.open(global.get_current_time());
     }
 
     _turn(delta) {
+        const previous = this._page;
         this._page = Math.max(0, Math.min(this._pages - 1, this._page + delta));
         this._render();
+        if (previous !== this._page) animateIn(this._grid, {x: delta * 12, y: 0, duration: 140});
     }
 
     _render() {
@@ -97,9 +112,21 @@ export const Library = GObject.registerClass(class Library extends ModalDialog.M
         const perPage = this._columns * this._rows;
         this._pages = Math.max(1, Math.ceil(this._matches.length / perPage));
         this._page = Math.min(this._page, this._pages - 1);
+        this._pageLabel.text = `${this._page + 1} / ${this._pages}`;
+        this._previous.reactive = this._page > 0;
+        this._next.reactive = this._page < this._pages - 1;
+        this._previous.opacity = this._previous.reactive ? 255 : 70;
+        this._next.opacity = this._next.reactive ? 255 : 70;
+        const visible = this._matches.slice(this._page * perPage, (this._page + 1) * perPage);
+        const key = JSON.stringify([this._columns, this._rows, visible.map(item => item.app.get_id())]);
+        if (this._gridKey === key) return;
+        this._gridKey = key;
+        this._grid.remove_all_transitions();
+        this._grid.opacity = 255;
+        this._grid.translation_x = this._grid.translation_y = 0;
         this._grid.destroy_all_children();
         this._grid.set_height(this._rows * 106);
-        this._matches.slice(this._page * perPage, (this._page + 1) * perPage).forEach((item, index) => {
+        visible.forEach((item, index) => {
             const button = new St.Button({style_class: 'library-app', can_focus: true,
                 accessible_name: item.title, width: 112, height: 106});
             const tile = new St.BoxLayout({vertical: true, style_class: 'library-app-content', x_align: Clutter.ActorAlign.CENTER});
@@ -113,11 +140,6 @@ export const Library = GObject.registerClass(class Library extends ModalDialog.M
         });
         if (!this._matches.length)
             this._grid.layout_manager.attach(new St.Label({text: 'No matching apps. Try another name.', style_class: 'library-empty'}), 0, 0, this._columns, 1);
-        this._pageLabel.text = `${this._page + 1} / ${this._pages}`;
-        this._previous.reactive = this._page > 0;
-        this._next.reactive = this._page < this._pages - 1;
-        this._previous.opacity = this._previous.reactive ? 255 : 70;
-        this._next.opacity = this._next.reactive ? 255 : 70;
     }
 
     _activate(item) {

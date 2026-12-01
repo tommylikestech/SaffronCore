@@ -1,0 +1,17 @@
+[Unit]
+Description=Set up SaffronCore security defaults once
+After=network.target
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/saffroncore/security/firewall-default.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/saffroncore-security-init
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

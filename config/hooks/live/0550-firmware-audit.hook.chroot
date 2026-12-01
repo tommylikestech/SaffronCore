@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+# These installers extract firmware that Debian does not redistribute. The
+# public image uses explicit redistributable firmware packages instead. The
+# two legacy packages requiring recipient agreement remain optional via APT.
+for package in firmware-b43-installer firmware-b43legacy-installer firmware-ipw2x00 firmware-ivtv; do
+    status=$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true)
+    if [ "$status" = installed ]; then
+        echo "Refusing public image with $package" >&2
+        exit 1
+    fi
+done
+for directory in /usr/lib/firmware/b43 /usr/lib/firmware/b43legacy; do
+    if [ -d "$directory" ] && [ -n "$(find "$directory" -type f -print -quit)" ]; then
+        echo "Refusing public image with extracted firmware in $directory" >&2
+        exit 1
+    fi
+done

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 -I
 """Reset one local human account interactively, without handling its password."""
 import os
 from pathlib import Path
@@ -6,7 +6,8 @@ import pwd
 import subprocess
 import sys
 
-os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C')
+os.environ.clear()
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C', HOME='/root')
 if os.geteuid() != 0:
     sys.exit('Run: sudo saffroncore-account-repair YOUR_USERNAME')
 if len(sys.argv) != 2 or sys.argv[1].startswith('-'):

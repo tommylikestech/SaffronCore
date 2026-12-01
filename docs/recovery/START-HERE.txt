@@ -1,21 +1,21 @@
-SAFFRONCORE 1.3.1 (TESTING) — IN-PLACE UPDATE
+SAFFRONCORE 1.4.0 (STABLE) — IN-PLACE UPDATE
 
-Use at your own risk. Experimental; no warranty. Back up first.
+Use at your own risk; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
 data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
-OTA updates are experimental and may not work; USB is recommended.
+OTA updates may not work on every setup; USB/local updates are recommended.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the entire SaffronCore 1.3.1 desktop payload.
+needed. It includes the entire SaffronCore 1.4.0 desktop payload.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_1.3.1_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_1.4.0_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.3.1_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.4.0_all.deb
 
 3. Open "SaffronCore System Update" → System updates → Check for updates.
    Choose Prepare update for the newer local payload and authenticate. An
@@ -71,9 +71,9 @@ is requested. Open the app to read its saved log. Configuration backups are
 under /var/backups/saffroncore/. These are not full disk snapshots; package
 installation is not an atomic filesystem rollback.
 
-OTA TESTING — NO REINSTALL
+OTA UPDATES — NO REINSTALL
 
-On 1.3.1, open System updates, select Testing under Update channel and source,
+Open System updates, select Stable under Update channel and source,
 leave the token empty, and Check for updates. Download & prepare appears only
 if a newer release exists. Save work and choose Restart & install when ready.
 The app reads signed releases.txt over HTTPS; it never uses GitHub's API.
@@ -97,5 +97,10 @@ Widgets, Productivity Bar and Search settings. Super+K finds apps, filenames,
 settings and explicitly requested web searches in your browser. Click a playing track
 in the Productivity Bar to expand playback controls.
 
-The product and both packages now use 1.3.1. Future patches use 1.3.2, 1.3.3,
+The product and both packages now use 1.4.0. Future patches use 1.4.1, 1.4.2,
 and so on. Historical version numbers are retained for upgrade compatibility.
+
+Opening a .deb in Files starts SaffronCore Package Installer. Review the
+package, choose Install, and authenticate. Only install trusted packages.
+Home → Appearance → Typography lets you choose your fonts. Home → Security
+shows the firewall, Secure Boot, AppArmor and disk-encryption status.

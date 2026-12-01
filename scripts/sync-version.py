@@ -5,6 +5,9 @@ import re,sys
 root=Path(__file__).resolve().parents[1]
 version=(root/'VERSION').read_text().strip()
 assert re.fullmatch(r'[1-9][0-9]*\.[0-9]+\.[0-9]+',version)
+channel=(root/'CHANNEL').read_text().strip()
+assert channel in ('stable', 'testing')
+label=channel.title()
 desktop=root/'packages/saffroncore-desktop'
 updates=root/'packages/saffroncore-recovery-update'
 changes={
@@ -17,18 +20,19 @@ for path,(pattern,value) in changes.items():expected[path]=re.sub(pattern,value,
 expected[root/'config/includes.chroot/etc/saffroncore-release']=expected[desktop/'root/etc/saffroncore-release']
 release=desktop/'root/usr/share/saffroncore/os-release'
 text=release.read_text()
-for key,value in [('PRETTY_NAME',f'SaffronCore {version} (Testing)'),('VERSION_ID',version),('VERSION',version+' (Testing)')]:
+for key,value in [('PRETTY_NAME',f'SaffronCore {version} ({label})'),('VERSION_ID',version),('VERSION',version+f' ({label})')]:
  text=re.sub('^'+key+'=.*$',key+'="'+value+'"',text,flags=re.M)
 expected[release]=text
 expected[desktop/'root/usr/share/saffroncore/version']=version+'\n'
+expected[desktop/'root/usr/share/saffroncore/channel']=channel+'\n'
 branding=desktop/'root/etc/calamares/branding/saffroncore/branding.desc'
 text=branding.read_text()
 for key in ('version','shortVersion','versionedName','shortVersionedName'):
- value=version if key in ('version','shortVersion') else 'SaffronCore '+version+' (Testing)'
+ value=version if key in ('version','shortVersion') else f'SaffronCore {version} ({label})'
  text=re.sub(r'(^\s*'+key+r':\s*).+$',lambda m:m[1]+'"'+value+'"',text,flags=re.M)
 expected[branding]=text
 slides=desktop/'root/etc/calamares/branding/saffroncore/show.qml'
-expected[slides]=re.sub(r'Text \{ text: "SaffronCore[^"\n]*"',lambda _: 'Text { text: "SaffronCore '+version+'\\nTesting"',slides.read_text())
+expected[slides]=re.sub(r'Text \{ text: "SaffronCore[^"\n]*"',lambda _: f'Text {{ text: "SaffronCore {version}\\n{label}"',slides.read_text())
 splash=root/'config/bootloaders/splash.svg'
 expected[splash]=re.sub(r'>VERSION [^<]+ /  INTEL \+ AMD<','>VERSION '+version+'  /  INTEL + AMD<',splash.read_text())
 for path,text in expected.items():

@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-30",
+  "reason": "Extracted b43/b43legacy firmware distribution review",
+  "evidence_source": "https://wiki.debian.org/bcm43xx",
+  "images": [
+    {
+      "tag": "v1.3.1",
+      "asset": "saffroncore-1.3.1-amd64.iso",
+      "asset_id": "RA_kwDOWAZ-Hs4wU772",
+      "url": "https://github.com/tommylikestech/SaffronCore/releases/download/v1.3.1/saffroncore-1.3.1-amd64.iso",
+      "iso_sha256": "0ec4598ec3886d7f05f64d0696b7fa3e45ab13fc6868407b3dad6db843ede615",
+      "firmware": [
+        {
+          "path": "usr/lib/firmware/b43/ucode5.fw",
+          "bytes": 21048,
+          "sha256": "6fcbba7662f8ad76acb8c343875fb5dea5182a4bb820a57f6e7e305def5a3b11"
+        },
+        {
+          "path": "usr/lib/firmware/b43legacy/ucode5.fw",
+          "bytes": 22280,
+          "sha256": "e0d8cb68c4152284e027ea24b663049e0925d8e2db62a702e6a0eb8e3dec4ebf"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0-first-release",
+      "asset": "saffroncore-version-1-first-release-amd64.iso",
+      "asset_id": "RA_kwDOWAZ-Hs4wSI2M",
+      "url": "https://github.com/tommylikestech/SaffronCore/releases/download/v1.0-first-release/saffroncore-version-1-first-release-amd64.iso",
+      "iso_sha256": "77a72ef7d8afd3c6feeb03e610dfe2b67311bbd6e428ccf009883197c09e0005",
+      "firmware": [
+        {
+          "path": "usr/lib/firmware/b43/ucode5.fw",
+          "bytes": 21048,
+          "sha256": "6fcbba7662f8ad76acb8c343875fb5dea5182a4bb820a57f6e7e305def5a3b11"
+        },
+        {
+          "path": "usr/lib/firmware/b43legacy/ucode5.fw",
+          "bytes": 22280,
+          "sha256": "e0d8cb68c4152284e027ea24b663049e0925d8e2db62a702e6a0eb8e3dec4ebf"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.1",
+      "asset": "saffron-one-generic-amd64.iso",
+      "asset_id": "RA_kwDOWAZ-Hs4wP8k_",
+      "url": "https://github.com/tommylikestech/SaffronCore/releases/download/v1.0.1/saffron-one-generic-amd64.iso",
+      "iso_sha256": "f32a2510998ea2bdf4ae8d9456646e277b5813749f9ff752a5712f9b11efa77d",
+      "firmware": [
+        {
+          "path": "usr/lib/firmware/b43/ucode5.fw",
+          "bytes": 21048,
+          "sha256": "6fcbba7662f8ad76acb8c343875fb5dea5182a4bb820a57f6e7e305def5a3b11"
+        },
+        {
+          "path": "usr/lib/firmware/b43legacy/ucode5.fw",
+          "bytes": 22280,
+          "sha256": "e0d8cb68c4152284e027ea24b663049e0925d8e2db62a702e6a0eb8e3dec4ebf"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0",
+      "asset": "saffron-one-generic-amd64.iso",
+      "asset_id": "RA_kwDOWAZ-Hs4wOmmF",
+      "url": "https://github.com/tommylikestech/SaffronCore/releases/download/v1.0/saffron-one-generic-amd64.iso",
+      "iso_sha256": "857930174169948e33dbf1b8a8c3fc07d7332207bbbea735be659e4c6f2a3548",
+      "firmware": [
+        {
+          "path": "usr/lib/firmware/b43/ucode5.fw",
+          "bytes": 21048,
+          "sha256": "6fcbba7662f8ad76acb8c343875fb5dea5182a4bb820a57f6e7e305def5a3b11"
+        },
+        {
+          "path": "usr/lib/firmware/b43legacy/ucode5.fw",
+          "bytes": 22280,
+          "sha256": "e0d8cb68c4152284e027ea24b663049e0925d8e2db62a702e6a0eb8e3dec4ebf"
+        }
+      ]
+    }
+  ]
+}

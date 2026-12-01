@@ -8,7 +8,7 @@ case "${1:-}" in
     --report) exec /usr/libexec/saffroncore-offline-update hardware ;;
     --status) exec /usr/libexec/saffroncore-offline-update status ;;
     --log) action=log ;;
-    ''|--result) exec /usr/bin/python3 /usr/share/saffroncore-recovery-update/app.py "$@" ;;
+    ''|--result|--packages|--online) exec /usr/bin/python3 /usr/share/saffroncore-recovery-update/app.py "$@" ;;
     *) echo 'Use --restart, --prepare, --cancel, --firmware, --report, --status or --log.' >&2; exit 2 ;;
 esac
 if [ "$(id -u)" = 0 ]; then

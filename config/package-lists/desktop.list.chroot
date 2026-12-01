@@ -3,6 +3,8 @@ live-boot
 live-config
 live-config-systemd
 systemd-sysv
+apparmor
+nftables
 sudo
 locales
 gnome-core
@@ -69,6 +71,7 @@ calamares
 calamares-settings-debian
 grub-pc-bin
 grub2-common
+os-prober
 grub-efi-amd64-bin
 grub-efi-amd64-signed
 shim-signed

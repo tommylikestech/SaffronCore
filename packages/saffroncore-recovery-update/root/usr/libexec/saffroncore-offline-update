@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 -I
 """Fixed-payload offline updater. Privileged operations require root/Polkit."""
 import datetime
 import fcntl
@@ -12,7 +12,12 @@ import sys
 import tempfile
 import uuid
 
-os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C')
+# Privileged operations must not inherit caller-controlled Python/APT settings.
+invocation = os.environ.get('INVOCATION_ID', '')
+os.environ.clear()
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LC_ALL='C', HOME='/root')
+if len(invocation) == 32 and all(char in '0123456789abcdef' for char in invocation):
+    os.environ['INVOCATION_ID'] = invocation
 DATA = Path('/usr/share/saffroncore-recovery-update')
 STATE = Path('/var/lib/saffroncore-offline-update')
 PENDING = STATE / 'pending'
@@ -189,8 +194,9 @@ def offline():
             marker.unlink()
     os.sync()
     STATE.mkdir(mode=0o755, parents=True, exist_ok=True)
-    with LOG.open('a') as log:
-        os.chmod(LOG, 0o600)
+    fd = os.open(LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'a') as log:
+        os.fchmod(log.fileno(), 0o600)
         os.dup2(log.fileno(), sys.stdout.fileno())
         os.dup2(log.fileno(), sys.stderr.fileno())
         try:

@@ -8,6 +8,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from migration import migrate
 migrate()
 
+# Replace the store's local-file handler once, respecting other user choices.
+handler_state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'deb-handler-1.4'
+if not handler_state.exists():
+    installer = Gio.DesktopAppInfo.new('org.saffroncore.PackageInstaller.desktop')
+    if installer:
+        for mime in ('application/vnd.debian.binary-package', 'application/x-deb'):
+            current = Gio.AppInfo.get_default_for_type(mime, False)
+            if current is None or current.get_id() in ('org.gnome.Software.desktop', 'org.gnome.Software.LocalFile.desktop', 'gnome-software-local-file-packagekit.desktop', 'gnome-software-local-file.desktop', 'org.gnome.FileRoller.desktop'):
+                installer.set_as_default_for_type(mime)
+        handler_state.parent.mkdir(parents=True, exist_ok=True)
+        handler_state.touch(mode=0o600)
+
 # Add Home once during this release migration, retaining the user's order.
 # An explicit unpin after migration is respected on subsequent logins.
 pin_state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'home-pin-1.3'

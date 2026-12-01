@@ -8,6 +8,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 import {barVisible} from './layout.js';
+import {RevealMotion, animateIn} from './motion.js';
 
 const MEDIA = `<node><interface name="org.mpris.MediaPlayer2.Player">
 <method name="PlayPause"/><method name="Next"/><method name="Previous"/>
@@ -53,6 +54,7 @@ export class ProductivityBar {
         this._showTimer = this._hideTimer = 0;
         this._chrome = new St.Bin({child: this.actor, reactive: true, track_hover: true,
             style: 'padding-top: 6px; padding-bottom: 4px;'});
+        this._motion = new RevealMotion(this._chrome);
         this._edge = new St.Widget({reactive: true, track_hover: true, accessible_name: 'Reveal Productivity Bar'});
         // Overlay only: hidden controls must not leave an empty strip above apps.
         // Own visibility, including fullscreen, so GNOME cannot re-show a
@@ -78,7 +80,7 @@ export class ProductivityBar {
             return Clutter.EVENT_STOP;
         });
         this._clock = new GnomeDesktop.WallClock();
-        this._connect(this._clock, 'notify::clock', () => this._render());
+        this._connect(this._clock, 'notify::clock', () => this.queueRender());
         this._connect(this._interface, 'changed::clock-format', () => this._render());
         this._connect(Main.layoutManager, 'monitors-changed', () => this._layout());
         this._connect(Main.sessionMode, 'updated', () => this._layout());
@@ -97,9 +99,10 @@ export class ProductivityBar {
                     if (owner) this._addPlayer(name);
                 }
                 if (!owner) {
+                    let removed = false;
                     for (const [key, item] of this._providers)
-                        if (item.owner === name) this._providers.delete(key);
-                    this.queueRender();
+                        if (item.owner === name) { this._providers.delete(key); removed = true; }
+                    if (removed) this.queueRender();
                 }
             });
         Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'ListNames',
@@ -233,8 +236,9 @@ export class ProductivityBar {
         const visible = barVisible({enabled, locked, overview: Main.overview.visible,
             autoHide: this._settings.get_boolean('productivity-auto-hide'), desktop,
             revealed: this._revealed, focused: this._focused()});
-        this._chrome.visible = visible;
-        this.actor.visible = visible;
+        this._visible = visible;
+        this._motion.setVisible(visible, locked || Main.overview.visible || !enabled);
+        if (visible) this.actor.show();
         if (!visible) this._expanded = false;
         if (visible) this._render();
     }
@@ -276,13 +280,8 @@ export class ProductivityBar {
     }
 
     _render() {
-        if (this._dead || !this.actor.visible) return;
-        const focused = this._focused() ? global.stage.get_key_focus()?.accessible_name : null;
-        this.actor.destroy_all_children();
-        const row = new St.BoxLayout({style_class: 'productivity-row', x_expand: true});
-        this.actor.add_child(row);
-        const clock = new St.Label({text: GLib.DateTime.new_now_local().format(this._interface.get_string('clock-format') === '12h' ? '%l:%M %p' : '%H:%M').trim(), style_class: 'productivity-clock', y_align: Clutter.ActorAlign.CENTER});
-        row.add_child(clock);
+        if (this._dead || !this._visible) return;
+        const time = GLib.DateTime.new_now_local().format(this._interface.get_string('clock-format') === '12h' ? '%l:%M %p' : '%H:%M').trim();
         const media = [...this._players.values()].map(item => item.proxy).filter(proxy => proxy.CanControl && (proxy.CanPlay || proxy.CanPause))
             .sort((a, b) => Number(b.PlaybackStatus === 'Playing') - Number(a.PlaybackStatus === 'Playing'));
         const items = [...media.map(proxy => ({proxy})), ...this._providers.values()];
@@ -306,10 +305,34 @@ export class ProductivityBar {
             subtitle = item.progress < 0 ? item.subtitle : `${Math.round(item.progress * 100)}% · ${item.subtitle}`;
             icon = item.icon;
         }
+        if (!item?.proxy) this._expanded = false;
+        const proxy = item?.proxy;
+        const structure = JSON.stringify([proxy?.g_name_owner ?? item?.owner ?? '', proxy?.g_name ?? item?.id ?? '',
+            !!item?.focus, icon, !!subtitle, this._expanded, items.length,
+            proxy ? [proxy.PlaybackStatus, proxy.CanPause, proxy.CanPlay, proxy.CanGoPrevious, proxy.CanGoNext] : item?.actions ?? {}]);
+        if (structure === this._structure) {
+            this._clockLabel.text = time;
+            this._heading.text = title;
+            if (subtitle) this._detail.text = subtitle;
+            if (this._expandedTitle) this._expandedTitle.text = title;
+            if (this._expandedArtist) this._expandedArtist.text = subtitle;
+            return;
+        }
+        this._structure = structure;
+        const focused = this._focused() ? global.stage.get_key_focus()?.accessible_name : null;
+        const expanding = this._expanded && !this._expandedTitle;
+        this._expandedTitle = this._expandedArtist = null;
+        this.actor.destroy_all_children();
+        const row = new St.BoxLayout({style_class: 'productivity-row', x_expand: true});
+        this.actor.add_child(row);
+        this._clockLabel = new St.Label({text: time, style_class: 'productivity-clock', y_align: Clutter.ActorAlign.CENTER});
+        row.add_child(this._clockLabel);
         row.add_child(new St.Icon({icon_name: icon, icon_size: 18, y_align: Clutter.ActorAlign.CENTER}));
         const words = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         const heading = new St.Label({text: title, style_class: 'productivity-title'});
         const detail = new St.Label({text: subtitle, style_class: 'productivity-detail'});
+        this._heading = heading;
+        this._detail = detail;
         heading.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         detail.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         words.add_child(heading);
@@ -331,9 +354,11 @@ export class ProductivityBar {
             if (this._expanded) {
                 const expanded = new St.BoxLayout({vertical: true, style_class: 'productivity-expanded'});
                 const name = new St.Label({text: title, style_class: 'productivity-expanded-title'});
+                this._expandedTitle = name;
                 name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
                 expanded.add_child(name);
                 const artist = new St.Label({text: subtitle, style_class: 'productivity-detail'});
+                this._expandedArtist = artist;
                 artist.clutter_text.ellipsize = Pango.EllipsizeMode.END;
                 expanded.add_child(artist);
                 const controls = new St.BoxLayout({style_class: 'productivity-controls', x_align: Clutter.ActorAlign.CENTER});
@@ -343,6 +368,7 @@ export class ProductivityBar {
                 controls.add_child(this._button('media-skip-forward-symbolic', 'Next track', () => this._mediaCommand(proxy, 'Next'), proxy.CanGoNext));
                 expanded.add_child(controls);
                 this.actor.add_child(expanded);
+                if (expanding) animateIn(expanded, {y: -4, duration: 130});
             }
         } else if (item?.focus) {
             row.add_child(this._button('media-playback-stop-symbolic', 'End focus', this._toggleFocus));
@@ -372,6 +398,7 @@ export class ProductivityBar {
 
     destroy() {
         this._dead = true;
+        this._motion.destroy();
         this._cancel.cancel();
         if (this._refresh) GLib.Source.remove(this._refresh);
         if (this._showTimer) GLib.Source.remove(this._showTimer);

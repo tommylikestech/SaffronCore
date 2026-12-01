@@ -1,4 +1,4 @@
-# Corresponding source for Version 1 and 1.3.1
+# Corresponding source for SaffronCore releases
 
 The [Version 1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.0-first-release) includes `SaffronCore-Version-1-Corresponding-Source-01.tar` through `-04.tar`, `binary-sources.json`, `source-files.json` and `SOURCE-SHA256SUMS` beside the binary downloads. Each tar is independently extractable; download all four for the whole ISO. They contain the exact Debian source packages, including original archives, Debian patches and `.dsc` descriptions, for 944 upstream source-package versions. They also cover the upstream package versions in the legacy `v1.0` and `v1.0.1` ISOs.
 
@@ -20,3 +20,24 @@ SaffronCore's own interpreted applications, extension, original artwork, package
 ## 1.3.1 installation image
 
 The 1.3.1 ISO retains all upstream binary package versions from Version 1. Its package manifest was compared against Version 1 and the published source mapping: only `saffroncore-desktop` and `saffroncore-recovery-update` changed, both to 1.3.1. The same four source archives linked above cover every unchanged Debian package. SaffronCore package source is tag [`v1.3.1`](https://github.com/tommylikestech/SaffronCore/tree/v1.3.1). The release also includes `iso-build.json` with the maintenance recipe revision and exact input hashes, `ISO-package-manifest.tsv`, and `ISO-SHA256SUMS`. [Build and verification details](ISO-1.3.1.md).
+
+Earlier installation-image downloads were subsequently withdrawn after a
+firmware distribution issue was confirmed. Their corresponding-source
+archives remain available. The free source of a firmware extractor is
+distinct from the separately downloaded firmware it extracts.
+[Affected images and correction](FIRMWARE-DISTRIBUTION.md).
+
+## 1.4.0 Stable
+
+The 1.4.0 image is rebuilt with the explicit firmware package list and
+automatic firmware inclusion disabled. Every retained upstream binary
+package version is covered by the same four Version 1 source archives.
+The release's `source-coverage.json` records the manifest comparison;
+`ISO-package-manifest.tsv` records the actual image contents. The archives
+are kept available even where a package is no longer included in the ISO.
+
+The two SaffronCore packages are version 1.4.0; their applications, extension,
+original artwork, maintainer scripts and full build recipe are at tag
+[`v1.4.0`](https://github.com/tommylikestech/SaffronCore/tree/v1.4.0).
+Installed notices remain under `/usr/share/doc`. The repository's GPL
+license does not replace the licenses of the included Debian packages.

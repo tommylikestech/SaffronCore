@@ -3,7 +3,6 @@
     background-color: rgba(24, 35, 30, 0.56);
     border-bottom: 1px solid rgba(255, 224, 196, 0.10);
     height: 38px;
-    font-family: Inter, Cantarell, sans-serif;
     font-size: 10pt;
     font-weight: 500;
     color: #f8efe5;
@@ -63,7 +62,6 @@
     border-radius: 28px;
     color: #263b30;
     box-shadow: 0 20px 70px 0 rgba(7, 5, 12, 0.5);
-    font-family: Inter, Cantarell, sans-serif;
 }
 .saffroncore-compass .modal-dialog-content-box { spacing: 0; }
 .compass-masthead { spacing: 15px; margin-bottom: 20px; }
@@ -118,7 +116,6 @@
     background-color: rgba(22, 30, 52, 0.97);
     color: #f0f3ff;
     box-shadow: 0 24px 70px 0 rgba(0, 4, 16, 0.6);
-    font-family: Inter, Cantarell, sans-serif;
 }
 .saffroncore-library .modal-dialog-content-box { spacing: 0; }
 .library-top { margin-bottom: 22px; }
@@ -141,7 +138,7 @@
 .library-ask { font-size: 10pt; color: #d1d9ff; border-radius: 12px; padding: 10px 14px; }
 .library-empty { padding: 36px 10px; color: #b9c7e5; }
 
-.saffroncore-cards { spacing: 14px; width: 306px; font-family: Inter, Cantarell, sans-serif; }
+.saffroncore-cards { spacing: 14px; width: 306px; }
 .saffroncore-card-pair { spacing: 14px; }
 .saffroncore-desktop-card { border-radius: 26px; padding: 21px; border: 1px solid rgba(241, 243, 255, 0.18); text-align: left; box-shadow: 0 8px 28px 0 rgba(3, 8, 20, 0.12); }
 .saffroncore-desktop-card:hover, .saffroncore-desktop-card:focus { border-color: rgba(241, 243, 255, 0.7); }
@@ -183,7 +180,7 @@
 .saffroncore-greeting-theme .unlock-dialog-clock-time { color: #edf2ff; font-weight: 300; text-shadow: 0 2px 16px rgba(208, 223, 255, 0.28); }
 .saffroncore-greeting-theme .login-dialog-user-list { background-color: rgba(45, 56, 84, 0.76); border: 1px solid rgba(227, 235, 255, 0.16); padding: 16px; border-radius: 26px; }
 
-.saffroncore-productivity { background-color: rgba(27, 35, 56, 0.90); color: #e5ebff; border: 1px solid rgba(202, 218, 255, 0.2); border-radius: 22px; padding: 9px 12px; spacing: 10px; box-shadow: 0 7px 24px 0 rgba(4, 9, 25, 0.18); font-family: Inter, Cantarell, sans-serif; }
+.saffroncore-productivity { background-color: rgba(27, 35, 56, 0.90); color: #e5ebff; border: 1px solid rgba(202, 218, 255, 0.2); border-radius: 22px; padding: 9px 12px; spacing: 10px; box-shadow: 0 7px 24px 0 rgba(4, 9, 25, 0.18); }
 .productivity-clock { font-size: 12pt; font-weight: 600; padding: 0 12px 0 2px; border-right: 1px solid rgba(202, 218, 255, 0.16); }
 .productivity-title { font-size: 9pt; font-weight: 600; }
 .productivity-detail { font-size: 8pt; color: #aebcdb; padding-top: 3px; }

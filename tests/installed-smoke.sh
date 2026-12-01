@@ -24,7 +24,13 @@ grep -Rq 'trixie-updates' /etc/apt/sources.list /etc/apt/sources.list.d
 findmnt -o TARGET,SOURCE,FSTYPE --target /
 swapon --show
 if [[ -d /sys/firmware/efi ]]; then
-    test -s /boot/efi/EFI/SaffronCore/shimx64.efi || test -s /boot/efi/EFI/Saffron/shimx64.efi
+    loader=SaffronCore
+    identity=/etc/default/grub.d/zz-saffroncore-loader.cfg
+    if [[ -f $identity ]]; then
+        loader=$(sed -n 's/^GRUB_DISTRIBUTOR="\([A-Za-z0-9-]*\)"$/\1/p' "$identity")
+        [[ $loader == SaffronCore || $loader == SaffronCore-* ]]
+    fi
+    test -s "/boot/efi/EFI/$loader/shimx64.efi" || test -s /boot/efi/EFI/Saffron/shimx64.efi
     mokutil --sb-state
     cat /sys/kernel/security/lockdown
     findmnt -o TARGET,SOURCE,FSTYPE --target /boot/efi

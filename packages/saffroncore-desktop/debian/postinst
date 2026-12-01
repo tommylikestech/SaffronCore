@@ -5,6 +5,8 @@ if [ "$1" = configure ]; then
     cp /usr/share/saffroncore/os-release /usr/lib/os-release
     ln -sf ../usr/lib/os-release /etc/os-release
     python3 /usr/share/saffroncore/migrate-system.py
+    systemctl enable saffroncore-security-init.service
+    if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
     dconf update
     glib-compile-schemas /usr/share/glib-2.0/schemas
     update-icon-caches /usr/share/icons/hicolor /usr/share/icons/SaffronCore || true

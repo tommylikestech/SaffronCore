@@ -1,0 +1,110 @@
+#!/usr/bin/python3 -I
+"""Install only the local file and APT plan explicitly reviewed by the user."""
+import array
+import fcntl
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+
+requesting_uid = os.environ.get('PKEXEC_UID', '')
+sys.path.insert(0, '/usr/share/saffroncore-recovery-update')
+from package_updates import APT, ENV, platform_check
+from local_package import copy_package, inspect_package, package_plan, plan_hash
+os.environ.clear()
+os.environ.update(ENV)
+
+
+def user_file(path, uid):
+    """Open with the requesting user's full credentials; pass only its fd back."""
+    account = pwd.getpwuid(uid)
+    parent, child = socket.socketpair()
+    pid = os.fork()
+    if pid == 0:
+        parent.close()
+        try:
+            os.initgroups(account.pw_name, account.pw_gid)
+            os.setgid(account.pw_gid)
+            os.setuid(uid)
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            child.sendmsg([b'OK'], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array('i', [fd]))])
+            os.close(fd)
+            os._exit(0)
+        except Exception:
+            os._exit(1)
+    child.close()
+    try:
+        parent.settimeout(10)
+        message, controls, flags, _ = parent.recvmsg(2, socket.CMSG_SPACE(array.array('i').itemsize))
+        if message != b'OK' or flags & socket.MSG_CTRUNC:
+            raise ValueError('The selected package cannot be read by your account.')
+        for level, kind, data in controls:
+            if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+                descriptors = array.array('i')
+                descriptors.frombytes(data[:descriptors.itemsize])
+                return descriptors[0]
+        raise ValueError('Could not open the selected package.')
+    finally:
+        parent.close()
+        # The child only opens a file and hands off an fd; never leave it waiting.
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        os.waitpid(pid, 0)
+
+
+def main():
+    if os.geteuid() != 0 or not requesting_uid.isdecimal() or int(requesting_uid) == 0:
+        raise ValueError('Open the package in SaffronCore Package Installer and authenticate as an administrator.')
+    if len(sys.argv) != 4 or not all(re.fullmatch('[0-9a-f]{64}', value) for value in sys.argv[2:]):
+        raise ValueError('A reviewed package and installation plan are required.')
+    platform_check()
+    if any(os.path.lexists(path) for path in ('/system-update', '/etc/system-update')):
+        raise ValueError('Finish or cancel the pending system update before installing packages.')
+    with open('/run/lock/saffroncore-online-install.lock', 'w') as lock, open('/run/lock/saffroncore-offline-update.lock', 'w') as offline_lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(offline_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with tempfile.TemporaryDirectory(prefix='saffroncore-package-', dir='/var/tmp') as folder:
+            path = Path(folder) / 'package.deb'
+            fd = user_file(sys.argv[1], int(requesting_uid))
+            try:
+                copy_package(fd, path, sys.argv[2])
+            finally:
+                os.close(fd)
+            metadata = inspect_package(path)
+            if plan_hash(package_plan(path)) != sys.argv[3]:
+                raise ValueError('The dependency plan changed. Close and reopen the package to review it again.')
+            # Keep the same firmware policy as System Update for bootloader dependencies.
+            subprocess.run(['debconf-set-selections'], input='grub-efi-amd64 grub2/update_nvram boolean false\ngrub-efi-amd64 grub2/force_efi_extra_removable boolean false\n', text=True, check=True, env=ENV)
+            log_path = Path('/var/log/saffroncore-package-install.log')
+            log_fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(log_fd, 'a') as log:
+                os.fchmod(log.fileno(), 0o600)
+                log.write('\nInstalling reviewed package: ' + json.dumps(metadata) + '\n')
+                log.flush()
+                result = subprocess.run(['systemd-inhibit', '--what=shutdown:sleep', '--mode=block', '--who=SaffronCore',
+                    '--why=Installing a local package', *APT, '--yes', '--no-remove', '--reinstall', 'install', str(path)],
+                    stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=ENV)
+                log.flush()
+                os.fsync(log.fileno())
+                if result.returncode:
+                    raise RuntimeError('Installation did not finish. Some packages may have changed. Details: /var/log/saffroncore-package-install.log')
+            audit = subprocess.check_output(['dpkg', '--audit'], text=True, env=ENV).strip()
+            if audit:
+                raise RuntimeError('Debian reports unfinished package configuration. Check the installation log before retrying.')
+            print(json.dumps({'installed': metadata['name'], 'version': metadata['version']}))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(1)

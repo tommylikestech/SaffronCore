@@ -7,7 +7,7 @@ version=sys.argv[2] if len(sys.argv)>2 else '1.2.12'
 record=Path('/var/tmp/saffroncore-data-baseline-'+version+'.json')
 paths=['Documents/keep-this.txt','Pictures/keep-this.bin','.config/qa-editor/settings.json','.local/share/saffroncore/notes.json','.local/share/backgrounds/keep-this.svg']
 user=['runuser','-u','pilot','--','env',f'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{account.pw_uid}/bus']
-preferences=[('org.gnome.shell','favorite-apps'),('org.gnome.desktop.background','picture-uri'),('org.gnome.desktop.interface','clock-format'),('org.gnome.shell.extensions.saffroncore','show-desktop-cards')]
+preferences=[('org.gnome.shell','favorite-apps'),('org.gnome.desktop.background','picture-uri'),('org.gnome.desktop.interface','clock-format'),('org.gnome.desktop.interface','font-name'),('org.gnome.shell.extensions.saffroncore','show-desktop-cards')]
 def digest(data):return hashlib.sha256(data).hexdigest()
 def snapshot():
  shadow=next(line for line in Path('/etc/shadow').read_text().splitlines() if line.startswith('pilot:'))
@@ -30,6 +30,7 @@ if sys.argv[1]=='setup':
   ('org.gnome.shell','favorite-apps',"['org.saffroncore.Notes.desktop', 'firefox-esr.desktop', 'org.gnome.Nautilus.desktop']"),
   ('org.gnome.desktop.background','picture-uri',(home/'.local/share/backgrounds/keep-this.svg').as_uri()),
   ('org.gnome.desktop.interface','clock-format','24h'),
+  ('org.gnome.desktop.interface','font-name','Inter 12'),
   ('org.gnome.shell.extensions.saffroncore','show-desktop-cards','false')]:
   subprocess.run(user+['gsettings','set',schema,key,value],check=True)
  with Path('/etc/xdg/autostart/org.saffroncore.Welcome.desktop').open('a') as f:f.write('\n# Preserve my local configuration\n')

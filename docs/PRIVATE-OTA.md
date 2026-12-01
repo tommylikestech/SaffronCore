@@ -1,6 +1,6 @@
 # SaffronCore updates
 
-**USB is recommended. Online updates are experimental and may not work.** The source repository and GitHub releases are now public. Leave the token field empty for the configured feed. Install the new USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the new ordinary text-file endpoint. The old signed feed and package bytes are retained under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed. The first SaffronCore build is in Testing; Stable remains empty until owner testing and explicit promotion.
+**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 is the first Stable release; Stable and Testing both offer its signed payload to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
 
 ## One text file, no GitHub API
 
@@ -14,7 +14,7 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 In 1.3.0 and later, **SaffronCore System Update** has two independent tabs:
 
-1. **System updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Choose Testing, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
+1. **System updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Keep Stable (the 1.4.0 default) or your saved Testing preference, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
 2. Choose **Download & prepare** for an online build or **Prepare update** for a newer installed USB payload. Administrator authentication is required. Save work, then explicitly choose **Restart & install**. Preparation schedules the update for the next restart, including a restart initiated elsewhere.
 3. **Package updates → Check package updates** refreshes configured APT indexes and simulates the upgrade. It installs nothing. If upgrades exist, choose **Install package updates** separately. This tab never schedules a SaffronCore update or restarts automatically.
 
@@ -22,7 +22,7 @@ The package action runs strict `apt-get update`, then `apt-get --yes --with-new-
 
 On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate tabs. Legacy Saffron-branded systems need the USB/local name-migration package first.
 
-USB is the recommended fallback: install `saffroncore-recovery-update_1.3.1_all.deb`, then check and prepare its embedded desktop payload in the System tab. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **Logs and recovery**. Complete or cancel any scheduled offline update before package maintenance.
+USB is the recommended fallback: extract all of `SaffronCore-1.4.0-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload in the System tab. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **Logs and recovery**. Complete or cancel any scheduled offline update before package maintenance.
 
 ## Hosting and privacy
 

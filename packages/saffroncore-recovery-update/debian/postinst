@@ -15,6 +15,9 @@ for name in ('online-sequence', 'catalog-sequence'):
             target.write_text(str(value) + '\n')
 PY
 fi
+if [ "$1" = configure ] && command -v update-desktop-database >/dev/null; then
+    update-desktop-database -q /usr/share/applications
+fi
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload
 fi

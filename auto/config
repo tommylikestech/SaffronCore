@@ -16,7 +16,7 @@ lb config noauto \
   --linux-flavours amd64 \
   --security true \
   --updates true \
-  --firmware-chroot true \
+  --firmware-chroot false \
   --firmware-binary false \
   --mirror-bootstrap https://deb.debian.org/debian/ \
   --mirror-chroot https://deb.debian.org/debian/ \
