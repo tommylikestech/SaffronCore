@@ -1,3 +1,5 @@
+> **Installation-image notice (30 November 2026):** Earlier ISO downloads have been withdrawn after a documented Broadcom b43/b43legacy firmware distribution issue was found. See the [release notice](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.1) and [Debian documentation](https://wiki.debian.org/bcm43xx). Update packages remain available. The corrected SaffronCore 1.4.0 ISO is in validation; older ISO links below are historical.
+
 # SaffronCore
 
 **[Download 1.3.1 Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.3.1)** · [Release notes and in-place update instructions](docs/VERSION-1.3.1.md). Home customization, a checked two-tab updater, browser web searches and expandable media controls. One version now identifies the product and both packages.
