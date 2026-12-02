@@ -1,6 +1,6 @@
 # SaffronCore security
 
-Home → Security reports the state of the current machine. SaffronCore 2.0.0 retains Debian 13's maintained kernel, signed package repositories, AppArmor support, Wayland desktop and firmware security mitigations. These measures reduce specific risks; they do not make every application trustworthy or guarantee that a computer cannot be compromised.
+Home → Security reports the state of the current machine. SaffronCore 2.0.1 retains Debian 13's maintained kernel, signed package repositories, AppArmor support, Wayland desktop and firmware security mitigations. These measures reduce specific risks; they do not make every application trustworthy or guarantee that a computer cannot be compromised.
 
 ## Updates
 

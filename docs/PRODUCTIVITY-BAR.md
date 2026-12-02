@@ -6,6 +6,11 @@ Media players use the standard `org.mpris.MediaPlayer2.Player` D-Bus interface. 
 
 ## Notifications
 
+The **Notifications** row counts messages in the desktop notification store.
+Click it to open the native calendar and notification history. Scroll to older
+messages, expand their actions or use Clear. This does not create another
+notification database or expose history while locked.
+
 Applications continue to use standard desktop notifications. Banners expand from
 the bar’s left/center/right position, then retreat after the native timeout or
 dismissal. GNOME retains notification actions, urgency, queueing, sound, Do Not

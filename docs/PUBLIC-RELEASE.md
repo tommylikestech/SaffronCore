@@ -1,15 +1,45 @@
 # Public release review
 
-## Current release: 2.0.0 Stable
+## Current release: 2.0.1 Stable
 
-Stable and Testing offer the same signed 2.0.0 payload to older clients.
-Use [the 2.0.0 update guide](VERSION-2.0.0.md) for the separate System and
+**Urgent: do not install or upgrade to 2.0.0.** Its Settings integration was
+incomplete. Use 2.0.1; an existing 2.0.0 installation can update in place.
+The signed catalog retains 2.0.0 as withdrawn history and selects 2.0.1.
+
+Stable and Testing offer the same signed 2.0.1 payload to older clients.
+Use [the 2.0.1 update guide](VERSION-2.0.1.md) for the separate System and
 Package update controls and the USB fallback. No token or GitHub API is
-needed for the public text feed. The [2.0.0 verification record](VERIFICATION-2.0.0.md)
+needed for the public text feed. The [2.0.1 verification record](VERIFICATION-2.0.1.md)
 covers the final image, package/source checks and installation/update tests.
 Earlier ISO downloads were withdrawn following the documented
 [firmware distribution issue](FIRMWARE-DISTRIBUTION.md); their source archives
 remain available.
+
+## Release acceptance
+
+Before publishing a release, freeze the package bytes and test those artifacts:
+
+- Check every shipped device panel is reachable from Home, including users,
+  passwords, printers, network, accessibility and privacy. Exercise search,
+  empty results, navigation and the smallest supported window size.
+- Exercise update states: no update, newer release, offline/local package,
+  failed check, prepare, cancel and explicit restart. Check that login notices
+  never install or restart, and that their actions work after the sender exits.
+- Upgrade a disposable installed system, then log in and verify personal data,
+  preferences, account state, package dependencies and boot entries. Simulate
+  the next updater package to catch dependencies that would prevent upgrades.
+- Boot the final ISO in UEFI with Secure Boot and legacy BIOS, verify its media
+  checksums, and complete a fresh installation. Record hardware and dual-boot
+  limits explicitly; an unchanged component's earlier results are historical.
+- Inspect the real desktop, notification history and default applications.
+  Add a regression check for each fixed failure. Synchronize versions and
+  packaged instructions before rebuilding; any changed payload needs retesting.
+- Audit package ownership, embedded dependencies, source coverage, private-data
+  exposure and image contents. Compare uploaded bytes with the signed local
+  manifest, then verify anonymous update downloads before declaring completion.
+
+These checks reduce avoidable release failures. They do not certify every
+computer or replace physical hardware testing.
 
 ## Historical visibility review — 29 November 2026
 

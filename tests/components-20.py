@@ -2,6 +2,7 @@
 """Check built package ownership and reject corrupt/incomplete offline components."""
 import copy, hashlib, importlib.machinery, importlib.util, json, os, shutil, subprocess, sys, tarfile, tempfile
 from pathlib import Path
+from unittest.mock import patch
 source=Path(__file__).resolve().parents[1]
 artifacts=Path(sys.argv[1]).resolve()
 version=(source/'VERSION').read_text().strip()
@@ -48,4 +49,19 @@ with tempfile.TemporaryDirectory() as temp:
     changed=copy.deepcopy(meta);changed['components'].pop()
     manifest.write_text(json.dumps(changed));rejected()
     manifest.write_text(json.dumps(meta));offline.verify(desktop)
-print('PASS: disjoint component ownership; complete bundle verified; corruption, missing files, symlinks, FIFO, traversal and incomplete manifests rejected')
+    assert len(meta['dependencies'])==2
+    target=offline.DATA/'fastfetch.deb';original=target.read_bytes()
+    target.write_bytes(b'damaged');rejected();target.write_bytes(original)
+    changed=copy.deepcopy(meta);changed['dependencies'][0]['filename']='../outside.deb'
+    manifest.write_text(json.dumps(changed));rejected()
+    changed=copy.deepcopy(meta);changed['dependencies'].pop()
+    manifest.write_text(json.dumps(changed));rejected()
+    manifest.write_text(json.dumps(meta));offline.verify(desktop)
+    bundled = {str(offline.DATA / part['filename']) for part in meta['dependencies']}
+    for status, expected in [('installed 999.0', False), ('installed 0', True), ('not-installed', True)]:
+        with patch.object(offline, 'command', return_value=status):
+            assert bundled.issubset(offline.payload_paths(desktop, meta)) == expected, status
+    versions = {part['name']: part['version'] for part in meta['dependencies']}
+    with patch.object(offline, 'command', side_effect=lambda args, **_: 'installed ' + versions[args[-1]]):
+        assert bundled.isdisjoint(offline.payload_paths(desktop, meta))
+print('PASS: disjoint ownership; verified bundle; corrupt or unsafe payloads rejected; existing equal/newer dependencies are retained')

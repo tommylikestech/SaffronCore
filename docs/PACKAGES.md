@@ -15,7 +15,12 @@ For normal upgrades, use **Home → SaffronCore updates** or the complete **USB 
 Do not install a lone component as a substitute for the full system update.
 All component versions are aligned. The updater verifies every bundled package's
 identity, version and SHA-256, simulates the dependency plan, and allows only
-those SaffronCore packages to change during its offline phase.
+those SaffronCore packages and two verified Fastfetch dependencies to change
+during its offline phase. Starting in 2.0.1, the complete updater embeds
+Debian's `fastfetch` and `libyyjson0`, pinned in `packages/release-dependencies.json`.
+These retain upstream identity, architecture, version and license notices.
+Already-installed equal or newer versions are retained. The offline phase
+does not install arbitrary repository dependencies.
 
 Home requires updater interface version 2.0 or later, rather than pinning the
 updater package to the current desktop version. OTA installs its newer updater

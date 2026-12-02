@@ -71,6 +71,14 @@ class UpdatePages:
         self.cancel_button=self.button(self.system,'Cancel scheduled update',self.cancel_update);self.cancel_button.set_visible(False)
         self.cancel_button.set_halign(Gtk.Align.START)
         self.label(self.system,'Nothing installs or restarts until you choose. A prepared update installs on your next restart.',style='dim-label')
+        notices=Gtk.Box(spacing=12)
+        caption=self.label(notices,'Check for updates when I sign in',style='heading');caption.set_hexpand(True)
+        self.login_check=Gtk.Switch(active=saved.get('check_on_login',True),valign=Gtk.Align.CENTER)
+        self.controls.append(self.login_check)
+        self.login_check.set_tooltip_text('Notify only. Nothing installs or restarts automatically.')
+        self.login_check.connect('notify::active',lambda *_:self.save_login_check())
+        notices.append(self.login_check);self.system.append(notices)
+        self.label(self.system,'Login checks notify you about new SaffronCore releases and packages in the latest downloaded lists. Review or dismiss the notification; you stay in control.',style='caption')
         recovery=Gtk.Expander(label='USB update & recovery')
         tools=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);tools.set_margin_top(12)
         self.label(tools,'USB/local updates are recommended if OTA is unavailable. Install the complete USB package, then check here. No USB boot is needed.')
@@ -90,7 +98,7 @@ class UpdatePages:
         expander.set_child(settings);self.system.append(expander)
         self.label(self.system,'Back up important files before updating. Updates do not provide a full disk rollback.',style='caption')
         self.packages=self.page('Apps & system packages','Keep the essentials in good shape.','saffroncore-package-updates')
-        self.package_message=self.status_card(self.packages,'Ready for a check','Security fixes, drivers, apps and libraries from your configured Debian repositories.')
+        self.package_message=self.status_card(self.packages,'Ready for a check','Security fixes, drivers, apps and libraries for your SaffronCore device.')
         self.package_status_title=self._status_title;self.package_status_icon=self._status_icon
         self.package_progress=self.progress(self.packages)
         package_actions=Gtk.Box(spacing=10);self.packages.append(package_actions)
@@ -102,8 +110,26 @@ class UpdatePages:
         self.package_more=self.button(details,'Show more packages',self.show_more_packages);self.package_more.set_visible(False)
         self._package_items=[];self._package_shown=0
         self.package_details.set_child(details);self.packages.append(self.package_details)
-        self.label(self.packages,'This page updates Debian packages. SaffronCore releases have their own page. Flatpak apps are managed in Software.',style='dim-label')
+        self.label(self.packages,'SaffronCore is based on Debian. These packages keep that foundation, your drivers and your apps up to date. SaffronCore releases have their own page. Flatpak apps are managed in Software.',style='dim-label')
         self.label(self.packages,'Package holds and your configuration are respected. No packages are removed and no restart is automatic.',style='caption')
+
+    def save_login_check(self):
+        try:
+            try:saved=json.loads(self.settings_file.read_text());assert isinstance(saved,dict)
+            except (OSError,ValueError,AssertionError):saved={}
+            saved['check_on_login']=self.login_check.get_active()
+            self.save_preferences(saved)
+        except OSError as error:
+            self.system_message.set_text('Could not save update notification preference: '+str(error))
+
+    def save_preferences(self,saved):
+        self.settings_file.parent.mkdir(parents=True,exist_ok=True)
+        fd,name=tempfile.mkstemp(prefix='.settings-',dir=self.settings_file.parent)
+        try:
+            with os.fdopen(fd,'w') as stream:json.dump(saved,stream)
+            os.replace(name,self.settings_file)
+        finally:
+            if os.path.exists(name):os.unlink(name)
 
     def page(self,heading,subtitle,icon):
         page=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=20)
@@ -188,13 +214,10 @@ class UpdatePages:
             # Remember the channel and a plain mirror URL, never credentials.
             from urllib.parse import urlsplit
             if not urlsplit(url).query and not urlsplit(url).fragment:
-                self.settings_file.parent.mkdir(parents=True,exist_ok=True)
-                fd,name=tempfile.mkstemp(prefix='.settings-',dir=self.settings_file.parent)
-                try:
-                    with os.fdopen(fd,'w') as stream:json.dump({'channel':channel,'url':url},stream)
-                    os.replace(name,self.settings_file)
-                finally:
-                    if os.path.exists(name):os.unlink(name)
+                try:saved=json.loads(self.settings_file.read_text());assert isinstance(saved,dict)
+                except (OSError,ValueError,AssertionError):saved={}
+                saved.update(channel=channel,url=url)
+                self.save_preferences(saved)
             return result
         self.work('Checking the signed release list and local package…',self.system_message,task,self.system_ready)
 

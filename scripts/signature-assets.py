@@ -11,7 +11,14 @@ icons.mkdir(parents=True, exist_ok=True)
 Name=SaffronCore
 Comment=Original rounded SaffronCore application icons
 Inherits=Papirus,Adwaita,hicolor
-Directories=scalable/apps
+Directories=scalable/apps,scalable/status
+
+[scalable/status]
+Size=16
+MinSize=8
+MaxSize=64
+Type=Scalable
+Context=Status
 
 [scalable/apps]
 Size=64

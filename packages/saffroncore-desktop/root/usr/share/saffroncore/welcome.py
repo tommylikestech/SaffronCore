@@ -13,6 +13,7 @@ gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango
 from hardware import snapshot
 from preferences import PAGES, matches
+from device_settings import GROUPS, matching_entries
 from interface import apply as apply_interface
 
 DATA = Path('/usr/share/saffroncore')
@@ -235,9 +236,13 @@ class SaffronCore(Adw.Application):
         self.no_matches.set_visible(not found)
 
     def open_first_match(self):
-        found = matches(self.find_settings.get_text())
+        query = self.find_settings.get_text()
+        found = matches(query)
         if found:
             self.nav.select_row(self.rows[found[0]])
+            if found[0] == 'devices' and query.strip() and matching_entries(query):
+                self.device_search.set_text(query)
+                self.filter_device_settings()
 
     def go(self, key):
         self.find_settings.set_text('')
@@ -351,7 +356,7 @@ class SaffronCore(Adw.Application):
         page.append(hero)
         for entries in [
             [('Taskbar & apps','Your pinned apps, in your order','view-grid-symbolic','taskbar'),
-             ('Device & input','Connections, displays and controls','input-keyboard-symbolic','devices')],
+             ('Device settings','All hardware, accounts and system controls','preferences-system-symbolic','devices')],
             [('Productivity Bar','Media, notifications and Focus','audio-x-generic-symbolic','productivity'),
              ('Widgets','Keep useful things in view','preferences-desktop-display-symbolic','widgets')],
         ]:
@@ -523,6 +528,14 @@ class SaffronCore(Adw.Application):
             typography.append(self.font_preference(interface, key, title))
         typography.append(self.button('Restore SaffronCore fonts', lambda: self.restore_fonts(interface)))
         page.append(typography)
+        pointer = box(spacing=18, style='card')
+        pointer.append(label('Pointer', 'section-title'))
+        themes = [('SaffronCore-Cursor', 'SaffronCore'), ('Adwaita', 'Adwaita')]
+        current = interface.get_string('cursor-theme')
+        if current not in dict(themes): themes.append((current, current))
+        pointer.append(self.preference_choice(interface, 'cursor-theme', 'Cursor theme', 'A warm outline with clear pointer, typing, resize and busy states.', themes))
+        pointer.append(self.preference_choice(interface, 'cursor-size', 'Cursor size', 'Choose a comfortable size for your display.', [(n, str(n) + ' px') for n in (24,32,48,64)]))
+        page.append(pointer)
         detail = box(spacing=18, style='card')
         detail.append(self.preference_choice(interface, 'accent-color', 'Accent color', 'Used by supported apps and SaffronCore controls.', [(v, v.title()) for v in ['blue','teal','green','yellow','orange','red','pink','purple','slate']]))
         detail.append(self.preference_choice(interface, 'clock-format', 'Clock format', 'Taskbar and desktop clocks.', [('24h','24-hour'),('12h','12-hour')]))
@@ -596,17 +609,35 @@ class SaffronCore(Adw.Application):
         return row
 
     def devices(self):
-        page = self.heading('Device & input', 'Connections and controls for the way you work.')
-        for entries in [
-            [('Connections', 'Wi-Fi, Ethernet and VPN', 'network-wireless-symbolic', 'network'),
-             ('Bluetooth', 'Pair and manage devices', 'bluetooth-symbolic', 'bluetooth')],
-            [('Displays', 'Resolution, scaling and arrangement', 'video-display-symbolic', 'display'),
-             ('Sound', 'Speakers, microphones and levels', 'audio-volume-high-symbolic', 'sound')],
-        ]:
-            row = Gtk.Box(spacing=12, homogeneous=True)
-            for title, desc, icon, panel in entries:
-                row.append(self.navigation_card(title, desc, icon, lambda p=panel: self.launch(['gnome-control-center', p])))
-            page.append(row)
+        page = self.heading('Device settings', 'Every device settings category, in one place. Choose a setting to open its complete control panel.')
+        page.append(self.button('Open all device settings', lambda: self.launch(['gnome-control-center']), True))
+        self.device_search = Gtk.SearchEntry(placeholder_text='Find users, printers, Wi-Fi, privacy…', search_delay=100)
+        page.append(self.device_search)
+        self.device_groups = []
+        self.device_rows = {}
+        for title, entries in GROUPS:
+            group = Adw.PreferencesGroup(title=GLib.markup_escape_text(title))
+            group.add_css_class('device-settings-group')
+            page.append(group)
+            group_rows = []
+            for name, description, icon, args in entries:
+                row = Adw.ActionRow(title=name, subtitle=description, activatable=True, use_markup=False)
+                row.set_title_lines(2)
+                row.set_subtitle_lines(3)
+                row.add_prefix(Gtk.Image.new_from_icon_name(icon))
+                row.add_suffix(Gtk.Image.new_from_icon_name('adw-external-link-symbolic'))
+                row.connect('activated', lambda _row, target=args: self.launch(['gnome-control-center', *target]))
+                group.add(row)
+                self.device_rows[args] = row
+                group_rows.append(row)
+            self.device_groups.append((group, group_rows))
+        self.device_no_matches = label('No matching device settings. Try another word, or open all device settings above.', 'subtitle', True)
+        self.device_no_matches.set_visible(False)
+        page.append(self.device_no_matches)
+        self.device_search.connect('search-changed', lambda *_: self.filter_device_settings())
+        self.device_search.connect('stop-search', lambda *_: self.device_search.set_text(''))
+        self.device_search.connect('activate', lambda *_: self.open_first_device_setting())
+        page.append(label('Full device controls open in the system Settings window. Some options need supported hardware or administrator authentication.', 'caption', True))
         color = settings('org.gnome.settings-daemon.plugins.color')
         display = box(spacing=18, style='card')
         display.append(label('Screen comfort', 'section-title'))
@@ -620,9 +651,21 @@ class SaffronCore(Adw.Application):
         inputs.append(self.preference_switch(touchpad, 'natural-scroll', 'Natural scrolling', 'Move content in the direction of your fingers.'))
         inputs.append(self.preference_switch(touchpad, 'disable-while-typing', 'Pause while typing', 'Reduce accidental touches when using the keyboard.'))
         page.append(inputs)
-        page.append(self.navigation_card('Keyboard & accessibility', 'Input layouts, typing and access options', 'preferences-desktop-accessibility-symbolic', lambda: self.launch(['gnome-control-center', 'universal-access'])))
-        page.append(label('Hardware panels open the system device settings. Available controls depend on your hardware.', 'caption', True))
         return page
+
+    def filter_device_settings(self):
+        found = matching_entries(self.device_search.get_text())
+        for args, row in self.device_rows.items():
+            row.set_visible(args in found)
+        for group, rows in self.device_groups:
+            group.set_visible(any(row.get_visible() for row in rows))
+        self.device_no_matches.set_visible(not found)
+
+    def open_first_device_setting(self):
+        for row in self.device_rows.values():
+            if row.get_visible():
+                row.emit('activated')
+                break
 
     def session(self):
         page = self.heading('Notifications & lock', 'Decide when to hear from apps and what stays private.')

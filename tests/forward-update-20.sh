@@ -2,12 +2,13 @@
 # Disposable VM: the next updater must install independently of current Home.
 set -euo pipefail
 test "$(cat /sys/class/dmi/id/sys_vendor)" = QEMU
-test "$(dpkg-query -W -f='${Version}' saffroncore-home)" = 2.0.0
+current=$(dpkg-query -W -f='${Version}' saffroncore-home)
+test "$current" = "$(dpkg-query -W -f='${Version}' saffroncore-desktop)"
 work=$(mktemp -d /var/tmp/saffroncore-forward-update-XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/package"
 dpkg-deb -R /var/tmp/current-updater.deb "$work/package"
-sed -i 's/^Version: .*/Version: 2.0.0+next-test/' "$work/package/DEBIAN/control"
+sed -i "s/^Version: .*/Version: $current+next-test/" "$work/package/DEBIAN/control"
 dpkg-deb --build --root-owner-group "$work/package" "$work/next.deb" >/dev/null
 apt-get --simulate --no-remove install "$work/next.deb" > "$work/plan"
 python3 - "$work/plan" <<'PY'

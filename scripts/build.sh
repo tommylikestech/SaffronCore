@@ -9,7 +9,7 @@ if [[ $EUID -ne 0 ]]; then
     echo 'Run with sudo; live-build needs root for mounts and debootstrap.' >&2
     exit 1
 fi
-for tool in lb debootstrap dpkg-deb rsvg-convert rsync xorriso; do
+for tool in lb debootstrap dpkg-deb rsvg-convert xcursorgen rsync xorriso; do
     command -v "$tool" >/dev/null || { echo "Missing build tool: $tool" >&2; exit 1; }
 done
 [[ $BUILD != / && $BUILD != "$SOURCE" && $BUILD != /mnt/* ]] || { echo 'Use a dedicated Linux filesystem build directory.' >&2; exit 1; }

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "libyyjson0",
+    "version": "0.10.0+ds-1+b1",
+    "architecture": "amd64",
+    "filename": "libyyjson0.deb",
+    "sha256": "37980c1c76344e0af7ffeac2a3ed65db2e1a7e5de3a050225498e77935cf367e",
+    "url": "https://deb.debian.org/debian/pool/main/y/yyjson/libyyjson0_0.10.0+ds-1+b1_amd64.deb"
+  },
+  {
+    "name": "fastfetch",
+    "version": "2.40.4+dfsg-1",
+    "architecture": "amd64",
+    "filename": "fastfetch.deb",
+    "sha256": "bcb27d235d2a44b18a44345b5667d382d945891fd3d1b53b1d8bc4e003c32f44",
+    "url": "https://deb.debian.org/debian/pool/main/f/fastfetch/fastfetch_2.40.4+dfsg-1_amd64.deb"
+  }
+]

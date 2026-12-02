@@ -14,6 +14,8 @@ window.saffroncore { background: #f5f6f8; color: #242a35; }
 .saffroncore .workspace-title { font-size: 1.5em; font-weight: 600; letter-spacing: -.4px; }
 .saffroncore .subtitle { color: #666f7e; font-size: .9em; font-weight: 400; }
 .saffroncore .section-title { font-size: 1.05em; font-weight: 600; }
+.saffroncore .device-settings-group .subtitle { color: #606978; opacity: 1; }
+.saffroncore.night .device-settings-group .subtitle { color: #bac5d9; opacity: 1; }
 .saffroncore .card, .saffroncore .navigation-card { background: #fff; border: 1px solid alpha(#263043,.08); border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px alpha(#141c30,.025); }
 .saffroncore .card-heading { font-size: .98em; font-weight: 600; }
 .saffroncore .navigation-card { padding: 20px 16px; min-height: 58px; }

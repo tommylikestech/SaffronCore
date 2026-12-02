@@ -46,6 +46,9 @@
 .saffroncore-surface .quick-toggle { border-radius: 13px; }
 .saffroncore-surface .calendar-today { background-color: #db986a; color: #251b15; border-radius: 10px; }
 .productivity-row { spacing: 8px; }
+.productivity-notifications { margin-top: 5px; padding: 5px 7px; border-radius: 8px; font-size: 8pt; color: #c5cfe5; }
+.productivity-notifications:hover, .productivity-notifications:focus { background-color: rgba(177,193,224,.15); color: #ffffff; }
+.productivity-notification-row { spacing: 8px; }
 .productivity-track { text-align: left; border-radius: 7px; padding: 2px 4px; }
 .productivity-track:hover, .productivity-track:focus { background-color: rgba(255,255,255,.10); }
 .productivity-expanded { spacing: 8px; padding: 16px 8px 6px; border-top: 1px solid rgba(255,255,255,.12); margin-top: 8px; background-color: #1b2338; border-radius: 8px; }

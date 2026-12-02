@@ -6,6 +6,8 @@ import subprocess
 root = pathlib.Path(__file__).resolve().parents[1]
 share = root / 'packages/saffroncore-desktop/root/usr/share'
 subprocess.run(['python3', str(root / 'scripts/signature-assets.py')], check=True)
+subprocess.run(['python3', str(root / 'scripts/status-assets.py')], check=True)
+subprocess.run(['python3', str(root / 'scripts/cursor-assets.py')], check=True)
 wallpapers = share / 'backgrounds/saffroncore'
 dark = (wallpapers / 'solstice.svg').read_text()
 light = dark

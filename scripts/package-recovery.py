@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import urllib.request
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('desktop', type=Path)
@@ -50,7 +51,16 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
                            'sha256':hashlib.sha256(component.read_bytes()).hexdigest()})
     (data / 'payload.json').write_text(json.dumps({'name': field('Package'), 'version': field('Version'),
         'architecture': field('Architecture'), 'sha256': hashlib.sha256(args.desktop.read_bytes()).hexdigest(),
-        'components':components}, indent=2) + '\n')
+        'components':components, 'dependencies': json.loads((source/'packages/release-dependencies.json').read_text())}, indent=2) + '\n')
+    for dependency in json.loads((source/'packages/release-dependencies.json').read_text()):
+        with urllib.request.urlopen(dependency['url'], timeout=60) as response:
+            payload=response.read(32*1024*1024+1)
+        if len(payload)>32*1024*1024 or hashlib.sha256(payload).hexdigest()!=dependency['sha256']:
+            parser.error('Pinned upstream dependency hash mismatch: '+dependency['name'])
+        target=data/dependency['filename'];target.write_bytes(payload)
+        for key in ('Package','Version','Architecture'):
+            if subprocess.check_output(['dpkg-deb','-f',str(target),key],text=True).strip()!=dependency[{'Package':'name','Version':'version','Architecture':'architecture'}[key]]:
+                parser.error('Pinned upstream dependency identity mismatch')
     docs = root / 'usr/share/doc/saffroncore-recovery-update'
     docs.mkdir(parents=True)
     for name in ('START-HERE.txt', 'LOGIN-RECOVERY.txt'):

@@ -49,6 +49,8 @@ if not settings_state.exists():
 
 state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'signature-desktop.json'
 force = '--apply' in sys.argv
+if force:
+    Gio.Settings.new('org.gnome.desktop.interface').set_string('cursor-theme', 'SaffronCore-Cursor')
 if state.exists() and not force:
     raise SystemExit(0)
 

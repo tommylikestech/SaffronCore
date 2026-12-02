@@ -1,6 +1,6 @@
 # SaffronCore updates
 
-**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable and Testing now offer the signed 2.0.0 desktop update to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
+**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable and Testing now offer the signed 2.0.1 desktop update to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
 
 ## One text file, no GitHub API
 
@@ -12,7 +12,7 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-In 2.0.0, **SaffronCore Home** has two independent update pages. The Updates
+In 2.0.1, **SaffronCore Home** has two independent update pages. The Updates
 shortcut opens Home. The USB updater keeps a standalone window on older
 desktops until Home has been upgraded:
 
@@ -24,7 +24,11 @@ The package action runs strict `apt-get update`, then `apt-get --yes --with-new-
 
 On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate pages in Home. Legacy Saffron-branded systems need the USB/local name-migration package first.
 
-USB is the recommended fallback: extract all of `SaffronCore-2.0.0-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
+USB is the recommended fallback: extract all of `SaffronCore-2.0.1-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
+
+## Login notifications
+
+Installed sessions check for updates after login by default. This unprivileged check reads the signed release feed and simulates package upgrades against the locally cached APT indexes. It does not refresh indexes, prepare updates, install packages or restart. Notifications offer Review and Later. Disable **Check for updates when I sign in** in Home → SaffronCore updates. Live sessions skip this check.
 
 ## Hosting and privacy
 

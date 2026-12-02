@@ -42,6 +42,7 @@ export class ProductivityBar {
         this._providers = new Map();
         this._pendingPlayers = new Set();
         this._signals = [];
+        this._notificationSources = new Map();
         this._cancel = new Gio.Cancellable();
         this._selection = 0;
         this._dead = false;
@@ -80,6 +81,14 @@ export class ProductivityBar {
             return Clutter.EVENT_STOP;
         });
         this._clock = new GnomeDesktop.WallClock();
+        this._connect(Main.messageTray, 'source-added', (_tray, source) => this._watchNotifications(source));
+        this._connect(Main.messageTray, 'source-removed', (_tray, source) => {
+            const signal = this._notificationSources.get(source);
+            if (signal) source.disconnect(signal);
+            this._notificationSources.delete(source);
+            this.queueRender();
+        });
+        for (const source of Main.messageTray.getSources()) this._watchNotifications(source);
         this._connect(this._clock, 'notify::clock', () => this.queueRender());
         this._connect(this._interface, 'changed::clock-format', () => this._render());
         this._connect(Main.layoutManager, 'monitors-changed', () => this._layout());
@@ -118,6 +127,23 @@ export class ProductivityBar {
 
     get Version() { return 1; }
     _connect(object, signal, callback) { this._signals.push([object, object.connect(signal, callback)]); }
+
+    _watchNotifications(source) {
+        if (this._notificationSources.has(source)) return;
+        this._notificationSources.set(source, source.connect('notify::count', () => this.queueRender()));
+        this.queueRender();
+    }
+
+    _notificationCount() {
+        return [...this._notificationSources.keys()].reduce((total, source) => total + source.count, 0);
+    }
+
+    _openNotifications() {
+        if (Main.sessionMode.isLocked || Main.sessionMode.isGreeter || Main.overview.visible) return;
+        // Use the existing scrollable history, keeping original actions, dismiss,
+        // Clear, DND and privacy behavior. Do not create a second notification store.
+        Main.panel.statusArea.dateMenu.menu.open();
+    }
 
     PublishAsync([id, title, subtitle, icon, progress, actions], invocation) {
         const owner = invocation.get_sender();
@@ -318,6 +344,7 @@ export class ProductivityBar {
             !!item?.focus, icon, !!subtitle, this._expanded, items.length,
             proxy ? [proxy.PlaybackStatus, proxy.CanPause, proxy.CanPlay, proxy.CanGoPrevious, proxy.CanGoNext] : item?.actions ?? {}]);
         if (structure === this._structure) {
+            this._notificationLabel.text = `Notifications · ${this._notificationCount()}`;
             this._clockLabel.text = time;
             this._heading.text = title;
             if (subtitle) this._detail.text = subtitle;
@@ -396,6 +423,18 @@ export class ProductivityBar {
         }
         if (items.length > 1)
             row.add_child(this._button('view-more-symbolic', 'Next activity', () => { this._selection++; this._render(); }));
+        const notifications = new St.BoxLayout({style_class: 'productivity-notification-row', x_expand: true});
+        notifications.add_child(new St.Icon({icon_name: 'preferences-system-notifications-symbolic', icon_size: 14,
+            y_align: Clutter.ActorAlign.CENTER}));
+        this._notificationLabel = new St.Label({text: `Notifications · ${this._notificationCount()}`,
+            x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        notifications.add_child(this._notificationLabel);
+        notifications.add_child(new St.Icon({icon_name: 'go-next-symbolic', icon_size: 12,
+            y_align: Clutter.ActorAlign.CENTER}));
+        this._notificationButton = new St.Button({child: notifications, x_expand: true, can_focus: true,
+            style_class: 'productivity-notifications', accessible_name: 'Open notification history'});
+        this._notificationButton.connect('clicked', () => this._openNotifications());
+        this.actor.add_child(this._notificationButton);
         if (focused) {
             const find = actor => actor.get_children().flatMap(child => [child, ...find(child)]);
             const replacement = find(this.actor).find(child => child.can_focus && child.accessible_name === focused);
@@ -412,6 +451,8 @@ export class ProductivityBar {
         if (this._hideTimer) GLib.Source.remove(this._hideTimer);
         if (this._window && this._windowSignal) this._window.disconnect(this._windowSignal);
         for (const [object, id] of this._signals) object.disconnect(id);
+        for (const [source, signal] of this._notificationSources) source.disconnect(signal);
+        this._notificationSources.clear();
         Gio.DBus.session.signal_unsubscribe(this._busSignal);
         this._exported.unexport();
         Gio.bus_unown_name(this._nameId);

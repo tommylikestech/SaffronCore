@@ -20,6 +20,8 @@ for path in (usb, site):
         assert set(archive.namelist()) == listed | {'SHA256SUMS'}
         if path == usb:
             package = next(name for name in listed if name.endswith('.deb'))
+            version = package.removeprefix('saffroncore-recovery-update_').removesuffix('_all.deb')
+            assert archive.read('START-HERE.txt').startswith(f'SAFFRONCORE {version} ('.encode()), 'Stale recovery guide version'
             assert package.encode() in archive.read('START-HERE.txt')
             assert package.encode() in archive.read('INSTALL-USB.sh')
             with tempfile.TemporaryDirectory() as folder:

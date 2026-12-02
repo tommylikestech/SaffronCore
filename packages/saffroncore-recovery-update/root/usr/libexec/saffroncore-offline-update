@@ -25,6 +25,7 @@ PENDING = STATE / 'pending'
 MARKERS = (Path('/system-update'), Path('/etc/system-update'))
 LOG = Path('/var/log/saffroncore-offline-update.log')
 COMPONENTS = ('saffroncore-core', 'saffroncore-shell', 'saffroncore-home', 'saffroncore-notes')
+DEPENDENCIES = ('libyyjson0', 'fastfetch')
 
 
 def command(args, check=True, timeout=120):
@@ -103,11 +104,25 @@ def verify(package):
         if part.get('filename') != part['name'] + '.deb' or part.get('version') != meta['version'] or part.get('architecture') != 'all':
             raise RuntimeError('Unexpected SaffronCore component metadata.')
         verify_file(package.parent / part['filename'], part)
+    dependencies = meta.get('dependencies', [])
+    if tuple(part.get('name') for part in dependencies) != DEPENDENCIES:
+        raise RuntimeError('The update is missing its required offline tools.')
+    for part in dependencies:
+        if part.get('filename') != part['name'] + '.deb' or part.get('architecture') != 'amd64':
+            raise RuntimeError('Unexpected offline tool metadata.')
+        verify_file(package.parent / part['filename'], part)
     return meta
 
 
 def payload_paths(package, meta):
-    return [str(package)] + [str(package.parent / part['filename']) for part in meta['components']]
+    dependencies = []
+    for part in meta['dependencies']:
+        state = command(['dpkg-query', '-W', '-f=${db:Status-Status} ${Version}', part['name']], check=False)
+        # Never replace a user's newer distribution package with our bundled copy.
+        if state.startswith('installed ') and subprocess.run(['dpkg','--compare-versions',state.split()[1],'ge',part['version']]).returncode == 0:
+            continue
+        dependencies.append(str(package.parent / part['filename']))
+    return dependencies + [str(package)] + [str(package.parent / part['filename']) for part in meta['components']]
 
 
 def preflight(package):
@@ -135,7 +150,7 @@ def preflight(package):
         parts = line.split()
         if parts and parts[0] in ('Inst', 'Conf', 'Remv'):
             allowed_removal = parts[0] == 'Remv' and parts[1].split(':')[0] == 'saffron-desktop' and current == 'saffron-desktop'
-            if not allowed_removal and (parts[0] == 'Remv' or parts[1].split(':')[0] not in ('saffroncore-desktop', *COMPONENTS)):
+            if not allowed_removal and (parts[0] == 'Remv' or parts[1].split(':')[0] not in ('saffroncore-desktop', *COMPONENTS, *DEPENDENCIES)):
                 raise RuntimeError('Other Debian packages need attention before this update:\n' + plan)
     return meta, plan
 
@@ -153,7 +168,7 @@ def prepare():
             raise RuntimeError('Another offline update is scheduled. Complete or cancel it in Software first.')
     meta, plan = preflight(DATA / 'saffroncore-desktop.deb')
     PENDING.mkdir(mode=0o755, parents=True, exist_ok=True)
-    for name, item in [('saffroncore-desktop.deb', meta)] + [(part['filename'], part) for part in meta['components']]:
+    for name, item in [('saffroncore-desktop.deb', meta)] + [(part['filename'], part) for part in meta['components'] + meta['dependencies']]:
         staging = PENDING / ('.new-' + name)
         # Replacing a previous staging symlink must never follow its target.
         if os.path.lexists(staging): staging.unlink()

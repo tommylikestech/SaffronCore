@@ -35,6 +35,7 @@
       "usr/share/saffroncore/welcome.py",
       "usr/share/saffroncore/welcome.css",
       "usr/share/saffroncore/preferences.py",
+      "usr/share/saffroncore/device_settings.py",
       "usr/share/saffroncore/hardware.py",
       "usr/share/saffroncore/security_status.py",
       "usr/bin/saffroncore-welcome",

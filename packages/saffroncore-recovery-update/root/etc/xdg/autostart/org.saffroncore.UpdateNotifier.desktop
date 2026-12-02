@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore update check
+Exec=/usr/bin/python3 /usr/share/saffroncore-recovery-update/update_notifier.py --check
+Icon=saffroncore-update
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

@@ -35,6 +35,13 @@ slides=desktop/'root/etc/calamares/branding/saffroncore/show.qml'
 expected[slides]=re.sub(r'Text \{ text: "SaffronCore[^"\n]*"',lambda _: f'Text {{ text: "SaffronCore {version}\\n{label}"',slides.read_text())
 splash=root/'config/bootloaders/splash.svg'
 expected[splash]=re.sub(r'>VERSION [^<]+ /  INTEL \+ AMD<','>VERSION '+version+'  /  INTEL + AMD<',splash.read_text())
+guide=root/'docs/recovery/START-HERE.txt'
+text=guide.read_text()
+text=re.sub(r'^SAFFRONCORE [0-9.]+ \([A-Z]+\)',f'SAFFRONCORE {version} ({channel.upper()})',text)
+text=re.sub(r'SaffronCore [0-9.]+ desktop integration',f'SaffronCore {version} desktop integration',text)
+text=re.sub(r'saffroncore-recovery-update_[0-9.]+_all\.deb',f'saffroncore-recovery-update_{version}_all.deb',text)
+text=re.sub(r'The product and all six packages use [0-9.]+\.',f'The product and all six packages use {version}.',text)
+expected[guide]=text
 for path,text in expected.items():
  if '--check' in sys.argv:assert path.exists() and path.read_text()==text,path
  else:path.write_text(text, encoding='utf-8', newline='\n')

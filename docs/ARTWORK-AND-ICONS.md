@@ -10,6 +10,13 @@ use stacked packages with an upload arrow. Their editable paths are in
 `scripts/signature-assets.py`. Both are included in the updater so the fallback
 window on older desktops has the same artwork. Existing app icons are retained.
 
+Version 2.0.1 adds original rounded sound, Wi-Fi and battery state symbols in
+`scripts/status-assets.py`. The SaffronCore cursor's editable vector paths and
+animation frames are in `scripts/cursor-assets.py`; `rsvg-convert` and
+`xcursorgen` build its four sizes. Unprovided cursor names inherit Adwaita.
+The Fastfetch text mark is an original terminal rendering of the project motif
+in `usr/share/saffroncore/fastfetch-logo.txt`. Existing app artwork is retained.
+
 Project SVG/PNG artwork is distributed under the repository's GPL-3.0-or-later license. See [logo provenance](LOGO-PROVENANCE.md), [third-party sources](THIRD-PARTY.md) and [corresponding-source records](CORRESPONDING-SOURCE.md). Screenshots are captures of disposable QA desktops; they are distinct from assets installed in the operating system. The removed 1.3.0 download inventory is a historical record, not a source of artwork for this build.
 
 The review checks provenance, package notices and the files actually shipped. It does not establish worldwide trademark uniqueness or guarantee that no third party could assert rights in a design.

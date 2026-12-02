@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore Updates
+Exec=/usr/bin/python3 /usr/share/saffroncore-recovery-update/update_notifier.py
+Icon=saffroncore-update
+NoDisplay=true
+DBusActivatable=true
+X-GNOME-UsesNotifications=true

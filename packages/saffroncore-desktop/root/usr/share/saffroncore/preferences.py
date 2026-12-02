@@ -1,14 +1,15 @@
 """Small, local navigation index; searching never instantiates settings pages."""
 import unicodedata
+from device_settings import SEARCH_TERMS
 
 PAGES = [
     ('home', 'Overview', 'go-home-symbolic', 'Your desktop', 'home welcome summary'),
-    ('appearance', 'Appearance', 'applications-graphics-symbolic', 'Your desktop', 'wallpaper background theme dark light accent color font typography glass animation clock date'),
+    ('appearance', 'Appearance', 'applications-graphics-symbolic', 'Your desktop', 'wallpaper background theme dark light accent color font typography glass animation clock date pointer cursor size'),
     ('taskbar', 'Taskbar', 'view-grid-symbolic', 'Your desktop', 'dock shelf pinned apps icons size alignment order'),
     ('widgets', 'Widgets', 'preferences-desktop-display-symbolic', 'Your desktop', 'desktop cards clock calendar remove position'),
     ('productivity', 'Productivity Bar', 'audio-x-generic-symbolic', 'Your desktop', 'media focus timer notifications banners position hide'),
     ('search', 'Ask & search', 'system-search-symbolic', 'Your desktop', 'files privacy browser web bing search'),
-    ('devices', 'Device & input', 'input-keyboard-symbolic', 'Your device', 'wifi wi-fi network bluetooth display monitor sound volume audio night light mouse touchpad scroll tap click keyboard'),
+    ('devices', 'Device settings', 'preferences-system-symbolic', 'Your device', 'all settings wifi wi-fi monitor tap click ' + SEARCH_TERMS),
     ('session', 'Notifications & lock', 'preferences-system-notifications-symbolic', 'Your device', 'notification banner privacy screen lock timeout idle session battery percentage'),
     ('security', 'Security', 'security-high-symbolic', 'Your device', 'firewall apparmor secure boot encryption protection'),
     ('hardware', 'About this device', 'computer-symbolic', 'Your device', 'about version processor cpu intel amd memory ram storage power performance'),

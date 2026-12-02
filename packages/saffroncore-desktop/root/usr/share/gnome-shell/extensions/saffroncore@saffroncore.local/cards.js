@@ -93,7 +93,8 @@ export class DesktopCards {
             (this._pair.visible || this._focusCard.visible) &&
             !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter && !Main.overview.visible &&
             monitor.width / scale >= 960 && monitor.height / scale >= 650;
-        this.actor.set_position(monitor.x + (this._settings.get_string('widget-position') === 'left' ? 20 * scale : monitor.width - 330 * scale), monitor.y + 68 * scale);
+        // Leave space for the compact activity row and notification-history row.
+        this.actor.set_position(monitor.x + (this._settings.get_string('widget-position') === 'left' ? 20 * scale : monitor.width - 330 * scale), monitor.y + 112 * scale);
         this._tick();
     }
 

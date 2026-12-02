@@ -1,4 +1,4 @@
-SAFFRONCORE 2.0.0 (STABLE) — IN-PLACE UPDATE
+SAFFRONCORE 2.0.1 (STABLE) — IN-PLACE UPDATE
 
 Use at your own risk; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
@@ -7,16 +7,17 @@ OTA updates may not work on every setup; USB/local updates are recommended.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the SaffronCore 2.0.0 desktop integration, core, shell, Home and
-Notes packages. You do not need to install component packages individually.
+needed. It includes the SaffronCore 2.0.1 desktop integration, core, shell, Home and
+Notes packages, plus Fastfetch and its required library for offline installation.
+You do not need to install component packages individually.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_2.0.0_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_2.0.1_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.0.0_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.0.1_all.deb
 
 3. Open "SaffronCore Updates" and choose Check for updates.
    On 2.0 this opens Home → SaffronCore updates; older desktops use a
@@ -95,13 +96,13 @@ Debian. Restart to finish, then use the separate update pages in Home.
 
 This update does not format disks, erase home folders or reset passwords.
 Home is pinned once; existing pinned apps keep their order. It can be unpinned
-afterward. Home is the customization center, with Appearance, Taskbar,
+afterward. Home is the settings and customization center, with Appearance, Taskbar,
 Widgets, Productivity Bar, Ask & search, device and session settings. Super+K finds apps, filenames,
 settings and explicitly requested web searches in your browser. Click a playing track
 in the Productivity Bar to expand playback controls.
 
-The product and all six packages use 2.0.0. Future patches use 2.0.1, 2.0.2,
-and so on. Historical version numbers are retained for upgrade compatibility.
+The product and all six packages use 2.0.1. Later patches increment the final
+number. Historical version numbers are retained for upgrade compatibility.
 
 Opening a .deb in Files starts SaffronCore Package Installer. Review the
 package, choose Install, and authenticate. Only install trusted packages.

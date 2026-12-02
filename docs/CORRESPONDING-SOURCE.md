@@ -61,3 +61,13 @@ maintainer scripts and build recipes are at tag
 [`v2.0.0`](https://github.com/tommylikestech/SaffronCore/tree/v2.0.0).
 The release includes the 1,634-package manifest, source-coverage audit,
 signed artifact checksums and ISO input/output provenance.
+
+## 2.0.1 maintenance release
+
+The existing archives cover the unchanged 1,628 upstream packages. Two added
+binaries, `fastfetch` 2.40.4+dfsg-1 and `libyyjson0` 0.10.0+ds-1+b1, are covered
+by `saffroncore-2.0.1-additional-sources.tar.xz` in the 2.0.1 release. It contains
+the complete Debian source packages for Fastfetch and yyjson, including `.dsc`,
+upstream archives and Debian packaging, plus a URL/size/SHA-256 manifest checked
+against authenticated Debian source indexes. Their notices remain installed.
+SaffronCore source and editable artwork generators are at tag `v2.0.1`.

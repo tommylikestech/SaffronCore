@@ -59,6 +59,16 @@ if not any(line in ('ID=saffroncore', 'ID=saffron') for line in (root / 'etc/os-
 for package, filename in [(args.desktop, 'saffroncore-desktop.deb'), (args.updater, 'saffroncore-updater.deb')]:
     shutil.copyfile(package, root / 'tmp' / filename)
 components=[]
+dependency_root = work/'updater-dependencies'
+subprocess.run(['dpkg-deb','-x',str(args.updater.resolve()),str(dependency_root)],check=True)
+dependency_data = dependency_root/'usr/share/saffroncore-recovery-update'
+dependency_meta = __import__('json').loads((dependency_data/'payload.json').read_text())
+for part in dependency_meta.get('dependencies', []):
+    package = dependency_data/part['filename']
+    if hashlib.sha256(package.read_bytes()).hexdigest() != part['sha256']:
+        parser.error('Damaged offline dependency: '+part['name'])
+    shutil.copyfile(package,root/'tmp'/package.name)
+    components.append('/tmp/'+package.name)
 for name in __import__('json').loads((source/'packages/components.json').read_text()):
     component=args.desktop.parent/f'{name}_{version}_all.deb'
     for field, expected in [('Package',name),('Version',version),('Architecture','all')]:

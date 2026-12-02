@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.saffroncore.UpdateNotifier
+Exec=/usr/bin/python3 /usr/share/saffroncore-recovery-update/update_notifier.py --gapplication-service
