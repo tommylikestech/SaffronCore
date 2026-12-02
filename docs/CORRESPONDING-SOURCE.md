@@ -50,3 +50,14 @@ cover all 1,628 upstream binary versions in the image; `source-coverage.json`
 and `ISO-package-manifest.tsv` accompany the release. SaffronCore integration
 source is tag [`v1.4.1`](https://github.com/tommylikestech/SaffronCore/tree/v1.4.1).
 The release includes input/output hashes and the recipe revision in `iso-build.json`.
+
+## 2.0.0 desktop release
+
+The 2.0.0 ISO retains the same 1,628 upstream binary versions and firmware
+selection. The four corresponding-source archives above still cover them all.
+There are now six SaffronCore packages: desktop integration, Core, Shell,
+Home, Notes and the complete recovery updater. Their source, ownership map,
+maintainer scripts and build recipes are at tag
+[`v2.0.0`](https://github.com/tommylikestech/SaffronCore/tree/v2.0.0).
+The release includes the 1,634-package manifest, source-coverage audit,
+signed artifact checksums and ISO input/output provenance.

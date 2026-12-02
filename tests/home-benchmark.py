@@ -6,7 +6,7 @@ import sys
 import time
 
 started = time.monotonic()
-sys.path.insert(0, '/usr/share/saffroncore')
+sys.path.insert(0, sys.argv[1] if len(sys.argv)>1 else '/usr/share/saffroncore')
 import welcome
 from gi.repository import GLib
 

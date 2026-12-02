@@ -9,6 +9,9 @@ import time
 assert Path('/sys/class/dmi/id/sys_vendor').read_text().strip() == 'QEMU'
 direction = int(sys.argv[1])
 assert direction in (-1, 1)
+vertical = len(sys.argv) > 2 and sys.argv[2] == 'vertical'
+fingers = 3 if vertical else 2
+touch_code = 334 if vertical else 333
 subprocess.run(['modprobe', 'uinput'], check=True)
 ev = C.CDLL('libevdev.so.2')
 ev.libevdev_new.restype = C.c_void_p
@@ -39,17 +42,18 @@ def event(kind, code, value):
 
 try:
     time.sleep(2)
-    event(1, 330, 1);event(1, 333, 1)
-    for slot in range(2):
+    event(1, 330, 1);event(1, touch_code, 1)
+    for slot in range(fingers):
         event(3, 47, slot);event(3, 57, slot + 10)
         event(3, 53, 800 + slot * 100);event(3, 54, 500)
     event(3, 0, 800);event(3, 1, 500);event(0, 0, 0)
     for step in range(1, 31):
-        for slot in range(2):
-            event(3, 47, slot);event(3, 53, 800 + slot * 100 + direction * step * 18)
-        event(3, 0, 800 + direction * step * 18);event(0, 0, 0);time.sleep(.016)
-    for slot in range(2):event(3, 47, slot);event(3, 57, -1)
-    event(1, 330, 0);event(1, 333, 0);event(0, 0, 0)
+        for slot in range(fingers):
+            event(3, 47, slot)
+            event(3, 54 if vertical else 53, (500 if vertical else 800 + slot * 100) + direction * step * (14 if vertical else 18))
+        event(3, 1 if vertical else 0, (500 if vertical else 800) + direction * step * (14 if vertical else 18));event(0, 0, 0);time.sleep(.016)
+    for slot in range(fingers):event(3, 47, slot);event(3, 57, -1)
+    event(1, 330, 0);event(1, touch_code, 0);event(0, 0, 0)
     time.sleep(.5)
 finally:
     ev.libevdev_uinput_destroy(ui);ev.libevdev_free(device)

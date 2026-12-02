@@ -58,7 +58,15 @@ if not any(line in ('ID=saffroncore', 'ID=saffron') for line in (root / 'etc/os-
     parser.error('The input image is not a current or legacy SaffronCore image')
 for package, filename in [(args.desktop, 'saffroncore-desktop.deb'), (args.updater, 'saffroncore-updater.deb')]:
     shutil.copyfile(package, root / 'tmp' / filename)
-subprocess.run(['chroot', str(root), 'dpkg', '--force-confnew', '--install', '/tmp/saffroncore-desktop.deb', '/tmp/saffroncore-updater.deb'], check=True,
+components=[]
+for name in __import__('json').loads((source/'packages/components.json').read_text()):
+    component=args.desktop.parent/f'{name}_{version}_all.deb'
+    for field, expected in [('Package',name),('Version',version),('Architecture','all')]:
+        if subprocess.check_output(['dpkg-deb','-f',str(component),field],text=True).strip()!=expected:
+            parser.error('Component identity mismatch: '+name)
+    shutil.copyfile(component,root/'tmp'/component.name)
+    components.append('/tmp/'+component.name)
+subprocess.run(['chroot', str(root), 'dpkg', '--force-confnew', '--install', '/tmp/saffroncore-desktop.deb', *components, '/tmp/saffroncore-updater.deb'], check=True,
                env=dict(os.environ, DEBIAN_FRONTEND='noninteractive'))
 for legacy in ('saffron-desktop', 'saffron-recovery-update'):
     status = subprocess.run(['chroot', str(root), 'dpkg-query', '-W', '-f=${db:Status-Status}', legacy], text=True, capture_output=True)
@@ -83,6 +91,8 @@ for obsolete in (root / 'etc/systemd/system/thermald.service.d/saffron.conf', ro
 subprocess.run(['chroot', str(root), 'dconf', 'update'], check=True)
 for filename in ['saffroncore-desktop.deb', 'saffroncore-updater.deb']:
     (root / 'tmp' / filename).unlink()
+for path in components:
+    (root/path.lstrip('/')).unlink()
 manifest = subprocess.check_output(['chroot', str(root), 'dpkg-query', '-W', '-f=${Package}\t${Version}\n'])
 (root / 'usr/share/saffroncore/package-manifest.tsv').write_bytes(manifest)
 args.output.parent.mkdir(parents=True, exist_ok=True)

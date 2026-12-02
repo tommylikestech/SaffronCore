@@ -30,6 +30,9 @@ bash "$SOURCE/scripts/package.sh" "$OUTPUT/$desktop"
 python3 "$SOURCE/scripts/package-recovery.py" "$OUTPUT/$desktop" "$OUTPUT/$updater"
 python3 "$SOURCE/scripts/package-usb.py" "$OUTPUT/$updater" "$OUTPUT/SaffronCore-${VERSION}-USB.zip"
 cp "$OUTPUT/$desktop" "$OUTPUT/$updater" "$BUILD/config/packages.chroot/"
+for component in saffroncore-core saffroncore-shell saffroncore-home saffroncore-notes; do
+    cp "$OUTPUT/${component}_${VERSION}_all.deb" "$BUILD/config/packages.chroot/"
+done
 cd "$BUILD"
 lb config
 lb build 2>&1 | tee "$OUTPUT/build.log"
@@ -38,5 +41,5 @@ ISO=$(find "$BUILD" -maxdepth 1 -name '*.hybrid.iso' -print -quit)
 cp "$ISO" "$OUTPUT/saffroncore-${VERSION}-amd64.iso"
 cp chroot/usr/share/saffroncore/package-manifest.tsv "$OUTPUT/package-manifest.tsv"
 cd "$OUTPUT"
-sha256sum saffroncore-${VERSION}-amd64.iso "$desktop" "$updater" SaffronCore-${VERSION}-USB.zip > SHA256SUMS
+sha256sum saffroncore-${VERSION}-amd64.iso saffroncore-*_${VERSION}_all.deb SaffronCore-${VERSION}-USB.zip > SHA256SUMS
 echo "SaffronCore image ready: $OUTPUT/saffroncore-${VERSION}-amd64.iso"

@@ -40,6 +40,7 @@ export class Greeting {
             header.add_child(clock);
             const date = new St.Label({style_class: 'saffroncore-auth-date', x_align: Clutter.ActorAlign.CENTER});
             header.add_child(date);
+            header.add_child(new St.Icon({icon_name: 'saffroncore', icon_size: 32, x_align: Clutter.ActorAlign.CENTER}));
             const greeting = new St.Label({style_class: 'saffroncore-auth-hello', x_align: Clutter.ActorAlign.CENTER});
             header.add_child(greeting);
             prompt.insert_child_at_index(header, 0);

@@ -18,6 +18,9 @@ import {Greeting} from './greeting.js';
 import {ProductivityBar} from './productivity.js';
 import {Surfaces} from './surfaces.js';
 import {NotificationMotion} from './notifications.js';
+import {ControlCenter} from './controlCenter.js';
+import {AuthenticationBranding} from './authentication.js';
+import {SpacesView} from './spaces.js';
 
 const Launcher = GObject.registerClass(class Launcher extends PanelMenu.Button {
     _init(open, settings) {
@@ -95,11 +98,12 @@ const FocusIndicator = GObject.registerClass(class FocusIndicator extends PanelM
     }
 });
 
-const DBUS = '<node><interface name="org.saffroncore.Shell"><method name="OpenCompass"/><method name="OpenLibrary"/><method name="ToggleFocus"/></interface></node>';
+const DBUS = '<node><interface name="org.saffroncore.Shell"><method name="OpenCompass"/><method name="OpenLibrary"/><method name="OpenControlCenter"/><method name="ToggleFocus"/></interface></node>';
 
 export default class SaffronCoreExtension extends Extension {
     enable() {
         this._greeting = new Greeting();
+        this._authentication = new AuthenticationBranding();
         this._greeterOnly = Main.sessionMode.isGreeter;
         if (this._greeterOnly) return;
         this._settings = this.getSettings();
@@ -114,8 +118,10 @@ export default class SaffronCoreExtension extends Extension {
             this._cards?.refresh();
         });
         this._focusIndicator.update(this._focus);
+        this._controlCenter = new ControlCenter(this._settings, this._focus, () => this.ToggleFocus());
         this._compass = new Compass(() => this.actions());
         this._library = new Library(() => this.OpenCompass());
+        this._spacesView = new SpacesView(() => this.OpenLibrary());
         Main.panel.addToStatusArea('saffroncore-launcher', this._launcher, 0, 'left');
         Main.panel.addToStatusArea('saffroncore-spaces', this._spaces, 1, 'left');
         Main.panel.addToStatusArea('saffroncore-focus', this._focusIndicator, 0, 'right');
@@ -170,6 +176,7 @@ export default class SaffronCoreExtension extends Extension {
     ToggleFocus() {
         if (!Main.sessionMode.isLocked && !Main.sessionMode.isGreeter) this._focus.toggle();
     }
+    OpenControlCenter() { this._controlCenter.open(); }
     actions() {
         return [
             {title: 'App library', detail: 'All your apps, in one place', icon: 'saffroncore-library', keywords: 'apps applications launcher', activate: () => this.OpenLibrary()},
@@ -187,9 +194,15 @@ export default class SaffronCoreExtension extends Extension {
     }
     disable() {
         this._greeting?.destroy();
+        this._authentication?.destroy();
+        this._authentication = null;
         this._greeting = null;
         if (this._greeterOnly) return;
         this._surfaces?.destroy();
+        this._controlCenter?.destroy();
+        this._controlCenter = null;
+        this._spacesView?.destroy();
+        this._spacesView = null;
         this._surfaces = null;
         if (this._startupId) Main.layoutManager.disconnect(this._startupId);
         if (this._sessionId) Main.sessionMode.disconnect(this._sessionId);

@@ -32,6 +32,21 @@ if not pin_state.exists():
     pin_state.parent.mkdir(parents=True, exist_ok=True)
     pin_state.touch(mode=0o600)
 
+# Merge the former Settings favorite into Home once, preserving the position
+# of an existing Home pin and the order of every unrelated favorite.
+settings_state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'settings-home-2.0'
+if not settings_state.exists():
+    pin_settings = Gio.Settings.new('org.gnome.shell')
+    pinned = pin_settings.get_strv('favorite-apps')
+    if 'org.gnome.Settings.desktop' in pinned:
+        home_present = 'org.saffroncore.Welcome.desktop' in pinned
+        merged = [item for item in pinned if item != 'org.gnome.Settings.desktop'] if home_present else [
+            'org.saffroncore.Welcome.desktop' if item == 'org.gnome.Settings.desktop' else item for item in pinned]
+        pin_settings.set_strv('favorite-apps', merged)
+        Gio.Settings.sync()
+    settings_state.parent.mkdir(parents=True, exist_ok=True)
+    settings_state.touch(mode=0o600)
+
 state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'signature-desktop.json'
 force = '--apply' in sys.argv
 if state.exists() and not force:
@@ -61,7 +76,7 @@ for key in ('picture-uri', 'picture-uri-dark'):
 if force:
     Gio.Settings.new('org.gnome.shell.extensions.saffroncore').set_boolean('show-desktop-cards', True)
 favorites = ['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop', 'org.gnome.Calendar.desktop',
-             'org.gnome.Software.desktop', 'org.gnome.Settings.desktop']
+             'org.gnome.Software.desktop']
 previous_defaults = ['org.saffroncore.Ask.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop',
                      'org.saffroncore.Welcome.desktop', 'org.saffroncore.SystemUpdate.desktop']
 if force or old['favorite-apps'] == previous_defaults:

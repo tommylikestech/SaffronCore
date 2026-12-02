@@ -10,6 +10,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio, GLib, Gtk
+from saffron_ui import apply as apply_interface
 from local_package import copy_package, inspect_package, package_plan, plan_hash
 
 
@@ -29,6 +30,7 @@ class Installer(Adw.Application):
             self.window.present()
             return
         self.window = Adw.ApplicationWindow(application=self, title='SaffronCore Package Installer', default_width=520, default_height=410)
+        apply_interface(self.window)
         self.window.connect('close-request', lambda *_: self.busy)
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         outer.append(Adw.HeaderBar())

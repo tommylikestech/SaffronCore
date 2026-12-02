@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import GnomeDesktop from 'gi://GnomeDesktop';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
@@ -51,9 +52,8 @@ export class DesktopCards {
         for (const key of ['show-clock-widget', 'show-calendar-widget', 'show-focus-widget'])
             this._connect(settings, `changed::${key}`, () => this._layout());
         this._connect(settings, 'changed::focus-until', () => this._tick());
-        this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
-            this._tick(); return GLib.SOURCE_CONTINUE;
-        });
+        this._wallClock = new GnomeDesktop.WallClock();
+        this._connect(this._wallClock, 'notify::clock', () => this._tick());
         this._layout();
         this._tick();
     }
@@ -114,8 +114,8 @@ export class DesktopCards {
     refresh() { this._tick(); }
 
     destroy() {
-        GLib.Source.remove(this._timer);
         for (const [object, id] of this._signals) object.disconnect(id);
+        this._wallClock.run_dispose();
         Main.layoutManager.untrackChrome(this.actor);
         this.actor.destroy();
     }

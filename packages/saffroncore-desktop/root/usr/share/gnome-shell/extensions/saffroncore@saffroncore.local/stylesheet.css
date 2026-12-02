@@ -209,3 +209,42 @@
 .saffroncore-widget-remove:hover, .saffroncore-widget-remove:focus { background-color: rgba(127, 140, 180, 0.25); opacity: 1; }
 .saffroncore-widget-open { text-align: left; padding-top: 4px; border-radius: 8px; }
 .saffroncore-widget-open:focus { background-color: rgba(127, 140, 180, 0.15); }
+
+/* 2.0 control center: original composition around native device controls. */
+.saffroncore-control-center .popup-menu-content { border-radius: 24px; padding: 18px; background-color: #242d3e; color: #f0f3fa; border: 1px solid rgba(213,225,249,.16); box-shadow: 0 12px 38px 0 rgba(0,5,15,.28); }
+.saffroncore-control-center.saffroncore-glass .popup-menu-content { background-color: rgba(32,42,59,.96); }
+.saffroncore-control-heading { spacing: 14px; padding: 2px 6px 18px; }
+.saffroncore-control-title { font-size: 16pt; font-weight: 600; }
+.saffroncore-control-subtitle { color: #aebbd0; font-size: 9pt; padding-top: 4px; }
+.saffroncore-control-center .quick-settings-grid { spacing-rows: 10px; spacing-columns: 10px; }
+.saffroncore-control-center .quick-toggle { border-radius: 15px; background-color: #354258; color: #eef2fb; min-height: 44px; }
+.saffroncore-control-center .quick-toggle:checked { background-color: -st-accent-color; color: -st-accent-fg-color; }
+.saffroncore-control-center .quick-toggle:hover { background-color: #42526c; }
+.saffroncore-control-center .quick-toggle:checked:hover { background-color: st-lighten(-st-accent-color, 5%); }
+.saffroncore-control-center .quick-toggle:focus { box-shadow: inset 0 0 0 2px #e2eaff; }
+.saffroncore-control-center .quick-slider { border-radius: 12px; padding: 7px 0; }
+.saffroncore-control-center .quick-settings-system-item { padding-top: 12px; border-top: 1px solid rgba(222,231,251,.10); }
+.saffroncore-control-footer { spacing: 8px; padding-top: 12px; }
+.saffroncore-control-divider { height: 1px; background-color: rgba(222,231,251,.10); margin-top: 4px; }
+.saffroncore-control-shortcut { padding: 10px 7px; border-radius: 10px; color: #bdcbe2; font-size: 9pt; }
+.saffroncore-control-shortcut-line { spacing: 6px; }
+.saffroncore-control-shortcut:hover, .saffroncore-control-shortcut:focus { background-color: rgba(222,231,251,.10); color: #fff; }
+.saffroncore-control-center.compact .popup-menu-content { padding: 12px; }
+.saffroncore-control-center.compact .saffroncore-control-heading { padding-bottom: 8px; }
+.saffroncore-control-center.compact .quick-settings-grid { spacing-rows: 6px; }
+.saffroncore-control-center.compact .quick-toggle { min-height: 32px; padding-top: 5px; padding-bottom: 5px; }
+.saffroncore-control-center.compact .saffroncore-control-subtitle { font-size: 8pt; padding-top: 1px; }
+.saffroncore-control-center.compact .saffroncore-control-footer { padding-top: 4px; }
+.saffroncore-auth-brand { spacing: 12px; padding: 0 0 18px; font-size: 16pt; font-weight: 600; }
+.saffroncore-password-dialog { border-radius: 24px; border: 1px solid rgba(213,225,249,.18); background-color: #242d3e; color: #f0f3fa; }
+.saffroncore-password-dialog .prompt-dialog-password-entry { border-radius: 12px; background-color: #182234; color: #fff; padding: 12px 16px; }
+.saffroncore-password-dialog .prompt-dialog-password-entry:focus { border-color: #bfd0f3; }
+.saffroncore-spaces-toolbar { spacing: 22px; padding: 4px 12px; }
+.saffroncore-spaces-identity { spacing: 10px; color: #eef2fa; font-size: 17pt; font-weight: 600; }
+.saffroncore-spaces .search-entry { border-radius: 14px; background-color: rgba(31,42,63,.96); border: 1px solid rgba(213,225,249,.22); color: #eef2fa; }
+.saffroncore-spaces .search-entry:focus { border-color: #bfd0f3; }
+.saffroncore-spaces-apps { padding: 10px 20px; border-radius: 14px; background-color: rgba(191,208,243,.16); color: #eaf0fd; font-weight: 500; }
+.saffroncore-spaces-apps:hover, .saffroncore-spaces-apps:focus { background-color: rgba(191,208,243,.30); }
+.saffroncore-spaces .workspace-background { border-radius: 20px; }
+.saffroncore-spaces .workspace-thumbnail-indicator { border-color: #bfd0f3; border-radius: 12px; }
+.saffroncore-spaces .window-caption { border-radius: 10px; padding: 8px 16px; background-color: #242d3e; color: #eef2fa; }

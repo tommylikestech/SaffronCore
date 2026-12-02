@@ -1,5 +1,5 @@
 Package: saffroncore-desktop
-Version: 1.4.1
+Version: 2.0.0
 Section: metapackages
 Priority: optional
 Architecture: all
@@ -7,6 +7,6 @@ Conflicts: saffron-desktop
 Replaces: saffron-desktop
 Maintainer: SaffronCore Project <maintainers@saffroncore.invalid>
 Depends: python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, dconf-cli, fonts-inter, gnome-shell (>= 48), gnome-shell (<< 49), gnome-shell-extension-dashtodock, gnome-shell-extension-blur-my-shell, gnome-calendar, gnome-clocks, gnome-control-center, power-profiles-daemon, nftables, apparmor
-Description: SaffronCore desktop identity, defaults and native control center
- A warm, glass-inspired GNOME desktop built on Debian, with original artwork,
- a hardware dashboard and accessible appearance controls.
+Description: SaffronCore system integration and desktop components
+ Coordinates the SaffronCore shell, control hub, artwork and local productivity
+ tools with system defaults, security policies and installer integration.

@@ -1,4 +1,4 @@
-SAFFRONCORE 1.4.0 (STABLE) — IN-PLACE UPDATE
+SAFFRONCORE 2.0.0 (STABLE) — IN-PLACE UPDATE
 
 Use at your own risk; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
@@ -7,17 +7,20 @@ OTA updates may not work on every setup; USB/local updates are recommended.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the entire SaffronCore 1.4.0 desktop payload.
+needed. It includes the SaffronCore 2.0.0 desktop integration, core, shell, Home and
+Notes packages. You do not need to install component packages individually.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_1.4.0_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_2.0.0_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_1.4.0_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.0.0_all.deb
 
-3. Open "SaffronCore System Update" → System updates → Check for updates.
+3. Open "SaffronCore Updates" and choose Check for updates.
+   On 2.0 this opens Home → SaffronCore updates; older desktops use a
+   standalone update window until Home has been upgraded.
    Choose Prepare update for the newer local payload and authenticate. An
    online check may fail without internet; the local payload still works.
 4. Save your work, connect the charger, then choose Restart & install.
@@ -44,7 +47,7 @@ can therefore still show the former name; it remains the working boot route.
 
 FIRMWARE ACCESS (ACER)
 
-Save work, then use the app's "Logs and recovery → Firmware settings", or:
+Save work, then use the app's "USB update & recovery → Restart into firmware settings", or:
 
    sudo systemctl reboot --firmware-setup
 
@@ -73,14 +76,14 @@ installation is not an atomic filesystem rollback.
 
 OTA UPDATES — NO REINSTALL
 
-Open System updates, select Stable under Update channel and source,
+Open SaffronCore Updates, select Stable under Channel & update source,
 leave the token empty, and Check for updates. Download & prepare appears only
 if a newer release exists. Save work and choose Restart & install when ready.
 The app reads signed releases.txt over HTTPS; it never uses GitHub's API.
 Testing is never promoted to Stable automatically. Private mirror tokens
 stay in memory. Ordinary hosting bandwidth/rate limits still apply.
 
-Package updates has a separate Check package updates button. It refreshes
+Home → Apps & system has its own Check for updates button. It refreshes
 Debian indexes without installing anything. Install package updates appears
 only when upgrades are available. Holds and local configuration edits are
 preserved, removals are refused, and no automatic restart is scheduled.
@@ -88,16 +91,16 @@ Some package changes may need a later manual restart.
 
 On the older updater, Online updates → Testing → Update SaffronCore & Debian
 packages installs this release. That older combined action also updates
-Debian. Restart to finish, then use the new separate tabs.
+Debian. Restart to finish, then use the separate update pages in Home.
 
 This update does not format disks, erase home folders or reset passwords.
 Home is pinned once; existing pinned apps keep their order. It can be unpinned
 afterward. Home is the customization center, with Appearance, Taskbar,
-Widgets, Productivity Bar and Search settings. Super+K finds apps, filenames,
+Widgets, Productivity Bar, Ask & search, device and session settings. Super+K finds apps, filenames,
 settings and explicitly requested web searches in your browser. Click a playing track
 in the Productivity Bar to expand playback controls.
 
-The product and both packages now use 1.4.0. Future patches use 1.4.1, 1.4.2,
+The product and all six packages use 2.0.0. Future patches use 2.0.1, 2.0.2,
 and so on. Historical version numbers are retained for upgrade compatibility.
 
 Opening a .deb in Files starts SaffronCore Package Installer. Review the

@@ -1,50 +1,42 @@
-window.saffroncore { background: #f4f5fa; color: #29344c; }
-.saffroncore headerbar { background: #e9ecf5; box-shadow: none; border-bottom: 1px solid alpha(#efd7be,.08); }
-.saffroncore .sidebar { background: #e9ecf5; border-right: 1px solid alpha(#efd7be,.08); }
+window.saffroncore { background: #f5f6f8; color: #242a35; }
+.saffroncore headerbar { background: #f5f6f8; }
+.saffroncore .sidebar { background: #eceef2; border-right: 1px solid alpha(#202938,.06); }
 .saffroncore .sidebar list { background: transparent; }
-.saffroncore .sidebar row { margin: 3px 12px; padding: 13px 12px; border-radius: 12px; }
-.saffroncore .sidebar row:selected { background: #dce2f4; color: #3a456a; }
-.saffroncore .sidebar row:hover { background: alpha(#efd7be,.07); }
-.saffroncore .brand { font-size: 1.3em; font-weight: 600; letter-spacing: -.6px; }
-.saffroncore .eyebrow { font-size: .8125em; font-weight: 600; letter-spacing: .8px; color: #6b7895; }
-.saffroncore .hero-title { font-size: 2.4em; font-weight: 600; letter-spacing: -.5px; color: #29344c; }
-.saffroncore .hero-copy { font-size: 1em; color: #566382; }
-.saffroncore .page-title { font-size: 1.8em; font-weight: 600; letter-spacing: -1px; }
-.saffroncore .subtitle { color: #6c7690; font-size: .94em; }
-.saffroncore .section-title { font-size: 1.1em; font-weight: 600; }
-.saffroncore .card { background: #ffffff; border: 1px solid alpha(#efd7be,.09); border-radius: 26px; padding: 20px; }
-.saffroncore .card-heading { font-size: 1em; font-weight: 600; }
-.saffroncore .metric { font-size: 1.6em; font-weight: 600; color: #566aa5; }
-.saffroncore .caption { color: #6c7690; font-size: .875em; }
-.saffroncore .pill { background: alpha(#e8ac73,.12); color: #6070a3; padding: 6px 10px; border-radius: 20px; font-size: .875em; font-weight: 600; }
-.saffroncore .hero { border-radius: 20px; border: 1px solid alpha(#ffd4ac,.18); }
-.saffroncore button.suggested-action { background: #6879b0; color: #ffffff; border-radius: 11px; font-weight: 600; padding: 10px 16px; }
-.saffroncore button.soft { background: alpha(#e5c8b5,.09); border: 1px solid alpha(#e5c8b5,.10); border-radius: 11px; padding: 10px 16px; }
-.saffroncore .keycap { background: #e4e8f4; border: 1px solid alpha(#fff,.12); border-bottom-width: 3px; border-radius: 8px; padding: 6px 10px; font-size: .875em; }
-.saffroncore .fact { padding: 12px 0; border-bottom: 1px solid alpha(#efd7be,.07); }
-.saffroncore .link { color: #6070a3; }
-.saffroncore .footer { color: #6c7690; font-size: .8125em; }
-.saffroncore .launch-card { background: #e0e6f9; border: 1px solid #e0e6f9; border-radius: 28px; padding: 24px; }
-.saffroncore .launch-title { font-size: 2em; font-weight: 600; letter-spacing: -.5px; color: #29344c; }
-.saffroncore .focus-card { background: #ffffff; border: 1px solid #ffffff; border-radius: 28px; padding: 24px; }
-.saffroncore .focus-clock { font-size: 3em; font-weight: 300; letter-spacing: -2px; color: #566aa5; font-feature-settings: 'tnum'; }
-.saffroncore .system-strip { border-top: 1px solid alpha(#efd7be,.12); padding: 26px 2px 0; }
-
-.saffroncore.night { background: #192135; color: #e6edff; }
-.saffroncore.night headerbar, .saffroncore.night .sidebar { background: #202a42; }
-.saffroncore.night .card, .saffroncore.night .focus-card { background: #29344f; }
-.saffroncore.night .launch-card { background: #354566; }
-.saffroncore.night .launch-title, .saffroncore.night .metric, .saffroncore.night .focus-clock { color: #c1cff5; }
-.saffroncore.night .subtitle, .saffroncore.night .caption, .saffroncore.night .footer, .saffroncore.night .eyebrow { color: #bdc9e7; }
-.saffroncore.night .hero-copy, .saffroncore.night .hero-title { color: #e6edff; }
-.saffroncore.night button.soft, .saffroncore.night .keycap { background: #3a496b; color: #e6edff; }
-
-/* One restrained scale across Home's customization pages. */
-.saffroncore .card { border-radius: 16px; padding: 18px; border-color: alpha(currentColor,.08); }
-.saffroncore .page-title { font-size: 1.8em; font-weight: 600; letter-spacing: -.5px; }
-.saffroncore .brand { font-size: 1.25em; font-weight: 600; }
-.saffroncore .sidebar row { padding: 11px 12px; border-radius: 10px; }
-.saffroncore .sidebar row:selected { background: alpha(@accent_bg_color,.13); color: @accent_color; }
-.saffroncore button.suggested-action { background: @accent_bg_color; color: @accent_fg_color; font-weight: 600; }
-.saffroncore .eyebrow { letter-spacing: 1px; font-weight: 600; }
-.saffroncore .metric { font-size: 1.5em; font-weight: 500; color: @accent_color; }
+.saffroncore .sidebar row { margin: 2px 10px; padding: 10px 12px; border-radius: 10px; }
+.saffroncore .sidebar row:hover { background: alpha(currentColor,.05); }
+.saffroncore .sidebar row:selected { background: alpha(@accent_bg_color,.12); color: @accent_color; }
+.saffroncore .sidebar image { -gtk-icon-size: 17px; }
+.saffroncore .sidebar searchentry { background: alpha(@view_bg_color,.8); font-size: .92em; }
+.saffroncore .nav-group { margin: 16px 22px 7px; color: #68707f; font-size: .78em; font-weight: 600; }
+.saffroncore .brand { font-size: 1.14em; font-weight: 650; letter-spacing: -.4px; }
+.saffroncore .eyebrow { font-size: .72em; font-weight: 600; letter-spacing: 1px; color: #5e6980; }
+.saffroncore .page-title { font-size: 1.85em; font-weight: 600; letter-spacing: -.7px; }
+.saffroncore .workspace-title { font-size: 1.5em; font-weight: 600; letter-spacing: -.4px; }
+.saffroncore .subtitle { color: #666f7e; font-size: .9em; font-weight: 400; }
+.saffroncore .section-title { font-size: 1.05em; font-weight: 600; }
+.saffroncore .card, .saffroncore .navigation-card { background: #fff; border: 1px solid alpha(#263043,.08); border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px alpha(#141c30,.025); }
+.saffroncore .card-heading { font-size: .98em; font-weight: 600; }
+.saffroncore .navigation-card { padding: 20px 16px; min-height: 58px; }
+.saffroncore .navigation-card:hover { background: #fafbff; border-color: alpha(@accent_bg_color,.30); }
+.saffroncore .navigation-card:active { background: alpha(@accent_bg_color,.08); }
+.saffroncore .navigation-icon { color: @accent_color; background: alpha(@accent_bg_color,.09); padding: 10px; border-radius: 12px; }
+.saffroncore .workspace-card { padding: 22px; background: #e9edf6; border: 1px solid alpha(#56678c,.10); border-radius: 20px; }
+.saffroncore .desktop-preview { border-radius: 12px; background: #17223c; border: 1px solid alpha(#fff,.18); }
+.saffroncore .preview-shelf { padding: 6px 10px; border-radius: 9px; background: alpha(#14213d,.86); }
+.saffroncore .metric { font-size: 1.5em; font-weight: 500; color: @accent_color; font-feature-settings: 'tnum'; }
+.saffroncore .caption, .saffroncore .footer { color: #687282; font-size: .8em; }
+.saffroncore button.suggested-action { background: @accent_bg_color; color: @accent_fg_color; padding: 10px 16px; font-weight: 600; }
+.saffroncore button.soft { background: alpha(currentColor,.045); border: 1px solid alpha(currentColor,.07); padding: 9px 14px; }
+.saffroncore button.soft:hover { background: alpha(@accent_bg_color,.10); }
+.saffroncore .keycap { background: alpha(currentColor,.045); border: 1px solid alpha(currentColor,.10); border-bottom-width: 2px; border-radius: 7px; padding: 6px 10px; font-size: .875em; }
+.saffroncore .fact { padding: 12px 0; border-bottom: 1px solid alpha(currentColor,.065); }
+.saffroncore separator { background: alpha(currentColor,.07); }
+.saffroncore .link { color: @accent_color; }
+.saffroncore.night { background: #181d28; color: #eef0f7; }
+.saffroncore.night headerbar { background: #181d28; }
+.saffroncore.night .sidebar { background: #1e2431; border-color: alpha(#fff,.06); }
+.saffroncore.night .card, .saffroncore.night .navigation-card { background: #252d3d; border-color: alpha(#fff,.075); }
+.saffroncore.night .navigation-card:hover { background: #2c3649; border-color: alpha(@accent_color,.4); }
+.saffroncore.night .workspace-card { background: #2b3650; border-color: alpha(#fff,.08); }
+.saffroncore.night .subtitle, .saffroncore.night .caption, .saffroncore.night .footer, .saffroncore.night .nav-group { color: #abb5c9; }
+.saffroncore.night .eyebrow { color: #b5c2dd; }

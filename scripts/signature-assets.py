@@ -41,6 +41,8 @@ glyphs = {
  'weather': '<circle cx="25" cy="26" r="12" fill="#ffda70"/><path d="M21 47a9 9 0 1 1 0-18 12 12 0 0 1 23 3 8 8 0 0 1 0 15z" fill="white"/>',
  'library': ''.join(f'<rect x="{x}" y="{y}" width="15" height="15" rx="5" fill="white" opacity="{o}"/>' for x,y,o in [(14,14,1),(35,14,.8),(14,35,.8),(35,35,1)]),
  'update': '<path d="M48 27a17 17 0 0 0-29-8l-5 6m0-12v12h12M16 37a17 17 0 0 0 29 8l5-6m0 12V39H38" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ 'release-update': '<path d="M32 32C12 31 17 14 32 20c15-6 20 11 0 12Zm0 0c20 0 15 17 0 11-15 6-20-11 0-11Z" fill="#fff6e9"/><path d="M14 33a18 18 0 0 1 30-14m-7-1h9v-9M50 32a18 18 0 0 1-30 14m7 1h-9v9" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+ 'package-updates': '<path d="m13 25 12-7 12 7v15l-12 7-12-7z" fill="#fff" opacity=".96"/><path d="m13 25 12 7 12-7m-12 7v15" fill="none" stroke="#579e9e" stroke-width="2"/><path d="m32 18 10-6 10 6v13l-10 6-5-3V25z" fill="#d7fff1"/><path d="m36 20 6 4 10-6m-10 6v11" stroke="#579e9e" stroke-width="2" fill="none"/><circle cx="46" cy="46" r="12" fill="#284e69"/><path d="M46 52V40m-5 5 5-5 5 5" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
  'ask': '<circle cx="29" cy="28" r="13" fill="none" stroke="white" stroke-width="4"/><path d="m39 38 11 12M29 22v12m-6-6h12" stroke="white" stroke-width="4" stroke-linecap="round"/>',
  'saffroncore': '<path d="M32 33C4 32 13 5 32 14c19-9 28 18 0 19Z" fill="#fff5dc"/><path d="M32 33c28 0 19 27 0 18-19 9-28-18 0-18Z" fill="#fff5dc" opacity=".8"/><circle cx="32" cy="32" r="5" fill="#cf705c"/>',
 }
@@ -65,6 +67,8 @@ sets = [
  ('weather','#8ec7fa','#659be5',['org.gnome.Weather']),
  ('library','#a6a0ff','#6a6bdd',['saffroncore-library','view-app-grid']),
  ('update','#93dbc9','#4daf9b',['saffroncore-update']),
+ ('release-update','#ffcc91','#e08b78',['saffroncore-release-update']),
+ ('package-updates','#9ae5d2','#69a9ca',['saffroncore-package-updates']),
  ('ask','#c7b6ff','#8673d9',['saffroncore-compass']),
  ('saffroncore','#ffc698','#e38d76',['saffroncore']),
 ]

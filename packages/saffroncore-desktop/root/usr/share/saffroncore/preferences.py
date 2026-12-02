@@ -1,0 +1,28 @@
+"""Small, local navigation index; searching never instantiates settings pages."""
+import unicodedata
+
+PAGES = [
+    ('home', 'Overview', 'go-home-symbolic', 'Your desktop', 'home welcome summary'),
+    ('appearance', 'Appearance', 'applications-graphics-symbolic', 'Your desktop', 'wallpaper background theme dark light accent color font typography glass animation clock date'),
+    ('taskbar', 'Taskbar', 'view-grid-symbolic', 'Your desktop', 'dock shelf pinned apps icons size alignment order'),
+    ('widgets', 'Widgets', 'preferences-desktop-display-symbolic', 'Your desktop', 'desktop cards clock calendar remove position'),
+    ('productivity', 'Productivity Bar', 'audio-x-generic-symbolic', 'Your desktop', 'media focus timer notifications banners position hide'),
+    ('search', 'Ask & search', 'system-search-symbolic', 'Your desktop', 'files privacy browser web bing search'),
+    ('devices', 'Device & input', 'input-keyboard-symbolic', 'Your device', 'wifi wi-fi network bluetooth display monitor sound volume audio night light mouse touchpad scroll tap click keyboard'),
+    ('session', 'Notifications & lock', 'preferences-system-notifications-symbolic', 'Your device', 'notification banner privacy screen lock timeout idle session battery percentage'),
+    ('security', 'Security', 'security-high-symbolic', 'Your device', 'firewall apparmor secure boot encryption protection'),
+    ('hardware', 'About this device', 'computer-symbolic', 'Your device', 'about version processor cpu intel amd memory ram storage power performance'),
+    ('shortcuts', 'Keyboard shortcuts', 'preferences-desktop-keyboard-shortcuts-symbolic', 'Your device', 'keys hotkeys super multitasking spaces'),
+    ('updates', 'SaffronCore updates', 'saffroncore-release-update', 'Updates', 'release version upgrade ota usb update download restart stable testing'),
+    ('packages', 'Apps & system', 'saffroncore-package-updates', 'Updates', 'packages debian security apps drivers libraries update apt software fixes'),
+]
+
+
+def normalize(text):
+    return ''.join(c for c in unicodedata.normalize('NFKD', text.casefold()) if not unicodedata.combining(c))
+
+
+def matches(query):
+    words = normalize(query).split()
+    return [key for key, name, _icon, _group, terms in PAGES
+            if all(word in normalize(name + ' ' + terms) for word in words)]

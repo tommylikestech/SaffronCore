@@ -1,0 +1,15 @@
+/* SaffronCore 2: native light/dark colors, quiet edges, one control scale. */
+window.saffroncore-app { background-color: @window_bg_color; color: @window_fg_color; }
+.saffroncore-app headerbar { box-shadow: none; background: transparent; border-bottom: 1px solid alpha(currentColor, .07); }
+.saffroncore-app button { border-radius: 10px; }
+.saffroncore-app button:focus-visible { outline: 2px solid @accent_color; outline-offset: 2px; }
+.saffroncore-app entry, .saffroncore-app searchentry { border-radius: 12px; min-height: 34px; }
+.saffroncore-app .boxed-list { border-radius: 14px; }
+.saffroncore-app .boxed-list row { padding: 12px; }
+.saffroncore-app .document { background-color: @view_bg_color; line-height: 1.45; }
+.saffroncore-app .caption { color: alpha(currentColor, .65); }
+.saffroncore-app .update-hero { padding: 26px 18px; border-radius: 22px; background: linear-gradient(135deg, alpha(@accent_bg_color, .13), alpha(@accent_bg_color, .025)); }
+.saffroncore-app .update-title { font-size: 26px; font-weight: 750; letter-spacing: -.5px; }
+.saffroncore-app .update-version { font-size: 12px; font-weight: 650; color: alpha(currentColor, .68); }
+.saffroncore-app .update-status { padding: 20px; border-radius: 16px; background: @card_bg_color; border: 1px solid alpha(currentColor, .07); }
+.saffroncore-app .update-page expander { padding: 12px 0; }

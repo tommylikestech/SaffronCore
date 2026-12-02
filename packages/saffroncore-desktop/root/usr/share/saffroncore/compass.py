@@ -8,6 +8,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+from interface import apply as apply_interface
 from search_core import rank, find_files, web_url, safe_web_url
 
 SETTINGS = [
@@ -17,7 +18,8 @@ SETTINGS = [
  ('Desktop widgets', 'Clock, calendar and Focus widgets', ['saffroncore-welcome','--page=widgets'], 'cards position'),
  ('Productivity Bar', 'Media, position and visibility', ['saffroncore-welcome','--page=productivity'], 'autohide focus'),
  ('Search settings', 'Choose what Ask SaffronCore searches', ['saffroncore-welcome','--page=search'], 'files web privacy'),
- ('System Update', 'System releases and Debian package updates', ['saffroncore-system-update'], 'ota usb upgrade'),
+ ('SaffronCore updates', 'New desktop releases in Home', ['saffroncore-welcome','--page=updates'], 'ota usb upgrade version'),
+ ('Apps & system updates', 'Debian apps, drivers and security fixes in Home', ['saffroncore-welcome','--page=packages'], 'apt packages libraries security'),
  *[(name, 'System settings', ['gnome-control-center', panel], keywords) for name,panel,keywords in [
    ('Wi-Fi','wifi','wireless internet network'),('Bluetooth','bluetooth','devices pairing'),('Sound','sound','audio microphone volume'),
    ('Displays','display','monitor resolution scaling'),('Keyboard','keyboard','shortcuts input'),('Power','power','battery sleep'),
@@ -52,6 +54,7 @@ class Ask(Adw.Application):
         self.mode = 'All'
         self.rendered_query = ''
         self.window = Adw.ApplicationWindow(application=self, title='Ask SaffronCore', default_width=660, default_height=1, resizable=False)
+        apply_interface(self.window)
         self.window.add_css_class('ask-window')
         self.window.connect('close-request', self.close)
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)

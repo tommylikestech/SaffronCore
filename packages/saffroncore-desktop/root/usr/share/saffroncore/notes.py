@@ -11,6 +11,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio, GLib, Gtk
+from interface import apply as apply_interface
 
 
 class Notes(Adw.Application):
@@ -53,6 +54,7 @@ class Notes(Adw.Application):
             self.window.present()
             return
         self.window = Adw.ApplicationWindow(application=self, title='SaffronCore Notes', default_width=870, default_height=610)
+        apply_interface(self.window)
         self.window.connect('close-request', self.close)
         self.toast = Adw.ToastOverlay()
         self.window.set_content(self.toast)

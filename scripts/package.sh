@@ -38,4 +38,5 @@ find "$STAGING" -type f -exec chmod 644 {} +
 find "$STAGING" -type d -exec chmod 755 {} +
 chmod 755 "$STAGING/DEBIAN/preinst" "$STAGING/DEBIAN/postinst" "$STAGING/DEBIAN/postrm" "$STAGING/usr/bin/"*
 chmod 755 "$STAGING/usr/libexec/"*
+python3 "$SOURCE/scripts/package-components.py" "$STAGING" "$(dirname -- "$DESTINATION")"
 dpkg-deb --root-owner-group --build "$STAGING" "$DESTINATION"

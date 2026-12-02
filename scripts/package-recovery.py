@@ -30,9 +30,27 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
         control = root / 'DEBIAN/control'
         control.write_text(re.sub(r'^Version: .*$', 'Version: ' + args.version, control.read_text(), flags=re.M))
     data = root / 'usr/share/saffroncore-recovery-update'
+    # Keep the updater usable before the new desktop components are installed.
+    ui_source = source / 'packages/saffroncore-desktop/root/usr/share/saffroncore'
+    shutil.copyfile(ui_source/'interface.py', data/'saffron_ui.py')
+    shutil.copyfile(ui_source/'interface.css', data/'interface.css')
+    (data/'artwork').mkdir(exist_ok=True)
+    for icon in ('saffroncore-release-update', 'saffroncore-package-updates'):
+        shutil.copyfile(ui_source.parent/'icons/hicolor/scalable/apps'/(icon+'.svg'), data/'artwork'/(icon+'.svg'))
     shutil.copyfile(args.desktop, data / 'saffroncore-desktop.deb')
+    components=[]
+    for name in json.loads((source/'packages/components.json').read_text()):
+        component=args.desktop.parent/f'{name}_{field("Version")}_all.deb'
+        for key, expected in [('Package',name),('Version',field('Version')),('Architecture','all')]:
+            if subprocess.check_output(['dpkg-deb','-f',str(component),key],text=True).strip()!=expected:
+                parser.error('Component package identity mismatch: '+name)
+        filename=name+'.deb'
+        shutil.copyfile(component,data/filename)
+        components.append({'name':name,'version':field('Version'),'architecture':'all','filename':filename,
+                           'sha256':hashlib.sha256(component.read_bytes()).hexdigest()})
     (data / 'payload.json').write_text(json.dumps({'name': field('Package'), 'version': field('Version'),
-        'architecture': field('Architecture'), 'sha256': hashlib.sha256(args.desktop.read_bytes()).hexdigest()}, indent=2) + '\n')
+        'architecture': field('Architecture'), 'sha256': hashlib.sha256(args.desktop.read_bytes()).hexdigest(),
+        'components':components}, indent=2) + '\n')
     docs = root / 'usr/share/doc/saffroncore-recovery-update'
     docs.mkdir(parents=True)
     for name in ('START-HERE.txt', 'LOGIN-RECOVERY.txt'):

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,7 @@ STATE = Path('/var/lib/saffroncore-offline-update')
 PENDING = STATE / 'pending'
 MARKERS = (Path('/system-update'), Path('/etc/system-update'))
 LOG = Path('/var/log/saffroncore-offline-update.log')
+COMPONENTS = ('saffroncore-core', 'saffroncore-shell', 'saffroncore-home', 'saffroncore-notes')
 
 
 def command(args, check=True, timeout=120):
@@ -80,14 +82,32 @@ def package_field(package, field):
     return command(['dpkg-deb', '-f', str(package), field])
 
 
-def verify(package):
-    meta = json.loads((DATA / 'payload.json').read_text())
+def verify_file(package, meta):
+    info = package.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size > 32 * 1024 * 1024:
+        raise RuntimeError('Update payload must be a regular package file within the size limit.')
     if hashlib.sha256(package.read_bytes()).hexdigest() != meta['sha256']:
         raise RuntimeError('Update package is damaged. Reinstall the recovery-update .deb.')
     for key, field in [('name', 'Package'), ('version', 'Version'), ('architecture', 'Architecture')]:
         if package_field(package, field) != meta[key]:
             raise RuntimeError(f'Unexpected update package {field}.')
+
+
+def verify(package):
+    meta = json.loads((DATA / 'payload.json').read_text())
+    verify_file(package, meta)
+    parts = meta.get('components', [])
+    if tuple(part.get('name') for part in parts) != COMPONENTS:
+        raise RuntimeError('The update is missing its SaffronCore component manifest.')
+    for part in parts:
+        if part.get('filename') != part['name'] + '.deb' or part.get('version') != meta['version'] or part.get('architecture') != 'all':
+            raise RuntimeError('Unexpected SaffronCore component metadata.')
+        verify_file(package.parent / part['filename'], part)
     return meta
+
+
+def payload_paths(package, meta):
+    return [str(package)] + [str(package.parent / part['filename']) for part in meta['components']]
 
 
 def preflight(package):
@@ -110,12 +130,12 @@ def preflight(package):
         raise RuntimeError('SaffronCore is already up to date. No restart update is needed.')
     if shutil.disk_usage('/var').free < 64 * 1024 * 1024:
         raise RuntimeError('At least 64 MB of free space is required on /var.')
-    plan = command(['apt-get', '--simulate', '--reinstall', 'install', str(package)])
+    plan = command(['apt-get', '--simulate', '--reinstall', 'install', *payload_paths(package, meta)])
     for line in plan.splitlines():
         parts = line.split()
         if parts and parts[0] in ('Inst', 'Conf', 'Remv'):
             allowed_removal = parts[0] == 'Remv' and parts[1].split(':')[0] == 'saffron-desktop' and current == 'saffron-desktop'
-            if not allowed_removal and (parts[0] == 'Remv' or parts[1].split(':')[0] != 'saffroncore-desktop'):
+            if not allowed_removal and (parts[0] == 'Remv' or parts[1].split(':')[0] not in ('saffroncore-desktop', *COMPONENTS)):
                 raise RuntimeError('Other Debian packages need attention before this update:\n' + plan)
     return meta, plan
 
@@ -133,13 +153,17 @@ def prepare():
             raise RuntimeError('Another offline update is scheduled. Complete or cancel it in Software first.')
     meta, plan = preflight(DATA / 'saffroncore-desktop.deb')
     PENDING.mkdir(mode=0o755, parents=True, exist_ok=True)
-    staging = PENDING / '.package-new.deb'
-    shutil.copyfile(DATA / 'saffroncore-desktop.deb', staging)
-    staging.chmod(0o644)
-    with staging.open('rb') as data:
-        os.fsync(data.fileno())
-    verify(staging)
-    os.replace(staging, PENDING / 'saffroncore-desktop.deb')
+    for name, item in [('saffroncore-desktop.deb', meta)] + [(part['filename'], part) for part in meta['components']]:
+        staging = PENDING / ('.new-' + name)
+        # Replacing a previous staging symlink must never follow its target.
+        if os.path.lexists(staging): staging.unlink()
+        shutil.copyfile(DATA / name, staging)
+        staging.chmod(0o644)
+        with staging.open('rb') as data:
+            os.fsync(data.fileno())
+        verify_file(staging, item)
+        os.replace(staging, PENDING / name)
+    verify(PENDING / 'saffroncore-desktop.deb')
     atomic(PENDING / 'plan.txt', plan + '\n')
     record('prepared', f'SaffronCore {meta["version"]} is stored on the internal drive. Save your work and restart to install.', uuid.uuid4().hex)
     # PackageKit can clear /system-update during a desktop refresh. systemd
@@ -216,9 +240,9 @@ def offline():
             atomic(backup / 'package-plan.txt', plan + '\n', 0o600)
             print('Configuration backup:', backup, flush=True)
             env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
-            # The plan permits only the bundled package. Direct dpkg avoids
+            # The plan permits only the verified bundled packages. Direct dpkg avoids
             # APT's local-file reinstall bug for an unpacked same-version .deb.
-            subprocess.run(['dpkg', '--force-confold', '--force-confmiss', '--install', str(package)],
+            subprocess.run(['dpkg', '--force-confold', '--force-confmiss', '--install', *payload_paths(package, meta)],
                            env=env, check=True, timeout=600)
             # Old maintainer scripts reference a different diversion backup;
             # the new package deliberately uses its own backup filename.
@@ -227,10 +251,11 @@ def offline():
                 if legacy_status == 'config-files':
                     command(['dpkg', '--purge', legacy])
             command(['dconf', 'update'])
-            installed = command(['dpkg-query', '-W', '-f=${db:Status-Status} ${Version}', 'saffroncore-desktop'])
-            if installed != 'installed ' + meta['version']:
-                raise RuntimeError('The desktop package did not finish configuring.')
-            verification = command(['dpkg', '--verify', 'saffroncore-desktop'])
+            for name in ('saffroncore-desktop', *COMPONENTS):
+                installed = command(['dpkg-query', '-W', '-f=${db:Status-Status} ${Version}', name])
+                if installed != 'installed ' + meta['version']:
+                    raise RuntimeError(name + ' did not finish configuring.')
+            verification = command(['dpkg', '--verify', 'saffroncore-desktop', *COMPONENTS])
             for line in verification.splitlines():
                 parts = line.split()
                 if parts[0] == 'missing' or len(parts) < 2 or parts[1] != 'c':

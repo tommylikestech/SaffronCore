@@ -1,0 +1,54 @@
+{
+  "saffroncore-core": {
+    "description": "SaffronCore shared artwork and application surfaces",
+    "depends": "python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1",
+    "paths": [
+      "usr/share/icons",
+      "usr/share/backgrounds/saffroncore",
+      "usr/share/saffroncore/interface.py",
+      "usr/share/saffroncore/interface.css",
+      "usr/share/saffroncore/version",
+      "usr/share/saffroncore/channel",
+      "usr/share/saffroncore/migration.py"
+    ]
+  },
+  "saffroncore-shell": {
+    "description": "SaffronCore workspace, control center, app library and Ask",
+    "depends": "saffroncore-core (= {version}), gnome-shell (>= 48), gnome-shell (<< 49), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1",
+    "paths": [
+      "usr/share/gnome-shell/extensions/saffroncore@saffroncore.local",
+      "usr/share/glib-2.0/schemas/org.gnome.shell.extensions.saffroncore.gschema.xml",
+      "usr/share/saffroncore/compass.py",
+      "usr/share/saffroncore/search_core.py",
+      "usr/share/saffroncore/ask.css",
+      "usr/share/saffroncore/ask.py",
+      "usr/bin/saffroncore-compass",
+      "usr/bin/ask-saffroncore",
+      "usr/share/applications/org.saffroncore.Compass.desktop",
+      "usr/share/applications/org.saffroncore.Ask.desktop"
+    ]
+  },
+  "saffroncore-home": {
+    "description": "SaffronCore desktop and device control hub",
+    "depends": "saffroncore-core (= {version}), saffroncore-recovery-update (>= 2.0.0), gir1.2-gdkpixbuf-2.0, gnome-control-center, power-profiles-daemon",
+    "paths": [
+      "usr/share/saffroncore/welcome.py",
+      "usr/share/saffroncore/welcome.css",
+      "usr/share/saffroncore/preferences.py",
+      "usr/share/saffroncore/hardware.py",
+      "usr/share/saffroncore/security_status.py",
+      "usr/bin/saffroncore-welcome",
+      "usr/share/applications/org.saffroncore.Welcome.desktop",
+      "usr/share/saffroncore/home-capabilities.json"
+    ]
+  },
+  "saffroncore-notes": {
+    "description": "SaffronCore private local notes and tasks",
+    "depends": "saffroncore-core (= {version})",
+    "paths": [
+      "usr/share/saffroncore/notes.py",
+      "usr/bin/saffroncore-notes",
+      "usr/share/applications/org.saffroncore.Notes.desktop"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore Home
+Comment=Desktop, device and update settings
+Exec=saffroncore-welcome
+Icon=saffroncore
+Terminal=false
+NoDisplay=true
+DBusActivatable=false
+Categories=GNOME;GTK;Settings;
+StartupNotify=true

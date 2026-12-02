@@ -38,4 +38,4 @@ expected[splash]=re.sub(r'>VERSION [^<]+ /  INTEL \+ AMD<','>VERSION '+version+'
 for path,text in expected.items():
  if '--check' in sys.argv:assert path.exists() and path.read_text()==text,path
  else:path.write_text(text, encoding='utf-8', newline='\n')
-print('SaffronCore product and both packages:',version)
+print('SaffronCore product and package templates:',version)

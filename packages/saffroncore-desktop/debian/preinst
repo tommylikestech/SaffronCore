@@ -1,5 +1,14 @@
 #!/bin/sh
 set -eu
+# Own the main Settings entry without replacing GNOME's hardware panels.
+# A package-managed diversion preserves the upstream entry through its updates.
+case "$1" in
+    install|upgrade)
+        dpkg-divert --package saffroncore-desktop --add --rename \
+            --divert /usr/share/applications/org.gnome.Settings.desktop.saffroncore-upstream \
+            /usr/share/applications/org.gnome.Settings.desktop
+        ;;
+esac
 # Preserve locally modified legacy conffiles before dpkg replaces their package.
 python3 - <<'PY'
 import hashlib, json, shutil, subprocess

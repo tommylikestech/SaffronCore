@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=SaffronCore System Update
-Comment=Install the bundled update on restart and access recovery tools
+Name=SaffronCore Updates
+Comment=Open SaffronCore and package updates in Home
 Exec=saffroncore-system-update
 Icon=saffroncore-update
 Terminal=false

@@ -9,7 +9,7 @@ export class Surfaces {
     constructor(settings) {
         this._settings = settings;
         this._items = [];
-        for (const [name, title] of [['quickSettings', 'Control center'], ['dateMenu', 'Calendar & notifications']]) {
+        for (const [name, title] of [['dateMenu', 'Calendar & notifications']]) {
             const menu = Main.panel.statusArea[name]?.menu;
             if (!menu?.box || !menu.actor) continue;
             const header = new St.BoxLayout({style_class: 'saffroncore-surface-heading'});

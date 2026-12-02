@@ -7,6 +7,6 @@
  <path fill="none" stroke="url(#a)" stroke-width="45" d="M370 550C420 400 610 500 710 245" opacity=".8"/>
  <path fill="none" stroke="#ffd497" stroke-width="2" d="M360 550C410 400 600 500 700 245" opacity=".5"/>
  <text x="48" y="70" fill="#f0f3e8" font-family="DejaVu Sans" font-size="31" font-weight="bold">SaffronCore</text>
- <text x="50" y="96" fill="#c3ceee" font-family="DejaVu Sans" font-size="11">VERSION 1.4.1  /  INTEL + AMD</text>
+ <text x="50" y="96" fill="#c3ceee" font-family="DejaVu Sans" font-size="11">VERSION 2.0.0  /  INTEL + AMD</text>
  <text x="48" y="416" fill="#c3ceee" font-family="DejaVu Sans" font-size="10">A quieter desktop. Built on Debian.</text>
 </svg>

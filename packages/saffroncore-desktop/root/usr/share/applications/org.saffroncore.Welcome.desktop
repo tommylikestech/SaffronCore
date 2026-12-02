@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=SaffronCore Home
-GenericName=Desktop Customization
-Comment=Customize your SaffronCore desktop, taskbar, widgets and search
+GenericName=Settings
+Comment=Desktop customization, device settings and software updates in one place
 Exec=saffroncore-welcome
 Icon=saffroncore
 Terminal=false
 Categories=GNOME;GTK;Settings;
-Keywords=home;compass;focus;scenes;appearance;glass;intel;hardware;power;
+Keywords=home;settings;control;customization;appearance;taskbar;widgets;search;notifications;devices;hardware;power;updates;packages;
 StartupNotify=true

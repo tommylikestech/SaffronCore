@@ -1,6 +1,6 @@
 # SaffronCore updates
 
-**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable and Testing now offer the signed 1.4.1 maintenance update to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
+**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable and Testing now offer the signed 2.0.0 desktop update to older clients. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
 
 ## One text file, no GitHub API
 
@@ -12,17 +12,19 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-In 1.3.0 and later, **SaffronCore System Update** has two independent tabs:
+In 2.0.0, **SaffronCore Home** has two independent update pages. The Updates
+shortcut opens Home. The USB updater keeps a standalone window on older
+desktops until Home has been upgraded:
 
-1. **System updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Keep Stable (the 1.4.0 default) or your saved Testing preference, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
+1. **SaffronCore updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Keep Stable (the 1.4.0 default) or your saved Testing preference, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
 2. Choose **Download & prepare** for an online build or **Prepare update** for a newer installed USB payload. Administrator authentication is required. Save work, then explicitly choose **Restart & install**. Preparation schedules the update for the next restart, including a restart initiated elsewhere.
-3. **Package updates → Check package updates** refreshes configured APT indexes and simulates the upgrade. It installs nothing. If upgrades exist, choose **Install package updates** separately. This tab never schedules a SaffronCore update or restarts automatically.
+3. **Apps & system → Check for updates** refreshes configured APT indexes and simulates the upgrade. It installs nothing. If upgrades exist, choose **Install updates** separately. This page never schedules a SaffronCore update or restarts automatically.
 
 The package action runs strict `apt-get update`, then `apt-get --yes --with-new-pkgs --no-remove upgrade`. It respects holds and local configuration edits, allows new dependencies, and refuses removals. It handles configured Debian repositories, not Flatpak apps or a new Debian major release. Package updates may require a later manual restart. An APT failure is reported; some packages may already have changed during an interrupted installation. There is no transactional disk rollback.
 
-On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate tabs. Legacy Saffron-branded systems need the USB/local name-migration package first.
+On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate pages in Home. Legacy Saffron-branded systems need the USB/local name-migration package first.
 
-USB is the recommended fallback: extract all of `SaffronCore-1.4.0-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload in the System tab. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **Logs and recovery**. Complete or cancel any scheduled offline update before package maintenance.
+USB is the recommended fallback: extract all of `SaffronCore-2.0.0-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
 
 ## Hosting and privacy
 
@@ -32,7 +34,7 @@ The complete static hosting ZIP is an optional mirror/backup. A different privat
 
 ## Publish and promote
 
-Use one increasing semantic version from `VERSION` for the product and both packages. Run `python3 scripts/sync-version.py` after changing it. The build checks agreement. 1.3.0 supersedes the historical product 1.1 / internal 1.2.12 builds; do not rename old packages or edit old signed rows.
+Use one increasing semantic version from `VERSION` for the product and all component packages. Run `python3 scripts/sync-version.py` after changing it. The build checks agreement. 1.3.0 supersedes the historical product 1.1 / internal 1.2.12 builds; do not rename old packages or edit old signed rows.
 
 Copy the complete updater into `updates/packages/`, then sign and append its record:
 

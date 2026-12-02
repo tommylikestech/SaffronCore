@@ -41,7 +41,7 @@ edge-tiling=true
 disable-user-extensions=false
 welcome-dialog-last-shown-version='48'
 enabled-extensions=['blur-my-shell@aunetx', 'saffroncore@saffroncore.local', 'ubuntu-appindicators@ubuntu.com']
-favorite-apps=['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop', 'org.gnome.Calendar.desktop', 'org.gnome.Software.desktop', 'org.gnome.Settings.desktop']
+favorite-apps=['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop', 'org.gnome.Calendar.desktop', 'org.gnome.Software.desktop']
 
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'

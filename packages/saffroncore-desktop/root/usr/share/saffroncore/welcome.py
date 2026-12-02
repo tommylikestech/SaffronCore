@@ -3,13 +3,17 @@
 import subprocess
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+gi.require_version('GdkPixbuf', '2.0')
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango
 from hardware import snapshot
+from preferences import PAGES, matches
+from interface import apply as apply_interface
 
 DATA = Path('/usr/share/saffroncore')
 VERSION = (DATA / 'version').read_text().strip()
@@ -59,9 +63,17 @@ class SaffronCore(Adw.Application):
         self.requested_page = 'home'
         self._focus_timer = 0
         self._setting_connections = []
+        self._preview_executor = None
+        self._preview_future = None
+        self._preview_generation = 0
+        self._update_pages = None
         self.connect('command-line', self.command_line)
         self.connect('activate', self.activate)
         self.connect('shutdown', self.cleanup)
+        find = Gio.SimpleAction.new('find-settings', None)
+        find.connect('activate', lambda *_: self.find_preferences())
+        self.add_action(find)
+        self.set_accels_for_action('app.find-settings', ['<Primary>f'])
 
     def command_line(self, _, command):
         options = command.get_options_dict()
@@ -74,6 +86,9 @@ class SaffronCore(Adw.Application):
         return 0
 
     def cleanup(self, *_):
+        self._preview_generation += 1
+        if self._preview_executor:
+            self._preview_executor.shutdown(wait=False, cancel_futures=True)
         if self._focus_timer:
             GLib.Source.remove(self._focus_timer)
         if getattr(self, '_look_id', 0):
@@ -84,7 +99,7 @@ class SaffronCore(Adw.Application):
 
     def activate(self, *_):
         if self.window:
-            self.nav.select_row(self.rows.get(self.requested_page, self.rows['home']))
+            self.go(self.requested_page if self.requested_page in self.rows else 'home')
             self.window.present()
             return
         state = Path(GLib.get_user_state_dir()) / 'saffroncore' / 'welcomed'
@@ -93,57 +108,82 @@ class SaffronCore(Adw.Application):
         css = Gtk.CssProvider()
         css.load_from_path(str(DATA / 'welcome.css'))
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        self.window = Adw.ApplicationWindow(application=self, title='SaffronCore Home · Customize your desktop', default_width=1000, default_height=690)
-        self.window.set_size_request(790, 560)
+        self.window = Adw.ApplicationWindow(application=self, title='SaffronCore Home', default_width=1060, default_height=720)
+        self.window.set_size_request(560, 420)
+        self.window.connect('close-request', self.close_requested)
+        apply_interface(self.window)
         self.window.add_css_class('saffroncore')
+        self._interface = settings('org.gnome.desktop.interface')
         self.toast = Adw.ToastOverlay()
         self.window.set_content(self.toast)
         outer = box(spacing=0)
         self.toast.set_child(outer)
         header = Adw.HeaderBar()
-        header.set_title_widget(label('SaffronCore Home', 'caption'))
+        header.set_title_widget(label('SaffronCore Home', 'card-heading'))
+        self.sidebar_button = Gtk.ToggleButton(icon_name='sidebar-show-symbolic', tooltip_text='Show navigation')
+        header.pack_start(self.sidebar_button)
         compass = Gtk.Button(icon_name='saffroncore-compass', tooltip_text='Ask SaffronCore · Super + K')
         compass.connect('clicked', lambda *_: self.shell_action('OpenCompass'))
         header.pack_end(compass)
         if Path('/run/live/medium/live/filesystem.squashfs').exists():
             header.pack_end(self.button('Install SaffronCore', lambda: self.launch(['calamares-install-debian']), True))
         outer.append(header)
-        body = box(False, 0)
+        body = Adw.OverlaySplitView()
+        self.split = body
+        body.set_min_sidebar_width(230)
+        body.set_max_sidebar_width(230)
+        body.set_pin_sidebar(True)
         body.set_vexpand(True)
         outer.append(body)
+        self.sidebar_button.bind_property('active', body, 'show-sidebar', GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+        body.connect('notify::collapsed', lambda *_: self.sidebar_button.set_visible(body.get_collapsed()))
+        self.sidebar_button.set_visible(False)
+        body.set_show_sidebar(True)
+        breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 820sp'))
+        breakpoint.add_setter(body, 'collapsed', True)
+        self.window.add_breakpoint(breakpoint)
         sidebar = box(spacing=0, style='sidebar')
-        sidebar.set_size_request(206, -1)
-        body.append(sidebar)
+        body.set_sidebar(sidebar)
         brand = box(False, 10)
-        margins(brand, 24)
+        margins(brand, 20)
         icon = Gtk.Image.new_from_icon_name('saffroncore')
-        icon.set_pixel_size(36)
+        icon.set_pixel_size(30)
         brand.append(icon)
         brand.append(label('SaffronCore', 'brand'))
         sidebar.append(brand)
+        self.find_settings = Gtk.SearchEntry(placeholder_text='Find a setting', search_delay=100)
+        self.find_settings.set_tooltip_text('Search settings · Ctrl F')
+        self.find_settings.set_margin_start(16)
+        self.find_settings.set_margin_end(16)
+        self.find_settings.set_margin_bottom(10)
+        self.find_settings.connect('search-changed', lambda *_: self.filter_preferences())
+        self.find_settings.connect('activate', lambda *_: self.open_first_match())
+        self.find_settings.connect('stop-search', lambda *_: self.find_settings.set_text(''))
+        sidebar.append(self.find_settings)
         self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
-        sidebar.append(self.nav)
+        self.nav.set_header_func(self.navigation_header)
+        nav_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.nav_scroll = nav_scroll
+        nav_scroll.set_child(self.nav)
+        sidebar.append(nav_scroll)
+        self.no_matches = label('No matching settings', 'caption')
+        margins(self.no_matches, 18)
+        self.no_matches.set_visible(False)
+        sidebar.append(self.no_matches)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=180)
         self.stack.set_hexpand(True)
-        body.append(self.stack)
-        pages = [('home', 'Home', 'go-home-symbolic', self.home),
-                 ('appearance', 'Appearance', 'applications-graphics-symbolic', self.appearance),
-                 ('widgets', 'Widgets', 'preferences-desktop-display-symbolic', self.widgets),
-                 ('taskbar', 'Taskbar', 'view-grid-symbolic', self.taskbar),
-                 ('productivity', 'Productivity Bar', 'audio-x-generic-symbolic', self.productivity),
-                 ('search', 'Search', 'system-search-symbolic', self.search_preferences),
-                 ('security', 'Security', 'security-high-symbolic', self.security),
-                 ('hardware', 'System', 'computer-symbolic', self.hardware),
-                 ('shortcuts', 'Shortcuts', 'input-keyboard-symbolic', self.shortcuts)]
+        body.set_content(self.stack)
         self.rows = {}
         self._pages = {}
-        for key, name, glyph, create in pages:
+        for key, name, glyph, group, _terms in PAGES:
+            create = self.search_preferences if key == 'search' else getattr(self, key)
             row = Gtk.ListBoxRow()
             line = box(False, 12)
             line.append(Gtk.Image.new_from_icon_name(glyph))
             line.append(label(name))
             row.set_child(line)
             row.key = key
+            row.group = group
             self.nav.append(row)
             self.rows[key] = row
             scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -151,21 +191,58 @@ class SaffronCore(Adw.Application):
             self.stack.add_named(scroll, key)
         self.nav.connect('row-selected', self.select_page)
         self.nav.select_row(self.rows.get(self.requested_page, self.rows['home']))
-        spacer = box()
-        spacer.set_vexpand(True)
-        sidebar.append(spacer)
-        footer = box(spacing=7)
-        margins(footer, 24)
-        footer.append(label('VERSION ' + VERSION, 'eyebrow'))
-        footer.append(label(CHANNEL.upper(), 'footer'))
-        footer.append(label('Intel + AMD · x86-64', 'footer'))
-        footer.append(label('Built on Debian 13', 'footer'))
-        footer.append(label('Keep your system up to date', 'footer'))
+        footer = box(spacing=5)
+        margins(footer, 20)
+        footer.append(label('SaffronCore ' + VERSION, 'footer'))
+        footer.append(label('Desktop & device controls', 'caption'))
         sidebar.append(footer)
-        self._interface = settings('org.gnome.desktop.interface')
         self._look_id = self._interface.connect('changed::color-scheme', lambda *_: self.apply_app_look())
         self.apply_app_look()
         self.window.present()
+
+    def navigation_header(self, row, before):
+        row.set_header(label(row.group, 'nav-group') if before is None or before.group != row.group else None)
+
+    def close_requested(self, *_):
+        if self._update_pages and self._update_pages.busy:
+            self.notify('An update task is still running. This window will stay open until it finishes.')
+            return True
+        return False
+
+    def update_pages(self):
+        if self._update_pages is None:
+            sys.path.insert(0, '/usr/share/saffroncore-recovery-update')
+            from update_app import UpdatePages
+            self._update_pages = UpdatePages(self.window)
+        return self._update_pages
+
+    def updates(self):
+        return self.update_pages().system
+
+    def packages(self):
+        return self.update_pages().packages
+
+    def find_preferences(self):
+        if self.split.get_collapsed():
+            self.split.set_show_sidebar(True)
+        self.find_settings.grab_focus()
+
+    def filter_preferences(self):
+        found = matches(self.find_settings.get_text())
+        for key, row in self.rows.items():
+            row.set_visible(key in found)
+        self.nav.invalidate_headers()
+        self.no_matches.set_visible(not found)
+
+    def open_first_match(self):
+        found = matches(self.find_settings.get_text())
+        if found:
+            self.nav.select_row(self.rows[found[0]])
+
+    def go(self, key):
+        self.find_settings.set_text('')
+        self.filter_preferences()
+        self.nav.select_row(self.rows[key])
 
     def select_page(self, _, row):
         if row is None:
@@ -174,13 +251,33 @@ class SaffronCore(Adw.Application):
         if scroll.get_child() is None:
             content = create()
             margins(content, 28)
-            scroll.set_child(content)
+            clamp = Adw.Clamp(maximum_size=900, tightening_threshold=700, child=content)
+            scroll.set_child(clamp)
         self.stack.set_visible_child_name(row.key)
+        if self.split.get_collapsed():
+            self.split.set_show_sidebar(False)
         if self._focus_timer:
             GLib.Source.remove(self._focus_timer)
             self._focus_timer = 0
         if row.key == 'home':
             self.update_focus()
+        def reveal_selection(_widget, _clock):
+            if self.nav.get_selected_row() is not row:
+                return False
+            allocated, bounds = row.compute_bounds(self.nav_scroll)
+            if not allocated or not bounds.get_height():
+                return True
+            adjustment = self.nav_scroll.get_vadjustment()
+            # Bounds include the row's CSS padding, unlike get_height().
+            top = bounds.get_y()
+            bottom = top + bounds.get_height()
+            visible_height = self.nav_scroll.get_height()
+            if top < 0:
+                adjustment.set_value(adjustment.get_value() + top)
+            elif bottom > visible_height:
+                adjustment.set_value(adjustment.get_value() + bottom - visible_height)
+            return False
+        self.nav.add_tick_callback(reveal_selection)
 
     def apply_app_look(self):
         light = self._interface.get_string('color-scheme') != 'prefer-dark'
@@ -238,22 +335,30 @@ class SaffronCore(Adw.Application):
         return card
 
     def home(self):
-        page = self.heading('Customize your desktop', 'SaffronCore Home is where you make this desktop yours.')
+        page = self.heading('Overview', 'Desktop, device and everyday controls.')
+        hero = box(False, 20, 'workspace-card')
+        words = box(spacing=8)
+        words.set_hexpand(True)
+        words.set_valign(Gtk.Align.CENTER)
+        words.append(label('SAFFRONCORE ' + VERSION, 'eyebrow'))
+        words.append(label('Your desktop', 'workspace-title', True))
+        words.append(label('Wallpaper, colors and layout.', 'subtitle', True))
+        customize = self.button('Personalize', lambda: self.go('appearance'), True)
+        customize.set_halign(Gtk.Align.START)
+        words.append(customize)
+        hero.append(words)
+        hero.append(self.desktop_preview())
+        page.append(hero)
         for entries in [
-            [('Appearance','Wallpaper, colors and effects','applications-graphics-symbolic','appearance'),
-             ('Taskbar','Pinned apps, size and alignment','view-grid-symbolic','taskbar')],
-            [('Widgets','Choose what stays on your desktop','preferences-desktop-display-symbolic','widgets'),
-             ('Productivity Bar','Visibility, media and Focus','audio-x-generic-symbolic','productivity')],
+            [('Taskbar & apps','Your pinned apps, in your order','view-grid-symbolic','taskbar'),
+             ('Device & input','Connections, displays and controls','input-keyboard-symbolic','devices')],
+            [('Productivity Bar','Media, notifications and Focus','audio-x-generic-symbolic','productivity'),
+             ('Widgets','Keep useful things in view','preferences-desktop-display-symbolic','widgets')],
         ]:
-            row = Gtk.Box(spacing=14, homogeneous=True)
+            row = Gtk.Box(spacing=12, homogeneous=True)
             for title, description, icon, key in entries:
-                row.append(self.card(title, description, icon, 'Customize', lambda k=key: self.nav.select_row(self.rows[k])))
+                row.append(self.navigation_card(title, description, icon, lambda k=key: self.go(k)))
             page.append(row)
-        tools = box(False, 12)
-        tools.append(self.button('Search settings', lambda: self.nav.select_row(self.rows['search'])))
-        tools.append(self.button('System Update', lambda: self.launch(['saffroncore-system-update'])))
-        tools.append(self.button('Open Notes', lambda: self.launch(['saffroncore-notes'])))
-        page.append(tools)
         self._focus_settings = settings('org.gnome.shell.extensions.saffroncore')
         focus = box(False, 14, 'card')
         focus.append(Gtk.Image.new_from_icon_name('saffroncore-focus-symbolic'))
@@ -265,7 +370,92 @@ class SaffronCore(Adw.Application):
         for key in ('focus-until', 'focus-duration'):
             ident = self._focus_settings.connect('changed::' + key, lambda *_: self.update_focus())
             self._setting_connections.append((self._focus_settings, ident))
+        row = Gtk.Box(spacing=12, homogeneous=True)
+        row.append(self.navigation_card('SaffronCore updates', 'New features for your desktop', 'saffroncore-release-update', lambda: self.go('updates')))
+        row.append(self.navigation_card('Apps & system', 'Security fixes and essential updates', 'saffroncore-package-updates', lambda: self.go('packages')))
+        page.append(row)
         return page
+
+    def navigation_card(self, title, subtitle, icon, callback):
+        button = Gtk.Button()
+        button.add_css_class('navigation-card')
+        row = box(False, 14)
+        image = Gtk.Image.new_from_icon_name(icon)
+        image.set_pixel_size(22)
+        image.add_css_class('navigation-icon')
+        row.append(image)
+        words = box(spacing=5)
+        words.set_hexpand(True)
+        words.append(label(title, 'card-heading', True))
+        words.append(label(subtitle, 'subtitle', True))
+        row.append(words)
+        row.append(Gtk.Image.new_from_icon_name('go-next-symbolic'))
+        button.set_child(row)
+        button.connect('clicked', lambda *_: callback())
+        return button
+
+    def desktop_preview(self):
+        preview = Gtk.Overlay()
+        preview.add_css_class('desktop-preview')
+        preview.set_overflow(Gtk.Overflow.HIDDEN)
+        preview.set_size_request(210, 146)
+        preview.set_valign(Gtk.Align.CENTER)
+        picture = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
+        preview.set_child(picture)
+        background = settings('org.gnome.desktop.background')
+        last_uri = None
+        def sync_wallpaper(*_):
+            nonlocal last_uri
+            key = 'picture-uri-dark' if self._interface.get_string('color-scheme') == 'prefer-dark' else 'picture-uri'
+            uri = background.get_string(key)
+            if uri == last_uri: return
+            last_uri = uri
+            file = Gio.File.new_for_uri(uri) if uri.startswith('file:') else None
+            self._preview_generation += 1
+            generation = self._preview_generation
+            if self._preview_future: self._preview_future.cancel()
+            if file is None:
+                picture.set_paintable(None)
+                return
+            if self._preview_executor is None:
+                self._preview_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='saffron-thumbnail')
+            def load():
+                try:
+                    path = Path(file.get_path())
+                    if not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
+                        raise ValueError('Preview unavailable')
+                    _format, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
+                    if width <= 0 or height <= 0 or width * height > 64_000_000:
+                        raise ValueError('Preview dimensions exceed the limit')
+                    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 420, 292, True)
+                except (GLib.Error, OSError, TypeError, ValueError):
+                    pixbuf = None
+                def show():
+                    if generation == self._preview_generation:
+                        picture.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf) if pixbuf else None)
+                    return False
+                GLib.idle_add(show)
+            self._preview_future = self._preview_executor.submit(load)
+        for source, key in [(background, 'picture-uri'), (background, 'picture-uri-dark'), (self._interface, 'color-scheme')]:
+            self._setting_connections.append((source, source.connect('changed::' + key, sync_wallpaper)))
+        sync_wallpaper()
+        shelf = box(False, 8, 'preview-shelf')
+        shelf.set_halign(Gtk.Align.CENTER)
+        shelf.set_valign(Gtk.Align.END)
+        shelf.set_margin_bottom(10)
+        pinned = settings('org.gnome.shell')
+        def sync_pins(*_):
+            while child := shelf.get_first_child(): shelf.remove(child)
+            for ident in pinned.get_strv('favorite-apps')[:5]:
+                app = Gio.DesktopAppInfo.new(ident)
+                if app and app.get_icon():
+                    icon = Gtk.Image.new_from_gicon(app.get_icon())
+                    icon.set_pixel_size(20)
+                    shelf.append(icon)
+        self._setting_connections.append((pinned, pinned.connect('changed::favorite-apps', sync_pins)))
+        sync_pins()
+        preview.add_overlay(shelf)
+        return preview
 
 
     def update_focus(self):
@@ -289,6 +479,7 @@ class SaffronCore(Adw.Application):
         words.append(label(subtitle, 'subtitle', True))
         row.append(words)
         toggle = Gtk.Switch(active=active, valign=Gtk.Align.CENTER)
+        toggle.update_property([Gtk.AccessibleProperty.LABEL], [title])
         toggle.connect('notify::active', lambda widget, _: callback(widget.get_active()))
         row.append(toggle)
         row.toggle = toggle
@@ -397,12 +588,60 @@ class SaffronCore(Adw.Application):
             if selected >= len(values):
                 return
             value = values[selected]
-            (source.set_int if isinstance(value, int) else source.set_string)(key, value)
+            source.set_value(key, GLib.Variant(source.get_value(key).get_type_string(), value))
         dropdown.connect('notify::selected', write)
         ident = source.connect('changed::' + key, lambda *_: dropdown.set_selected(selection()))
         self._setting_connections.append((source, ident))
         row.append(dropdown)
         return row
+
+    def devices(self):
+        page = self.heading('Device & input', 'Connections and controls for the way you work.')
+        for entries in [
+            [('Connections', 'Wi-Fi, Ethernet and VPN', 'network-wireless-symbolic', 'network'),
+             ('Bluetooth', 'Pair and manage devices', 'bluetooth-symbolic', 'bluetooth')],
+            [('Displays', 'Resolution, scaling and arrangement', 'video-display-symbolic', 'display'),
+             ('Sound', 'Speakers, microphones and levels', 'audio-volume-high-symbolic', 'sound')],
+        ]:
+            row = Gtk.Box(spacing=12, homogeneous=True)
+            for title, desc, icon, panel in entries:
+                row.append(self.navigation_card(title, desc, icon, lambda p=panel: self.launch(['gnome-control-center', p])))
+            page.append(row)
+        color = settings('org.gnome.settings-daemon.plugins.color')
+        display = box(spacing=18, style='card')
+        display.append(label('Screen comfort', 'section-title'))
+        display.append(self.preference_switch(color, 'night-light-enabled', 'Night Light', 'Use a warmer display in the evening.'))
+        display.append(self.preference_switch(color, 'night-light-schedule-automatic', 'Sunset to sunrise', 'Let the system choose the Night Light schedule.'))
+        page.append(display)
+        touchpad = settings('org.gnome.desktop.peripherals.touchpad')
+        inputs = box(spacing=18, style='card')
+        inputs.append(label('Touchpad', 'section-title'))
+        inputs.append(self.preference_switch(touchpad, 'tap-to-click', 'Tap to click', 'A light tap works like a mouse click.'))
+        inputs.append(self.preference_switch(touchpad, 'natural-scroll', 'Natural scrolling', 'Move content in the direction of your fingers.'))
+        inputs.append(self.preference_switch(touchpad, 'disable-while-typing', 'Pause while typing', 'Reduce accidental touches when using the keyboard.'))
+        page.append(inputs)
+        page.append(self.navigation_card('Keyboard & accessibility', 'Input layouts, typing and access options', 'preferences-desktop-accessibility-symbolic', lambda: self.launch(['gnome-control-center', 'universal-access'])))
+        page.append(label('Hardware panels open the system device settings. Available controls depend on your hardware.', 'caption', True))
+        return page
+
+    def session(self):
+        page = self.heading('Notifications & lock', 'Decide when to hear from apps and what stays private.')
+        source = settings('org.gnome.desktop.notifications')
+        group = box(spacing=18, style='card')
+        group.append(self.preference_switch(source, 'show-banners', 'Notification banners', 'Show incoming notifications. Focus can pause these temporarily.'))
+        group.append(Gtk.Separator())
+        group.append(self.preference_switch(source, 'show-in-lock-screen', 'Notifications on the lock screen', 'Allow notifications while this device is locked. Individual app privacy settings still apply.'))
+        group.append(Gtk.Separator())
+        group.append(self.preference_switch(settings('org.gnome.desktop.sound'), 'event-sounds', 'System sounds', 'Play feedback for system events.'))
+        page.append(group)
+        lock = box(spacing=18, style='card')
+        lock.append(label('Screen & locking', 'section-title'))
+        lock.append(self.preference_choice(settings('org.gnome.desktop.session'), 'idle-delay', 'Blank screen', 'Turn the display off after inactivity.', [(0,'Never'), (60,'1 minute'), (300,'5 minutes'), (600,'10 minutes'), (900,'15 minutes'), (1800,'30 minutes')]))
+        lock.append(self.preference_switch(settings('org.gnome.desktop.screensaver'), 'lock-enabled', 'Automatic screen lock', 'Require your password after the screen locks.'))
+        lock.append(self.preference_switch(self._interface, 'show-battery-percentage', 'Battery percentage', 'Show the remaining charge in the taskbar when a battery is present.'))
+        page.append(lock)
+        page.append(self.navigation_card('Per-app notifications', 'Choose which apps can send notifications', 'preferences-system-notifications-symbolic', lambda: self.launch(['gnome-control-center', 'notifications'])))
+        return page
 
     def widgets(self):
         page = self.heading('Desktop widgets', 'Choose what appears behind your windows. Remove any widget with its × button, or restore it here.')
@@ -456,7 +695,7 @@ class SaffronCore(Adw.Application):
         self.security_content = box(spacing=16, style='card')
         self.security_content.append(label('Reading security status…', 'subtitle'))
         page.append(self.security_content)
-        page.append(self.button('Check package updates', lambda: self.launch(['saffroncore-system-update', '--packages'])))
+        page.append(self.button('Open package updates', lambda: self.go('packages')))
         page.append(self.button('Security and firewall guide', lambda: Gio.AppInfo.launch_default_for_uri('file:///usr/share/doc/saffroncore-desktop/SECURITY.md', None)))
         def collect():
             from security_status import snapshot as security_snapshot
@@ -561,7 +800,8 @@ class SaffronCore(Adw.Application):
         self.notify('Appearance updated')
 
     def hardware(self):
-        page = self.heading('System', 'Hardware information and available power profiles.')
+        page = self.heading('About this device', 'SaffronCore ' + VERSION + ' · ' + CHANNEL.title())
+        page.append(self.navigation_card('SaffronCore updates', 'Check for a new desktop release', 'saffroncore-release-update', lambda: self.go('updates')))
         self.hardware_content = box(spacing=18)
         page.append(self.hardware_content)
         self.hardware_content.append(label('Reading your hardware…', 'subtitle'))
@@ -570,7 +810,7 @@ class SaffronCore(Adw.Application):
         actions.append(self.button('Power settings', lambda: self.launch(['gnome-control-center', 'power'])))
         actions.append(self.button('System monitor', lambda: self.launch(['gnome-system-monitor'])))
         page.append(actions)
-        page.append(label('Profiles depend on firmware and drivers. A virtual machine may expose fewer controls than a laptop.', 'caption', True))
+        page.append(label('Built on Debian 13 and GNOME 48. SaffronCore provides the desktop, Home, Ask, Notes and update experience. Profiles depend on your firmware and drivers.', 'caption', True))
         self.refresh_hardware()
         return page
 

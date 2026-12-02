@@ -4,7 +4,7 @@ The compact top bar shows the local clock, media controls, Focus, and activities
 
 Media players use the standard `org.mpris.MediaPlayer2.Player` D-Bus interface. No SaffronCore plugin is needed for a player that implements MPRIS. The bar follows title, artist and playback changes and honors the player's control capabilities. It does not download cover art or poll media players.
 
-## Notifications in 1.4.1
+## Notifications
 
 Applications continue to use standard desktop notifications. Banners expand from
 the bar’s left/center/right position, then retreat after the native timeout or

@@ -30,8 +30,11 @@ for name in ('grub-efi-amd64-signed', 'shim-signed', 'mokutil', 'grub-pc-bin',
              'intel-microcode', 'amd64-microcode', 'saffroncore-desktop', 'saffroncore-recovery-update'):
     assert name in packages, ('Required image package missing; audit the extracted squashfs, not live-build cleanup state', name)
 known = {r['binary'].split(':')[0]: r['version'] for r in json.loads(args.source_mapping.read_text())}
+owned = {'saffroncore-desktop', 'saffroncore-recovery-update', *json.loads((source/'packages/components.json').read_text())}
+for name in owned:
+    assert packages.get(name) == (source/'VERSION').read_text().strip(), ('Component missing or version mismatch', name)
 uncovered = {k: v for k, v in packages.items()
-             if k not in ('saffroncore-desktop', 'saffroncore-recovery-update') and known.get(k) != v}
+             if k not in owned and known.get(k) != v}
 assert not uncovered, ('Missing corresponding-source versions', uncovered)
 for name in ('firmware-b43-installer', 'firmware-b43legacy-installer', 'firmware-ipw2x00', 'firmware-ivtv'):
     assert name not in packages, name

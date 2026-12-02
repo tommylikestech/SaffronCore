@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
 if [ "$1" = remove ] || [ "$1" = purge ]; then
+    if [ "$(dpkg-divert --listpackage /usr/share/applications/org.gnome.Settings.desktop)" = saffroncore-desktop ]; then
+        rm -f /usr/share/applications/org.gnome.Settings.desktop
+        dpkg-divert --package saffroncore-desktop --remove --rename \
+            --divert /usr/share/applications/org.gnome.Settings.desktop.saffroncore-upstream \
+            /usr/share/applications/org.gnome.Settings.desktop
+    fi
     if [ -d /run/systemd/system ]; then
         systemctl disable --now saffroncore-firewall.service saffroncore-security-init.service || true
         systemctl daemon-reload

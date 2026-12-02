@@ -1,11 +1,11 @@
 # Public release review
 
-## Current release: 1.4.1 Stable
+## Current release: 2.0.0 Stable
 
-Stable and Testing offer the same signed 1.4.1 payload to older clients.
-Use [the 1.4.1 update guide](VERSION-1.4.1.md) for the separate System and
+Stable and Testing offer the same signed 2.0.0 payload to older clients.
+Use [the 2.0.0 update guide](VERSION-2.0.0.md) for the separate System and
 Package update controls and the USB fallback. No token or GitHub API is
-needed for the public text feed. The [1.4.1 verification record](VERIFICATION-1.4.1.md)
+needed for the public text feed. The [2.0.0 verification record](VERIFICATION-2.0.0.md)
 covers the final image, package/source checks and installation/update tests.
 Earlier ISO downloads were withdrawn following the documented
 [firmware distribution issue](FIRMWARE-DISTRIBUTION.md); their source archives

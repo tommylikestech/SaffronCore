@@ -1,44 +1,58 @@
-# SaffronCore 1.4.1 screenshots
+# SaffronCore 2.0.0 screenshots
 
-Actual captures from the released 1.4.1 ISO’s live GNOME desktop at 1280 × 800.
-The notification is a disposable test fixture; these are running applications,
-not design mockups. [Download and update](VERSION-1.4.1.md).
+Actual captures from the released 2.0.0 ISO and its installed GNOME desktop at
+1280 × 800. These are running applications. The authentication example uses a
+disposable test account. [Download and update](VERSION-2.0.0.md).
 
 ## Desktop
 
-Original icons, removable widgets and one taskbar. Home remains pinned by default.
+The familiar original icons, removable widgets, Productivity Bar and one shelf.
 
-![SaffronCore 1.4.1 desktop](screenshots/1.4.1-desktop.png)
+![SaffronCore 2.0.0 desktop](screenshots/2.0.0-desktop.png)
+
+## Home
+
+Settings, customization and updates share one Home window. Pages load when
+opened, and Ctrl F searches settings locally.
+
+![Home overview](screenshots/2.0.0-home.png)
+
+## Updates
+
+SaffronCore releases and Debian package maintenance have their own pages,
+original icons and explicit check/install steps.
+
+![SaffronCore update page in Home](screenshots/2.0.0-updates.png)
+
+![Apps and system package updates in Home](screenshots/2.0.0-package-updates.png)
+
+## Control center
+
+Native hardware controls, Focus, desktop widgets and shortcuts into Home.
+
+![Control center](screenshots/2.0.0-control-center.png)
+
+## Spaces
+
+Live workspaces, window search and Your apps. The shelf stays consistent.
+
+![Spaces multitasking](screenshots/2.0.0-spaces.png)
 
 ## App library
 
-Swipe horizontally to change pages, or use the wheel, page buttons and keyboard.
-Tap/click outside or press Escape to dismiss.
+Swipe horizontally to change pages. Tap outside or press Escape to dismiss.
 
-![Swipeable app library](screenshots/1.4.1-app-library.png)
+![SaffronCore app library](screenshots/2.0.0-app-library.png)
 
-## Ask SaffronCore
+## Authentication
 
-A compact search field with local apps, filenames and settings beneath it.
-Explicit Web submission opens the browser; typing sends no web requests.
+The SaffronCore mark appears on the password page and native administrative
+prompts. The system still controls authentication and shows the requested action.
 
-![Ask search results](screenshots/1.4.1-ask.png)
+![Password sign-in](screenshots/2.0.0-sign-in.png)
 
-## Notifications
+![Native administrative authentication](screenshots/2.0.0-authentication.png)
 
-Notifications expand from the Productivity Bar’s position and retreat after their
-native timeout. Action buttons still belong to the application. This screenshot
-shows a test notification expanded to expose its action.
-
-![Productivity Bar notification](screenshots/1.4.1-notification.png)
-
-## Customization
-
-Home → Productivity Bar includes the notification presentation switch alongside
-position, media and visibility settings.
-
-![Productivity Bar preferences](screenshots/1.4.1-productivity-settings.png)
-
-[Verification and limits](VERIFICATION-1.4.1.md) ·
-[1.4.0 gallery](SCREENSHOTS-1.4.0.md) · [1.1 gallery](SCREENSHOTS-1.1.md).
+[Verification and limits](VERIFICATION-2.0.0.md) ·
+[1.4.1 gallery](SCREENSHOTS-1.4.1.md) · [1.4.0 gallery](SCREENSHOTS-1.4.0.md).
 Historical screenshots retain their original versions.

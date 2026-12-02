@@ -25,7 +25,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${{BASH_SOURCE[0]}}")"
 sha256sum -c SHA256SUMS
 sudo dpkg -i "./{filename}"
-printf '\\nOpen SaffronCore System Update → System updates. Choose Check for updates, then Prepare update. Save your work and choose Restart & install when ready.\\n'
+printf '\\nOpen SaffronCore Updates. Choose Check for updates, then Prepare update. On 2.0, these controls are inside Home. Save your work and choose Restart & install when ready.\\n'
 '''.encode()
 files['SHA256SUMS']=''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n' for name,data in sorted(files.items())).encode()
 a.output.parent.mkdir(parents=True,exist_ok=True)
