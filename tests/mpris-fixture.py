@@ -25,14 +25,15 @@ def method(_bus, _sender, _path, _interface, name, _parameters, invocation):
         state['previous'] += 1
     Path('/var/tmp/saffroncore-media-actions.json').write_text(json.dumps(state))
     bus.emit_signal(None, '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties', 'PropertiesChanged',
-        GLib.Variant('(sa{sv}as)', ('org.mpris.MediaPlayer2.Player', {'PlaybackStatus': GLib.Variant('s', state['status'])}, [])))
+        GLib.Variant('(sa{sv}as)', ('org.mpris.MediaPlayer2.Player', {'PlaybackStatus': GLib.Variant('s', state['status']), 'Metadata': prop(None,None,None,None,'Metadata')}, [])))
     invocation.return_value(None)
 
 def prop(_bus, _sender, _path, _interface, name):
     if name == 'PlaybackStatus':
         return GLib.Variant('s', state['status'])
     if name == 'Metadata':
-        return GLib.Variant('a{sv}', {'xesam:title': GLib.Variant('s', 'A quieter afternoon'), 'xesam:artist': GLib.Variant('as', ['SaffronCore media test'])})
+        cover=Path.home()/'.cache/saffroncore-alpha-fixture'/('next.png' if state['next'] % 2 else 'cover.png')
+        return GLib.Variant('a{sv}', {'xesam:title': GLib.Variant('s', 'A quieter afternoon' if state['next'] % 2 == 0 else 'Evening blue'), 'xesam:artist': GLib.Variant('as', ['SaffronCore media test']), 'mpris:artUrl':GLib.Variant('s',cover.as_uri())})
     return GLib.Variant('b', True)
 
 info = Gio.DBusNodeInfo.new_for_xml(XML)

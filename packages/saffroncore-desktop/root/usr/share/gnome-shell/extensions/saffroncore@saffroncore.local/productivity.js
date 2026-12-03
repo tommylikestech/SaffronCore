@@ -7,7 +7,8 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
-import {barVisible} from './layout.js';
+import {barPresentation} from './layout.js';
+import {MediaArtwork} from './artwork.js';
 import {RevealMotion, animateIn} from './motion.js';
 
 const MEDIA = `<node><interface name="org.mpris.MediaPlayer2.Player">
@@ -55,7 +56,15 @@ export class ProductivityBar {
         this._showTimer = this._hideTimer = 0;
         this._chrome = new St.Bin({child: this.actor, reactive: true, track_hover: true,
             style: 'padding-top: 6px; padding-bottom: 4px;'});
-        this._motion = new RevealMotion(this._chrome);
+        this._motion = new RevealMotion(this._chrome, {scaleX: 0.08, scaleY: 0.28});
+        this._artwork = new MediaArtwork();
+        this._orb = new St.Button({style_class: 'saffroncore-orb-hit', reactive: true, track_hover: true,
+            can_focus: true, accessible_name: 'Expand Productivity Bar',
+            child: new St.Widget({style_class: 'saffroncore-orb'})});
+        Main.layoutManager.addChrome(this._orb, {affectsStruts: false, trackFullscreen: false});
+        this._orbMotion = new RevealMotion(this._orb);
+        this._connect(this._orb, 'notify::hover', () => this._edgeHover());
+        this._connect(this._orb, 'clicked', () => this.reveal());
         this._edge = new St.Widget({reactive: true, track_hover: true, accessible_name: 'Reveal Productivity Bar'});
         // Overlay only: hidden controls must not leave an empty strip above apps.
         // Own visibility, including fullscreen, so GNOME cannot re-show a
@@ -63,7 +72,10 @@ export class ProductivityBar {
         Main.layoutManager.addChrome(this._chrome, {affectsStruts: false, trackFullscreen: false});
         Main.layoutManager.addChrome(this._edge, {affectsStruts: false, trackFullscreen: false});
         this._connect(this._edge, 'notify::hover', () => this._edgeHover());
-        this._connect(this._chrome, 'notify::hover', () => this._queueHide());
+        this._connect(this._chrome, 'notify::hover', () => {
+            if (this._chrome.hover) this._revealed = true;
+            this._queueHide();
+        });
         this._connect(global.stage, 'notify::key-focus', () => this._queueHide());
         this._connect(global.display, 'notify::focus-window', () => this._focusChanged());
         this._connect(global.display, 'in-fullscreen-changed', () => this._syncVisibility());
@@ -96,6 +108,10 @@ export class ProductivityBar {
         this._connect(settings, 'changed::show-productivity-bar', () => this._layout());
         this._connect(settings, 'changed::productivity-auto-hide', () => this._layout());
         this._connect(settings, 'changed::productivity-position', () => this._layout());
+        this._connect(settings, 'changed::productivity-opacity', () => this._layout());
+        this._connect(settings, 'changed::productivity-artwork', () => {
+            this._artwork.clear(); this._structure = null; this.queueRender();
+        });
         this._exported = Gio.DBusExportedObject.wrapJSObject(API, this);
         this._exported.export(Gio.DBus.session, PATH);
         this._nameId = Gio.bus_own_name_on_connection(Gio.DBus.session, 'org.saffroncore.Productivity', Gio.BusNameOwnerFlags.NONE, null, null);
@@ -225,11 +241,18 @@ export class ProductivityBar {
         if (!monitor) return;
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const width = Math.min(330, monitor.width / scale - 48);
-        this.actor.set_style(`width: ${width}px;`);
+        const opacity = this._settings.get_int('productivity-opacity') / 100;
+        this.actor.set_style(`width: ${width}px; background-color: rgba(12, 15, 21, ${opacity});`);
+        this._orb.child.set_style(`background-color: rgba(0, 0, 0, ${opacity});`);
         const total = (width + 22) * scale;
         const position = this._settings.get_string('productivity-position');
         const x = position === 'left' ? 12 * scale : position === 'center' ? (monitor.width - total) / 2 : monitor.width - total - 12 * scale;
         this._chrome.set_position(monitor.x + Math.max(0, x), monitor.y);
+        const orbX = position === 'left' ? 12 * scale : position === 'center' ? (monitor.width - 44 * scale) / 2 : monitor.width - 56 * scale;
+        this._orb.set_position(monitor.x + orbX, monitor.y);
+        this._orb.set_size(44 * scale, 44 * scale);
+        const pivot = position === 'left' ? 0 : position === 'center' ? 0.5 : 1;
+        this._chrome.set_pivot_point(pivot, 0);
         this._edge.set_position(monitor.x, monitor.y);
         this._edge.set_size(monitor.width, Math.max(2, 3 * scale));
         this._revealed = false;
@@ -259,9 +282,12 @@ export class ProductivityBar {
         const window = global.display.focus_window;
         const desktop = !window || window.minimized || window.get_window_type() === Meta.WindowType.DESKTOP;
         this._edge.visible = enabled && !locked && !Main.overview.visible;
-        const visible = barVisible({enabled, locked, overview: Main.overview.visible,
+        const presentation = barPresentation({enabled, locked, overview: Main.overview.visible,
             autoHide: this._settings.get_boolean('productivity-auto-hide'), desktop,
-            revealed: this._revealed, focused: this._focused()});
+            revealed: this._revealed, focused: this._focused(), notification: this._notificationActive});
+        this._presentation = presentation;
+        const visible = presentation === 'expanded';
+        this._orbMotion.setVisible(presentation === 'orb', locked || Main.overview.visible || !enabled || this._notificationActive);
         this._visible = visible;
         this._motion.setVisible(visible && !this._notificationActive,
             locked || Main.overview.visible || !enabled || this._notificationActive);
@@ -273,12 +299,12 @@ export class ProductivityBar {
     _edgeHover() {
         if (this._showTimer) GLib.Source.remove(this._showTimer);
         this._showTimer = 0;
-        if (this._edge.hover) {
+        if (this._edge.hover || this._orb.hover) {
             if (this._hideTimer) GLib.Source.remove(this._hideTimer);
             this._hideTimer = 0;
             this._showTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 130, () => {
                 this._showTimer = 0;
-                if (!this._dead && this._edge.hover) { this._revealed = true; this._syncVisibility(); }
+                if (!this._dead && (this._edge.hover || this._orb.hover)) { this._revealed = true; this._syncVisibility(); }
                 return GLib.SOURCE_REMOVE;
             });
         } else this._queueHide();
@@ -287,10 +313,10 @@ export class ProductivityBar {
     _queueHide() {
         if (this._hideTimer) GLib.Source.remove(this._hideTimer);
         this._hideTimer = 0;
-        if (this._dead || this._edge.hover || this._chrome.hover || this._focused()) return;
+        if (this._dead || this._edge.hover || this._orb.hover || this._chrome.hover || this._focused()) return;
         this._hideTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
             this._hideTimer = 0;
-            if (!this._dead && !this._edge.hover && !this._chrome.hover && !this._focused()) {
+            if (!this._dead && !this._edge.hover && !this._orb.hover && !this._chrome.hover && !this._focused()) {
                 this._revealed = false;
                 this._syncVisibility();
             }
@@ -340,8 +366,10 @@ export class ProductivityBar {
         }
         if (!item?.proxy) this._expanded = false;
         const proxy = item?.proxy;
+        const art = this._settings.get_boolean('productivity-artwork') ? proxy?.Metadata?.['mpris:artUrl']?.deepUnpack() : '';
+        const artUrl = typeof art === 'string' ? art.slice(0, 4096) : '';
         const structure = JSON.stringify([proxy?.g_name_owner ?? item?.owner ?? '', proxy?.g_name ?? item?.id ?? '',
-            !!item?.focus, icon, !!subtitle, this._expanded, items.length,
+            !!item?.focus, icon, artUrl, !!subtitle, this._expanded, items.length,
             proxy ? [proxy.PlaybackStatus, proxy.CanPause, proxy.CanPlay, proxy.CanGoPrevious, proxy.CanGoNext] : item?.actions ?? {}]);
         if (structure === this._structure) {
             this._notificationLabel.text = `Notifications · ${this._notificationCount()}`;
@@ -361,7 +389,10 @@ export class ProductivityBar {
         this.actor.add_child(row);
         this._clockLabel = new St.Label({text: time, style_class: 'productivity-clock', y_align: Clutter.ActorAlign.CENTER});
         row.add_child(this._clockLabel);
-        row.add_child(new St.Icon({icon_name: icon, icon_size: 18, y_align: Clutter.ActorAlign.CENTER}));
+        const cover = new St.Icon({icon_name: icon, icon_size: item?.proxy ? 36 : 18,
+            style_class: 'productivity-cover', y_align: Clutter.ActorAlign.CENTER});
+        row.add_child(cover);
+        this._artwork.set(artUrl, cover);
         const words = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         const heading = new St.Label({text: title, style_class: 'productivity-title'});
         const detail = new St.Label({text: subtitle, style_class: 'productivity-detail'});
@@ -445,6 +476,10 @@ export class ProductivityBar {
     destroy() {
         this._dead = true;
         this._motion.destroy();
+        this._orbMotion.destroy();
+        this._artwork.destroy();
+        Main.layoutManager.removeChrome(this._orb);
+        this._orb.destroy();
         this._cancel.cancel();
         if (this._refresh) GLib.Source.remove(this._refresh);
         if (this._showTimer) GLib.Source.remove(this._showTimer);

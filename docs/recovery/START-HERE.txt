@@ -1,110 +1,81 @@
-SAFFRONCORE 2.0.1 (STABLE) — IN-PLACE UPDATE
+SAFFRONCORE 2.1.0~alpha1 (INTERNAL ALPHA 1) - LOCAL TEST BUILD
 
-Use at your own risk; no warranty. Back up first.
-To the extent permitted by law, the authors are not responsible for
-data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
-OTA updates may not work on every setup; USB/local updates are recommended.
+Private development preview. Not a public Stable or Testing-channel release.
+SaffronCore 2.0.1 remains the public stable version. Nothing is published by
+this bundle. Use a disposable VM or a backed-up development installation.
 
-This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
-stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the SaffronCore 2.0.1 desktop integration, core, shell, Home and
-Notes packages, plus Fastfetch and its required library for offline installation.
-You do not need to install component packages individually.
-It also migrates the earlier Saffron-branded installation to SaffronCore.
-Use this USB/local package once for the name change; the old online client
-cannot install the newly named packages. Future updates use the new text feed.
+This is a complete local update for an installed x86-64 SaffronCore 2.0.1
+system using Debian 13 and GNOME 48. No USB boot or BIOS change is needed.
+All six SaffronCore packages and the two offline dependencies are included.
 
-1. Put saffroncore-recovery-update_2.0.1_all.deb in the laptop's Downloads folder.
-2. Open Terminal and install it:
+1. Extract the bundle, then open Terminal in the extracted folder.
+2. Check its contents:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.0.1_all.deb
+   sha256sum -c SHA256SUMS
 
-3. Open "SaffronCore Updates" and choose Check for updates.
-   On 2.0 this opens Home → SaffronCore updates; older desktops use a
-   standalone update window until Home has been upgraded.
-   Choose Prepare update for the newer local payload and authenticate. An
-   online check may fail without internet; the local payload still works.
-4. Save your work, connect the charger, then choose Restart & install.
-   The computer installs the staged package from the internal drive during
-   restart, then returns to the login screen. The USB is no longer needed.
-   If the installed desktop is already current, no installation is offered.
+3. Install the updater (this alone does not change the running desktop):
 
-Terminal alternative after installing the package:
+   sudo dpkg -i ./saffroncore-recovery-update_2.1.0~alpha1_all.deb
+
+4. Stage the local alpha and inspect the result:
+
+   sudo saffroncore-system-update --prepare
+   saffroncore-system-update --status
+
+5. Save your work. Restart only when ready:
 
    sudo saffroncore-system-update --restart
 
-Prepare without restarting: sudo saffroncore-system-update --prepare
-Cancel before restarting:  sudo saffroncore-system-update --cancel
-See update status:         saffroncore-system-update --status
-See update log:            sudo saffroncore-system-update --log
+Cancel a staged update before restart:
+   sudo saffroncore-system-update --cancel
 
-The update repairs SaffronCore desktop files, including missing configuration,
-and preserves existing configuration edits and personal settings. This kit
-expects an installed x86-64 SaffronCore or legacy Saffron 1.0/1.1, Debian 13 and GNOME 48 with its
-existing Debian dependencies. It is not a replacement for the whole OS.
-Usernames, account passwords, existing EFI directories, firmware boot labels
-and other operating systems' entries are preserved. An old firmware label
-can therefore still show the former name; it remains the working boot route.
+After the offline update, sign in normally. Personal files, account
+passwords and existing desktop preferences are retained by the updater.
+This is not an atomic filesystem rollback; keep a VM snapshot or backup.
+Restore that snapshot to return to 2.0.1. Do not try to downgrade components
+individually. Installation errors are available with:
+   sudo saffroncore-system-update --log
 
-FIRMWARE ACCESS (ACER)
+PASSWORDS & SIGN-IN
 
-Save work, then use the app's "USB update & recovery → Restart into firmware settings", or:
+The installer accepts 4-256 character administrator passwords. It does not
+create a passwordless administrator. To change an existing password, use
+Home > Notifications & lock > Change my password (four-character minimum).
+The native Settings password-strength meter may recommend a longer password.
 
-   sudo systemctl reboot --firmware-setup
+To avoid a password for everyday use, keep the separate administrator account,
+then choose Add password-free standard account on the same Home page. Confirm
+with the administrator's password, sign out and choose the new standard user.
+Anyone at the device can enter that standard account. Privileged actions still
+need the separate administrator. Existing accounts are never converted silently.
+Login keyrings can still request their own passwords.
 
-This requests UEFI setup on compatible firmware. It does not flash a BIOS,
-change Secure Boot, switch disk-controller modes or alter the boot order.
-The normal Acer notebook setup key is F2 at the Acer logo. Unsupported UEFI
-restart requests report an error; a Linux update cannot guarantee repair
-of firmware that refuses both entry routes.
+WHAT TO TEST
 
-To collect the exact model and current BIOS version without serial numbers:
+Home > Productivity Bar:
+- Turn off "Hide while using apps" for an always-visible resting orb.
+- Hover the orb to expand it. Move away to collapse. Super+B opens it with
+  keyboard focus; Tab moves between controls and Escape collapses it.
+- Surface opacity changes the orb and bar backgrounds, not text readability.
+- Media cover artwork uses MPRIS metadata from players such as Spotify.
+  The player must expose artwork. PNG/JPEG over HTTPS or local files work;
+  unsupported/missing/offline artwork falls back to the music icon.
+  Online covers contact their artwork server only when the bar opens.
+- Click the track for previous / play-pause / next. Notification history
+  remains in the expanded bar. Lock, overview and fullscreen hide the bar.
 
-   saffroncore-system-update --report
+Home > Notifications & lock > Your lock screen:
+- Frosted glass / Minimal, clock size, glass opacity, date and greeting.
+- Preview by locking. Your normal password unlocks the session.
+- These are personal lock-screen settings. The initial sign-in screen
+  uses system defaults. The password and authentication services are unchanged.
 
-An Aspire 14 AI product name and CPU description alone are not enough to pick
-a BIOS image. No Acer firmware image is included in this update.
+The alpha's Home update page is labeled Internal alpha. Automatic login
+update checks are disabled in this build. Public feeds remain unchanged.
+Apps & system still offers explicit Debian package maintenance.
+Reduced-motion settings are respected. Transparency cannot guarantee
+prevention of OLED burn-in; use normal screen blanking when idle.
 
-PASSWORD REJECTED
-
-Read LOGIN-RECOVERY.txt before trying administrator commands if your password
-is rejected. The updater does not automatically reset or disable passwords.
-
-If an update fails, its one-time boot marker is removed and normal startup
-is requested. Open the app to read its saved log. Configuration backups are
-under /var/backups/saffroncore/. These are not full disk snapshots; package
-installation is not an atomic filesystem rollback.
-
-OTA UPDATES — NO REINSTALL
-
-Open SaffronCore Updates, select Stable under Channel & update source,
-leave the token empty, and Check for updates. Download & prepare appears only
-if a newer release exists. Save work and choose Restart & install when ready.
-The app reads signed releases.txt over HTTPS; it never uses GitHub's API.
-Testing is never promoted to Stable automatically. Private mirror tokens
-stay in memory. Ordinary hosting bandwidth/rate limits still apply.
-
-Home → Apps & system has its own Check for updates button. It refreshes
-Debian indexes without installing anything. Install package updates appears
-only when upgrades are available. Holds and local configuration edits are
-preserved, removals are refused, and no automatic restart is scheduled.
-Some package changes may need a later manual restart.
-
-On the older updater, Online updates → Testing → Update SaffronCore & Debian
-packages installs this release. That older combined action also updates
-Debian. Restart to finish, then use the separate update pages in Home.
-
-This update does not format disks, erase home folders or reset passwords.
-Home is pinned once; existing pinned apps keep their order. It can be unpinned
-afterward. Home is the settings and customization center, with Appearance, Taskbar,
-Widgets, Productivity Bar, Ask & search, device and session settings. Super+K finds apps, filenames,
-settings and explicitly requested web searches in your browser. Click a playing track
-in the Productivity Bar to expand playback controls.
-
-The product and all six packages use 2.0.1. Later patches increment the final
-number. Historical version numbers are retained for upgrade compatibility.
-
-Opening a .deb in Files starts SaffronCore Package Installer. Review the
-package, choose Install, and authenticate. Only install trusted packages.
-Home → Appearance → Typography lets you choose your fonts. Home → Security
-shows the firewall, Secure Boot, AppArmor and disk-encryption status.
+Use at your own risk; no warranty. See RISK-NOTICE.txt and VERIFICATION.md.
+Physical Acer hardware, encrypted installs and arbitrary dual-boot layouts
+are not certified by VM tests. The documented boot policy is unchanged.

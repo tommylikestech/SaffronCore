@@ -15,6 +15,7 @@ from hardware import snapshot
 from preferences import PAGES, matches
 from device_settings import GROUPS, matching_entries
 from interface import apply as apply_interface
+from accounts import AccountDialog
 
 DATA = Path('/usr/share/saffroncore')
 VERSION = (DATA / 'version').read_text().strip()
@@ -218,6 +219,11 @@ class SaffronCore(Adw.Application):
         return self._update_pages
 
     def updates(self):
+        if (DATA / 'internal-alpha').exists():
+            page = self.heading('Internal alpha', 'SaffronCore 2.1 · Alpha 1')
+            page.append(label('This development build is local only. It is not offered by the public Stable or Testing feeds. Stable remains 2.0.1.', 'subtitle', True))
+            page.append(label('Use the next local alpha bundle when supplied by the development team. Apps & system remains available for Debian package maintenance.', 'caption', True))
+            return page
         return self.update_pages().system
 
     def packages(self):
@@ -669,6 +675,12 @@ class SaffronCore(Adw.Application):
 
     def session(self):
         page = self.heading('Notifications & lock', 'Decide when to hear from apps and what stays private.')
+        accounts = box(spacing=14, style='card')
+        accounts.append(label('Accounts & sign-in', 'section-title'))
+        accounts.append(label('Use a password of four or more characters, or create a separate password-free standard account for everyday use. Keep a password-protected administrator for system changes.', 'subtitle', True))
+        accounts.append(self.button('Change my password', lambda: AccountDialog(self.window, 'password').present()))
+        accounts.append(self.button('Add password-free standard account', lambda: AccountDialog(self.window, 'standard').present()))
+        page.append(accounts)
         source = settings('org.gnome.desktop.notifications')
         group = box(spacing=18, style='card')
         group.append(self.preference_switch(source, 'show-banners', 'Notification banners', 'Show incoming notifications. Focus can pause these temporarily.'))
@@ -683,6 +695,17 @@ class SaffronCore(Adw.Application):
         lock.append(self.preference_switch(settings('org.gnome.desktop.screensaver'), 'lock-enabled', 'Automatic screen lock', 'Require your password after the screen locks.'))
         lock.append(self.preference_switch(self._interface, 'show-battery-percentage', 'Battery percentage', 'Show the remaining charge in the taskbar when a battery is present.'))
         page.append(lock)
+        source = settings('org.gnome.shell.extensions.saffroncore')
+        style = box(spacing=18, style='card')
+        style.append(label('Your lock screen', 'section-title'))
+        style.append(label('Applies to your personal lock screen and its password prompt. The initial sign-in screen keeps system defaults.', 'subtitle', True))
+        style.append(self.preference_choice(source, 'lock-clock-style', 'Clock style', 'A frosted surface or clean typography.', [('glass', 'Frosted glass'), ('minimal', 'Minimal')]))
+        style.append(self.preference_choice(source, 'lock-clock-size', 'Clock size', 'Choose the size of the lock-screen clock.', [(40, 'Compact'), (52, 'Balanced'), (64, 'Large')]))
+        style.append(self.preference_choice(source, 'lock-glass-opacity', 'Glass opacity', 'Adjust the tint behind the frosted clock.', [(n, str(n) + '%') for n in (0, 7, 14, 25, 40, 60)]))
+        style.append(self.preference_switch(source, 'lock-show-date', 'Show date', 'Display the date below the clock.'))
+        style.append(self.preference_switch(source, 'lock-show-greeting', 'Personal greeting', 'Show Hello and your account name above the password field.'))
+        style.append(self.button('Preview by locking', lambda: self.launch(['loginctl', 'lock-session'])))
+        page.append(style)
         page.append(self.navigation_card('Per-app notifications', 'Choose which apps can send notifications', 'preferences-system-notifications-symbolic', lambda: self.launch(['gnome-control-center', 'notifications'])))
         return page
 
@@ -710,13 +733,15 @@ class SaffronCore(Adw.Application):
         group = box(spacing=18, style='card')
         group.append(self.preference_switch(source, 'show-productivity-bar', 'Show Productivity Bar', 'Turn the bar on or off.'))
         group.append(Gtk.Separator())
-        group.append(self.preference_switch(source, 'productivity-auto-hide', 'Hide while using apps', 'Keep it visible on the desktop. Move to the top edge to reveal it over an app.'))
+        group.append(self.preference_switch(source, 'productivity-auto-hide', 'Hide while using apps', 'Show a small orb on the desktop; hide it over apps. Turn off to keep the orb visible over apps too.'))
         group.append(Gtk.Separator())
         group.append(self.preference_switch(source, 'productivity-notifications', 'Notifications from the bar', 'Banners expand from the bar and retreat when dismissed. Focus and notification settings still apply.'))
         group.append(Gtk.Separator())
         group.append(self.preference_choice(source, 'productivity-position', 'Position', 'Choose where it appears along the top edge.', [('left', 'Left'), ('center', 'Center'), ('right', 'Right')]))
         page.append(group)
-        page.append(label('Press Super + B to reveal the bar with the keyboard. Tab moves between its controls; Escape closes it over an app. The bar stays out of fullscreen apps and multitasking.', 'subtitle', True))
+        page.append(label('Press Super + B to reveal the bar with the keyboard. Tab moves between its controls; Escape returns it to the orb. Hover over the orb to expand it; move away to collapse. The bar stays out of fullscreen apps and multitasking.', 'subtitle', True))
+        page.append(self.preference_choice(source, 'productivity-opacity', 'Surface opacity', 'Lower values make the orb and bar more transparent. Text stays readable. Use screen blanking for an idle OLED display.', [(n, str(n) + '%') for n in range(0, 101, 10)]))
+        page.append(self.preference_switch(source, 'productivity-artwork', 'Media cover artwork', 'Show the cover supplied by your player. Online covers contact that artwork server when the bar opens. Turn off to avoid these requests.'))
         page.append(self.button('Open Notes', lambda: self.launch(['saffroncore-notes'])))
         page.append(self.preference_choice(source, 'focus-duration', 'Focus duration', 'Used the next time you start Focus.', [(n, str(n) + ' minutes') for n in range(5, 121, 5)]))
         return page

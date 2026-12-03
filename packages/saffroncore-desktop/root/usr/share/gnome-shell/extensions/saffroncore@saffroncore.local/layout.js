@@ -3,6 +3,13 @@ export function barVisible({enabled, locked, overview, autoHide, desktop, reveal
     return enabled && !locked && !overview && (!autoHide || desktop || revealed || focused);
 }
 
+// A visible resting bar is an orb. Only interaction opens the full controls.
+export function barPresentation({enabled, locked, overview, autoHide, desktop, revealed, focused, notification}) {
+    if (!enabled || locked || overview || notification) return 'hidden';
+    if (revealed || focused) return 'expanded';
+    return !autoHide || desktop ? 'orb' : 'hidden';
+}
+
 export function movePinnedApp(ids, app, target, after = false) {
     if (app === target) return [...ids];
     const result = ids.filter(id => id !== app);

@@ -21,7 +21,15 @@ p = Path('/etc/calamares/modules/partition.conf')
 p.write_text('efi:\n  mountPoint: /boot/efi\n  recommendedSize: 512MiB\n  minimumSize: 64MiB\n  label: SAFFRONCORE_EFI\nuserSwapChoices: [small, none]\ninitialSwapChoice: small\ninitialPartitioningChoice: none\ndefaultFileSystemType: ext4\n')
 # Permit passphrases without requiring arbitrary character classes.
 p = Path('/etc/calamares/modules/users.conf')
-s = p.read_text().replace('minLength: -1', 'minLength: 10').replace('minlen=0', 'minlen=10')
+import re
+s = p.read_text()
+# Keep a password-protected administrator; optional password-free standard users
+# are created explicitly after installation in Home > Notifications & lock.
+s, count = re.subn(r'(?m)^passwordRequirements:\n(?:[ \t]+[^\n]*\n|[ \t]*\n)*',
+                  'passwordRequirements:\n    minLength: 4\n    maxLength: 256\n\n', s)
+assert count == 1, 'Expected one Calamares password policy'
+s = re.sub(r'(?m)^(allowWeakPasswords|displayAutologin|doAutologin):[^\n]*\n', '', s)
+s += '\nallowWeakPasswords: false\ndisplayAutologin: true\ndoAutologin: false\n'
 p.write_text(s)
 # Debian's installer disables screen locking through a packaged override. Its
 # removal on installation restores the standard schema; dconf stays unlocked.

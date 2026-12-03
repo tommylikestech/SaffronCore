@@ -17,8 +17,10 @@ export function animateIn(actor, {x = 0, y = 8, duration = 180} = {}) {
 }
 
 export class RevealMotion {
-    constructor(actor) {
+    constructor(actor, {scaleX = 1, scaleY = 1} = {}) {
         this.actor = actor;
+        this.scaleX = scaleX;
+        this.scaleY = scaleY;
         this.visible = false;
         this.actor.hide();
     }
@@ -31,6 +33,7 @@ export class RevealMotion {
         if (immediate || !St.Settings.get().enable_animations) {
             actor.opacity = 255;
             actor.translation_y = 0;
+            actor.scale_x = actor.scale_y = 1;
             actor.visible = visible;
             return;
         }
@@ -38,12 +41,14 @@ export class RevealMotion {
             if (!actor.visible) {
                 actor.opacity = 0;
                 actor.translation_y = -8;
+                actor.scale_x = this.scaleX;
+                actor.scale_y = this.scaleY;
             }
             actor.show();
-            actor.ease({opacity: 255, translation_y: 0, duration: 180,
+            actor.ease({opacity: 255, translation_y: 0, scale_x: 1, scale_y: 1, duration: 180,
                 mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
         } else {
-            actor.ease({opacity: 0, translation_y: -6, duration: 140,
+            actor.ease({opacity: 0, translation_y: -6, scale_x: this.scaleX, scale_y: this.scaleY, duration: 140,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                 onComplete: () => { if (!this.visible) actor.hide(); }});
         }

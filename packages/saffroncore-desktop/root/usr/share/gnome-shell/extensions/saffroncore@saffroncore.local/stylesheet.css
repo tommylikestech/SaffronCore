@@ -251,3 +251,9 @@
 .saffroncore-spaces .workspace-background { border-radius: 20px; }
 .saffroncore-spaces .workspace-thumbnail-indicator { border-color: #bfd0f3; border-radius: 12px; }
 .saffroncore-spaces .window-caption { border-radius: 10px; padding: 8px 16px; background-color: #242d3e; color: #eef2fa; }
+
+/* 2.1 internal alpha: a quiet resting surface with a generous hit target. */
+.saffroncore-orb-hit { padding: 10px; border: 0; }
+.saffroncore-orb { width: 24px; height: 24px; border-radius: 99px; background-color: rgba(0,0,0,.9); }
+.saffroncore-orb-hit:focus .saffroncore-orb { border: 2px solid #efbf90; }
+.productivity-cover { border-radius: 8px; }
