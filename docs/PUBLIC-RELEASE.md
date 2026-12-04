@@ -6,7 +6,8 @@
 incomplete. Use 2.0.1; an existing 2.0.0 installation can update in place.
 The signed catalog retains 2.0.0 as withdrawn history and selects 2.0.1.
 
-Stable and Testing offer the same signed 2.0.1 payload to older clients.
+Stable offers 2.0.1. The opt-in Testing channel offers 2.1.0; see the
+[2.1 Testing guide](VERSION-2.1.0.md) and its [verification record](VERIFICATION-2.1.0.md).
 Use [the 2.0.1 update guide](VERSION-2.0.1.md) for the separate System and
 Package update controls and the USB fallback. No token or GitHub API is
 needed for the public text feed. The [2.0.1 verification record](VERIFICATION-2.0.1.md)

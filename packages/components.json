@@ -9,8 +9,7 @@
       "usr/share/saffroncore/interface.css",
       "usr/share/saffroncore/version",
       "usr/share/saffroncore/channel",
-      "usr/share/saffroncore/migration.py",
-      "usr/share/saffroncore/internal-alpha"
+      "usr/share/saffroncore/migration.py"
     ]
   },
   "saffroncore-shell": {

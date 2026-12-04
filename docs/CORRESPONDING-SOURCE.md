@@ -71,3 +71,13 @@ the complete Debian source packages for Fastfetch and yyjson, including `.dsc`,
 upstream archives and Debian packaging, plus a URL/size/SHA-256 manifest checked
 against authenticated Debian source indexes. Their notices remain installed.
 SaffronCore source and editable artwork generators are at tag `v2.0.1`.
+
+## 2.1.0 Testing
+
+The 2.1.0 Testing image keeps the 2.0.1 upstream binary versions. The four
+Version 1 source archives and `saffroncore-2.0.1-additional-sources.tar.xz`
+cover all 1,630 upstream binaries; the additional archive is also included
+unchanged with 2.1.0. The release includes `binary-sources.json`, the exact
+package manifest, `source-coverage.json` and signed checksums. The six
+SaffronCore packages, editable artwork and build recipe correspond to
+[`v2.1.0-testing`](https://github.com/tommylikestech/SaffronCore/tree/v2.1.0-testing).

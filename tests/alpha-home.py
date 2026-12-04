@@ -1,4 +1,4 @@
-"""Exercise actual GTK controls for the private alpha, without account mutations."""
+"""Exercise the 2.1 GTK controls and public updater without account mutations."""
 from pathlib import Path
 import sys
 sys.path.insert(0,'/usr/share/saffroncore')
@@ -28,13 +28,15 @@ def exercise():
         size=next(w for w in dropdowns if w.get_model().get_string(0)=='Compact')
         size.set_selected(2);assert settings.get_int('lock-clock-size')==64
         buttons=[w for w in children(page) if isinstance(w,Gtk.Button)]
-        assert any(w.get_label()=='Add password-free standard account' for w in buttons)
+        assert any(w.get_label()=='Add standard account' for w in buttons)
+        assert not any('password-free' in (w.get_label() or '') for w in buttons)
         assert any(w.get_label()=='Change my password' for w in buttons)
         app.go('updates')
         texts=' '.join(w.get_text() for w in children(app._pages['updates'][0]) if isinstance(w,Gtk.Label))
-        assert 'Internal alpha' in texts and '2.0.1' in texts
-        assert app._update_pages is None
-        print('PASS: real opacity/style/size controls bind both ways; account actions reachable; internal update page avoids public feed')
+        assert 'Internal alpha' not in texts
+        assert app._update_pages is not None
+        assert any(isinstance(w,Gtk.Button) and w.get_label()=='Check for updates' for w in children(app._pages['updates'][0]))
+        print('PASS: real opacity/style/size bindings; protected account actions; integrated public updater reachable')
     except Exception as error:errors.append(error)
     finally:
         for key,value in saved.items():

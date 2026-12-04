@@ -23,8 +23,8 @@ p.write_text('efi:\n  mountPoint: /boot/efi\n  recommendedSize: 512MiB\n  minimu
 p = Path('/etc/calamares/modules/users.conf')
 import re
 s = p.read_text()
-# Keep a password-protected administrator; optional password-free standard users
-# are created explicitly after installation in Home > Notifications & lock.
+# Require a password-protected administrator with a four-character minimum.
+# Home also requires a password when creating a standard account.
 s, count = re.subn(r'(?m)^passwordRequirements:\n(?:[ \t]+[^\n]*\n|[ \t]*\n)*',
                   'passwordRequirements:\n    minLength: 4\n    maxLength: 256\n\n', s)
 assert count == 1, 'Expected one Calamares password policy'

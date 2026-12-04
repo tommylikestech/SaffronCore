@@ -11,6 +11,7 @@ from gi.repository import Gio, GLib, Gtk
 SERVICE = 'org.freedesktop.Accounts'
 ROOT = '/org/freedesktop/Accounts'
 USER = SERVICE + '.User'
+HASH_LOCK = threading.Lock()
 
 
 def call(bus, path, interface, method, parameters=None):
@@ -28,7 +29,7 @@ def protected_administrator(bus):
                not p.get('Locked', True) and p.get('PasswordMode') == 0 for path in paths)
 
 
-def create_standard(username, real_name):
+def create_standard(username, real_name, password):
     if not re.fullmatch(r'[a-z][a-z0-9_-]{0,30}', username) or username in ('root', 'nobody'):
         raise ValueError('Use a lowercase username starting with a letter, up to 31 characters.')
     if not real_name.strip() or len(real_name) > 80 or any(ord(c) < 32 for c in real_name):
@@ -39,6 +40,9 @@ def create_standard(username, real_name):
         pass
     else:
         raise ValueError('That account already exists. Choose a new username.')
+    # Validate and hash before creating anything. New accounts remain locked
+    # until AccountsService successfully sets their password.
+    hashed = password_hash(password)
     bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
     if not protected_administrator(bus):
         raise ValueError('Create a separate administrator with a password in Device settings → Users first.')
@@ -46,11 +50,11 @@ def create_standard(username, real_name):
     try:
         facts = properties(bus, path)
         if facts.get('AccountType') != 0 or not protected_administrator(bus):
-            raise RuntimeError('The administrator or standard-account state changed. Passwordless setup stopped.')
-        call(bus, path, USER, 'SetPasswordMode', GLib.Variant('(i)', (2,)))
+            raise RuntimeError('The administrator or standard-account state changed. Account setup stopped.')
+        call(bus, path, USER, 'SetPassword', GLib.Variant('(ss)', (hashed, '')))
         facts = properties(bus, path)
-        if facts.get('AccountType') != 0 or facts.get('PasswordMode') != 2 or facts.get('Locked'):
-            raise RuntimeError('AccountsService did not enable the requested sign-in mode.')
+        if facts.get('AccountType') != 0 or facts.get('PasswordMode') != 0 or facts.get('Locked'):
+            raise RuntimeError('AccountsService did not finish password-protected sign-in.')
     except Exception as error:
         # Retain the newly created standard account for inspection; never delete
         # a home directory as an automatic recovery action.
@@ -70,7 +74,9 @@ def password_hash(password):
     random = os.urandom(32)
     if not library.crypt_gensalt_rn(b'$y$', 0, random, len(random), salt, len(salt)):
         raise RuntimeError('The system password hashing service is unavailable.')
-    result = library.crypt(password.encode('utf-8'), salt.value)
+    # crypt() uses a shared C buffer; two account dialogs must not race it.
+    with HASH_LOCK:
+        result = library.crypt(password.encode('utf-8'), salt.value)
     if not result or not result.startswith(b'$y$'):
         raise RuntimeError('The system could not hash the password.')
     return result.decode('ascii')
@@ -88,20 +94,28 @@ class AccountDialog(Gtk.Window):
     def __init__(self, parent, mode):
         self.mode = mode
         self.busy = False
-        super().__init__(title='Password-free standard account' if mode == 'standard' else 'Change my password',
+        super().__init__(title='New standard account' if mode == 'standard' else 'Change my password',
                          transient_for=parent, modal=True, default_width=480, resizable=False,
                          application=parent.get_application())
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         for side in ('top', 'bottom', 'start', 'end'):
             getattr(content, 'set_margin_' + side)(24)
         self.set_child(content)
-        description = ('Create a separate everyday account with no password. Anyone using this device can open it. '
-                       'Installs and administrator changes need your separate administrator account.' if mode == 'standard' else
-                       'Choose at least four characters. You will authenticate through the system dialog to confirm the change.')
+        description = ('Create an everyday account with a password of at least four characters. '
+                       'An administrator must approve the new account.' if mode == 'standard' else
+                       'A password is required: choose at least four characters. Confirm the change through the system authentication dialog.')
         content.append(Gtk.Label(label=description, wrap=True, xalign=0))
         self.first = Gtk.Entry(placeholder_text='Username') if mode == 'standard' else Gtk.PasswordEntry(placeholder_text='New password', show_peek_icon=True)
         self.second = Gtk.Entry(placeholder_text='Display name') if mode == 'standard' else Gtk.PasswordEntry(placeholder_text='Repeat new password', show_peek_icon=True)
         content.append(self.first); content.append(self.second)
+        self.entries = [self.first, self.second]
+        if mode == 'standard':
+            self.password = Gtk.PasswordEntry(placeholder_text='Password · at least 4 characters', show_peek_icon=True)
+            self.confirm_password = Gtk.PasswordEntry(placeholder_text='Repeat password', show_peek_icon=True)
+            content.append(self.password); content.append(self.confirm_password)
+            self.entries.extend([self.password, self.confirm_password])
+        else:
+            self.password, self.confirm_password = self.first, self.second
         self.status = Gtk.Label(wrap=True, xalign=0, selectable=True)
         content.append(self.status)
         self.submit = Gtk.Button(label='Create standard account' if mode == 'standard' else 'Change password')
@@ -113,23 +127,26 @@ class AccountDialog(Gtk.Window):
     def close_requested(self, *_):
         if self.busy:
             return True
-        self.first.set_text(''); self.second.set_text('')
+        for entry in self.entries:
+            entry.set_text('')
         return False
 
     def start(self, *_):
         if self.busy:
             return
         first, second = self.first.get_text(), self.second.get_text()
-        if self.mode == 'password' and (first != second or not 4 <= len(first) <= 256):
+        password, confirmation = self.password.get_text(), self.confirm_password.get_text()
+        if password != confirmation or not 4 <= len(password) <= 256 or '\0' in password:
             self.status.set_text('Enter matching passwords of 4–256 characters.'); return
         self.busy = True
-        self.submit.set_sensitive(False); self.first.set_sensitive(False); self.second.set_sensitive(False)
+        self.submit.set_sensitive(False)
+        for entry in self.entries:
+            entry.set_sensitive(False)
         self.status.set_text('Confirm the system authentication prompt…')
-        if self.mode == 'password':
-            self.first.set_text(''); self.second.set_text('')
+        self.password.set_text(''); self.confirm_password.set_text('')
         def worker():
             try:
-                result = create_standard(first, second) if self.mode == 'standard' else change_password(first)
+                result = create_standard(first, second, password) if self.mode == 'standard' else change_password(password)
                 GLib.idle_add(self.finish, result, True)
             except Exception as error:
                 GLib.idle_add(self.finish, str(error), False)
@@ -143,6 +160,7 @@ class AccountDialog(Gtk.Window):
             self.submit.disconnect_by_func(self.start)
             self.submit.connect('clicked', lambda *_: self.close())
         else:
-            self.first.set_sensitive(True); self.second.set_sensitive(True)
+            for entry in self.entries:
+                entry.set_sensitive(True)
         self.submit.set_sensitive(True)
         return False

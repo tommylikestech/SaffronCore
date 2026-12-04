@@ -64,8 +64,6 @@ class UpdateNotifier(Gio.Application):
         if '--check' not in command.get_arguments():
             self.review(None, GLib.Variant('s', 'updates'))
             return 0
-        if Path('/usr/share/saffroncore/internal-alpha').exists():
-            return 0
         if self.pending or 'boot=live' in Path('/proc/cmdline').read_text().split():
             return 0
         if not preferences().get('check_on_login', True):

@@ -219,11 +219,6 @@ class SaffronCore(Adw.Application):
         return self._update_pages
 
     def updates(self):
-        if (DATA / 'internal-alpha').exists():
-            page = self.heading('Internal alpha', 'SaffronCore 2.1 · Alpha 1')
-            page.append(label('This development build is local only. It is not offered by the public Stable or Testing feeds. Stable remains 2.0.1.', 'subtitle', True))
-            page.append(label('Use the next local alpha bundle when supplied by the development team. Apps & system remains available for Debian package maintenance.', 'caption', True))
-            return page
         return self.update_pages().system
 
     def packages(self):
@@ -677,9 +672,9 @@ class SaffronCore(Adw.Application):
         page = self.heading('Notifications & lock', 'Decide when to hear from apps and what stays private.')
         accounts = box(spacing=14, style='card')
         accounts.append(label('Accounts & sign-in', 'section-title'))
-        accounts.append(label('Use a password of four or more characters, or create a separate password-free standard account for everyday use. Keep a password-protected administrator for system changes.', 'subtitle', True))
+        accounts.append(label('Passwords are required and can be as short as four characters. Standard accounts need administrator approval for system changes.', 'subtitle', True))
         accounts.append(self.button('Change my password', lambda: AccountDialog(self.window, 'password').present()))
-        accounts.append(self.button('Add password-free standard account', lambda: AccountDialog(self.window, 'standard').present()))
+        accounts.append(self.button('Add standard account', lambda: AccountDialog(self.window, 'standard').present()))
         page.append(accounts)
         source = settings('org.gnome.desktop.notifications')
         group = box(spacing=18, style='card')
