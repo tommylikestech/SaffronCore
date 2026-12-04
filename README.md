@@ -4,6 +4,8 @@
 
 **[Download 2.0.1 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.0.1)** · [Release notes and in-place update instructions](docs/VERSION-2.0.1.md) · [Verification](docs/VERIFICATION-2.0.1.md).
 
+**Opt-in [2.1.0 Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0-testing)** adds the hover-expand orb, media artwork, lock-screen customization and required passwords with a four-character minimum. Select **Testing** in Home's SaffronCore update page to try it. [Testing guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md). Stable remains 2.0.1; switching channels back does not downgrade an installed 2.1.
+
 SaffronCore 2 brings a redesigned Home and control center, branded password
 prompts, integrated Spaces and app-library gestures, and separately maintained
 SaffronCore packages. The familiar shelf, original icons and your customization
@@ -34,7 +36,7 @@ require a bootable installation USB. See [verification](docs/VERIFICATION-2.0.1.
 
 ## Install or update
 
-- **Existing SaffronCore:** [update over the air or with the complete USB bundle](docs/VERSION-2.0.1.md). Stable and Testing both offer 2.0.1 to older clients. Home has separate SaffronCore and Apps & system update pages. Your account and personal files stay in place.
+- **Existing SaffronCore:** [update over the air or with the complete USB bundle](docs/VERSION-2.0.1.md). Stable offers 2.0.1; opt-in Testing offers [2.1.0](docs/VERSION-2.1.0.md). Home has separate SaffronCore and Apps & system update pages. Your account and personal files stay in place.
 - **USB/local fallback — recommended:** download `SaffronCore-2.0.1-USB.zip`, extract every file and run `bash INSTALL-USB.sh`. Open SaffronCore Updates → Check for updates → Prepare update → Restart & install. In 2.0 this opens the update page inside Home. No ISO boot is needed. This also migrates older Saffron-branded installations. [Full instructions](docs/recovery/START-HERE.txt).
 - **Fresh installation:** download `saffroncore-2.0.1-amd64.iso` and verify `ISO-SHA256SUMS` from the [2.0.1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.0.1). [USB installation and boot instructions](docs/VERSION-2.0.1.md#fresh-installation-and-hardware). Live login: `saffroncore` / `live`. Existing users do not need to reinstall.
 - **Password rejected:** [local account recovery](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
