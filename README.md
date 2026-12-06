@@ -1,10 +1,23 @@
-# SaffronCore
+# SaffronCore — a Linux distribution
+
+SaffronCore is a **Debian-based Linux distribution for x86-64 Intel and AMD PCs**.
+It builds on Debian 13 with its own desktop packages, Home, Productivity Bar,
+Shelf, Spaces, App Library, Notes and signed system updater. Debian provides the
+package and hardware foundation; SaffronCore develops the desktop experience.
+APT and native .deb applications remain part of the operating system.
 
 > **Urgent: use 2.0.1 instead of 2.0.0.** This maintenance release fixes incomplete access to essential device settings and other usability gaps. Already on 2.0.0? Update in place; no reinstall is needed.
 
 **[Download 2.0.1 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.0.1)** · [Release notes and in-place update instructions](docs/VERSION-2.0.1.md) · [Verification](docs/VERIFICATION-2.0.1.md).
 
 **Opt-in [2.1.0 Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0-testing)** adds the hover-expand orb, media artwork, lock-screen customization and required passwords with a four-character minimum. Select **Testing** in Home's SaffronCore update page to try it. [Testing guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md). Stable remains 2.0.1; switching channels back does not downgrade an installed 2.1.
+
+**In development: SaffronCore 2.2.** We are developing the existing SaffronCore
+shell into an independent Wayland desktop environment using an established
+compositor. The native session is an optional development prototype; the GNOME
+session remains available as a fallback. This work is not a public ISO or OTA
+release, and does not change **2.0.1 Stable** or **2.1.0 Testing**. The published
+versions described below use the existing GNOME-based SaffronCore desktop.
 
 SaffronCore 2 brings a redesigned Home and control center, branded password
 prompts, integrated Spaces and app-library gestures, and separately maintained
