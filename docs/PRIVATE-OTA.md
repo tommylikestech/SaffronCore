@@ -1,5 +1,12 @@
 # SaffronCore updates
 
+**[2.2 Beta 1 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1).**
+Installing this update **removes the GNOME desktop and GDM** and switches to
+SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
+Make a full restorable backup before opting in. Changing channels cannot undo
+the migration. [Upgrade and test results](VERIFICATION-2.2.0-beta1.md)
+· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.1)
+
 **USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable offers 2.1.0. Testing is for opt-in prereleases. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
 
 ## One text file, no GitHub API

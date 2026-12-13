@@ -8,6 +8,13 @@ APT and native .deb applications remain part of the operating system.
 
 **[Download SaffronCore 2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)** · [Update guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md)
 
+**[2.2 Beta 1 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1).**
+Installing this update **removes the GNOME desktop and GDM** and switches to
+SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
+Make a full restorable backup before opting in. Changing channels cannot undo
+the migration. [Upgrade and test results](docs/VERIFICATION-2.2.0-beta1.md)
+· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.1)
+
 2.1 brings a compact Productivity Bar that expands on hover, optional media artwork
 and new clock, greeting and lock-screen controls. New accounts require a password
 of at least four characters. Longer unique passphrases give better protection.

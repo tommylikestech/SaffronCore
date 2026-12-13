@@ -1,5 +1,12 @@
 # Public release review
 
+**[2.2 Beta 1 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1).**
+Installing this update **removes the GNOME desktop and GDM** and switches to
+SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
+Make a full restorable backup before opting in. Changing channels cannot undo
+the migration. [Upgrade and test results](VERIFICATION-2.2.0-beta1.md)
+· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.1)
+
 ## Current release — 2.1.0 Stable
 
 [2.1.0 Stable](VERSION-2.1.0.md) is the recommended release. [Verification and
