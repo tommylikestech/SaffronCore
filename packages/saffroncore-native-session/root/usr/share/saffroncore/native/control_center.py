@@ -4,6 +4,9 @@ gi.require_version('Gtk','4.0')
 from gi.repository import Gtk, GLib
 from services import value
 
+from brightness import Brightness
+
+
 class ControlCenter:
     def __init__(self, services, home, lock, logout, interface, network_settings=None):
         self.services = services
@@ -63,6 +66,10 @@ class ControlCenter:
         volume.append(self.volume)
         sound.append(volume)
         panel.append(sound)
+        self.brightness = Brightness()
+        self.brightness.add_css_class('control-card')
+        self.popover.connect('show', lambda *_: self.brightness.refresh())
+        panel.append(self.brightness)
         power = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=['control-card'])
         self.power_title = Gtk.Label(xalign=0,css_classes=['control-title'])
         self.power_detail = Gtk.Label(xalign=0,css_classes=['caption'])
@@ -84,7 +91,10 @@ class ControlCenter:
         actions.append(lock_button)
         actions.append(logout_button)
         panel.append(actions)
-        self.popover.set_child(panel)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
+                                    max_content_height=620)
+        scroll.set_child(panel)
+        self.popover.set_child(scroll)
         self.update()
 
     def update(self):
@@ -98,7 +108,7 @@ class ControlCenter:
                 'audio-volume-high-symbolic' if audio['volume'] > 65 else 'audio-volume-medium-symbolic' if audio['volume'] > 25 else 'audio-volume-low-symbolic')
             self.audio_icon.set_from_icon_name(sound_icon)
             self.battery_icon.set_from_icon_name(battery['icon'])
-            show_battery = battery['present'] or not battery['available']
+            show_battery = battery['present']
             self.battery_icon.set_visible(show_battery)
             self.percent.set_label(battery['label'] if battery['present'] else '')
             self.percent.set_visible(battery['present'] and self.interface.get_boolean('show-battery-percentage'))
@@ -119,7 +129,8 @@ class ControlCenter:
                 self.volume.set_value(audio['volume'])
             self.mute.set_icon_name(sound_icon)
             self.volume_label.set_label(('Muted' if audio['muted'] else str(audio['volume'])+'%') if audio['available'] else 'No output device')
-            self.power_title.set_label(('Battery · ' if battery['present'] else '')+battery['label'])
+            self.power_title.set_label('Battery · '+battery['label'] if show_battery else 'Power mode')
+            self.power_detail.set_visible(show_battery)
             self.power_detail.set_label(battery['detail'])
             profiles = self.services.profiles()
             if profiles != self.profile_names:
@@ -158,6 +169,7 @@ class ControlCenter:
             self.services.set_profile(self.profile_names[index])
 
     def close(self):
+        self.brightness.close()
         if self.volume_timer:
             GLib.source_remove(self.volume_timer)
             self.volume_timer = 0

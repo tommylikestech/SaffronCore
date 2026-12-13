@@ -38,6 +38,11 @@
     "depends": "saffroncore-core (= {version}), saffroncore-shell (= {version}), saffroncore-recovery-update (>= 2.0.0), gir1.2-gdkpixbuf-2.0, power-profiles-daemon",
     "paths": [
       "usr/share/saffroncore/welcome.py",
+      "usr/share/saffroncore/android_apps.py",
+      "usr/share/applications/org.saffroncore.Android.desktop",
+      "usr/share/applications/saffroncore-mimeapps.list",
+      "usr/share/polkit-1/actions/org.saffroncore.android.policy",
+      "usr/libexec/saffroncore-android-setup",
       "usr/share/saffroncore/welcome.css",
       "usr/share/saffroncore/preferences.py",
       "usr/share/saffroncore/device_settings.py",

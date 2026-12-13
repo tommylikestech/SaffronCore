@@ -131,7 +131,7 @@ def feed_url():
 def check(channel, token='', url=None):
     url = url or feed_url()
     if not url:
-        raise ValueError('No release-list host is configured. Enter its HTTPS URL, or update Debian packages only.')
+        raise ValueError('No release-list host is configured. Use the USB update package or check for Debian packages.')
     data = fetch(url, token, credential_origin=https_url(url))
     catalog = verify_catalog(data)
     return select_release(catalog, channel), data

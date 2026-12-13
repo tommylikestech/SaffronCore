@@ -38,7 +38,8 @@ for name, component in components.items():
         for path in root.rglob('*'):
             if not path.is_symlink():
                 executable=path.parent==metadata and path.name in ('preinst','postinst','prerm','postrm')
-                path.chmod(0o755 if path.is_dir() or 'usr/bin/' in path.as_posix() or executable else 0o644)
+                program = path.parent in (root/'usr/bin', root/'usr/libexec')
+                path.chmod(0o755 if path.is_dir() or program or executable else 0o644)
         subprocess.run(['dpkg-deb','--root-owner-group','--build',str(root),str(args.output/f'{name}_{version}_all.deb')],check=True)
 # Exact versions keep the desktop coherent across an offline update.
 text=control.read_text()

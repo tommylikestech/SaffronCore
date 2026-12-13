@@ -159,11 +159,19 @@ GNOME_DESKTOP = frozenset("""
     gnome-shell-extension-prefs gnome-shell-extension-dashtodock
     gnome-shell-extension-blur-my-shell gnome-shell-extension-appindicator
     gnome-browser-connector gnome-tweaks gdm3 saffroncore-gnome-session
+    gnome-shell-common gnome-software-common gnome-tour gnome-user-docs
+    gnome-backgrounds gir1.2-gdm-1.0 gir1.2-gnomebg-4.0 libgdm1
+    gnome-remote-desktop xdg-desktop-portal-gnome
+    gir1.2-mutter-16 libmutter-16-0 mutter-common mutter-common-bin
 """.split())
 
 
 def migrating(meta):
-    return bool(meta.get('migration')) and installed_package('gnome-shell')
+    if not meta.get('migration'):
+        return False
+    existing = inventory()
+    return 'gnome-shell' in existing or (
+        'saffroncore-native-desktop' in existing and bool(GNOME_DESKTOP & existing))
 
 
 def inventory():
@@ -196,12 +204,38 @@ def check_transition(paths):
         raise RuntimeError('This upgrade requires the packaged GDM or SDDM login manager.')
     if {name.split(':')[0] for name in command(['apt-mark', 'showhold']).split()} & (targets | {Path(p).stem for p in paths}):
         raise RuntimeError('A desktop package is held. Resolve package holds before upgrading.')
+    if 'gnome-remote-desktop' in targets:
+        # Do not silently disconnect an administrator using GNOME remote access.
+        if ('gnome-remote-desktop' in command(['apt-mark','showmanual']).split() or
+                command(['pgrep','-f','^/usr/libexec/gnome-remote-desktop-daemon'], check=False)):
+            raise RuntimeError('GNOME Remote Desktop is active or was explicitly installed. Review remote access locally before switching desktops.')
     # Model the final state against the OLD package database before staging.
     final = [p for p in paths if Path(p).stem != 'saffroncore-gnome-session']
     plan = command(['apt-get', '--simulate', '--no-install-recommends', 'install',
                     *final, *(x + '-' for x in sorted(targets))])
     check_removals(plan, targets | (existing & {'saffron-desktop'}), {Path(p).stem for p in final})
     return plan
+
+
+def retire_autostarts(backup):
+    # dpkg --remove retains conffiles. Archive obsolete autostarts only when
+    # they still match the package. Keep edited files and all user settings.
+    for name in ('saffroncore-gnome-session', 'gnome-settings-daemon', 'gnome-software'):
+        config = command(['dpkg-query','-W','-f=${Conffiles}',name], check=False)
+        for line in config.splitlines():
+            fields = line.split()
+            if len(fields) != 2:
+                continue
+            path = Path(fields[0])
+            if (path.parent != Path('/etc/xdg/autostart') or path.suffix != '.desktop' or
+                    path.is_symlink() or not path.is_file()):
+                continue
+            if hashlib.md5(path.read_bytes(), usedforsecurity=False).hexdigest() != fields[1]:
+                continue
+            target = backup/'retired-autostarts'/path.name
+            target.parent.mkdir(exist_ok=True, mode=0o700)
+            shutil.copy2(path, target)
+            path.unlink()
 
 
 def switch_desktop(backup, env):
@@ -238,6 +272,7 @@ def switch_desktop(backup, env):
     if GNOME_DESKTOP & inventory() or not alias.samefile('/usr/lib/systemd/system/sddm.service'):
         raise RuntimeError('Desktop transition did not finish. See the saved package plan.')
     command(['apt-get', 'check'])
+    retire_autostarts(backup)
 
 
 def payload_paths(package, meta):
@@ -325,7 +360,10 @@ def prepare():
         os.replace(staging, PENDING / name)
     verify(PENDING / 'saffroncore-desktop.deb')
     atomic(PENDING / 'plan.txt', plan + '\n')
-    notice = ' This restart replaces GNOME and GDM with the native SaffronCore desktop and login.' if migrating(meta) else ''
+    notice = ''
+    if migrating(meta):
+        notice = (' This restart replaces GNOME and GDM with the native SaffronCore desktop and login.'
+                  if installed_package('gnome-shell') else ' This restart removes retired GNOME desktop components.')
     record('prepared', f'SaffronCore {meta["version"]} is stored on the internal drive. Save your work and restart to install.' + notice, uuid.uuid4().hex)
     # PackageKit can clear /system-update during a desktop refresh. systemd
     # also supports /etc/system-update; reserve that path for our own payload.

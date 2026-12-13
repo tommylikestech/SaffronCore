@@ -1,6 +1,9 @@
 # SaffronCore updates
 
-**USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Stable offers 2.1.0. **Testing offers 2.2 Beta 1, which removes GNOME Shell, Settings, Software and GDM at restart and installs the native SaffronCore Wayland desktop with SDDM.** Back up the whole system first. Cancel before restarting if you want to keep GNOME. Changing channels after installation does not downgrade the system. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
+**USB/local updates are recommended if OTA is unavailable.** This local Beta 2
+package can upgrade a standard 2.1 or 2.2 Beta 1 installation. It replaces
+the legacy GNOME desktop with SaffronCore and SDDM. Back up first. Changing
+channels cannot undo a desktop migration. The public catalog is unchanged.
 
 ## One text file, no GitHub API
 
@@ -12,11 +15,11 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-In 2.2 Beta 1, **SaffronCore Home** has two independent update pages. The Updates
+In 2.2 Beta 2, **SaffronCore Home** has two independent update pages. The Updates
 shortcut opens Home. The USB updater keeps a standalone window on older
 desktops until Home has been upgraded:
 
-1. **SaffronCore updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Keep Stable (the 1.4.0 default) or your saved Testing preference, keep the configured URL and leave the token empty. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
+1. **SaffronCore updates → Check for updates** reads the signed catalog and verifies the embedded local payload. Choose Stable or Beta. Beta uses the testing channel. Home and login checks ignore saved mirrors. The system package supplies the release list URL. An install action appears only for a newer release. A prepared update offers **Restart & install** after checking; a current system offers neither installation nor restart.
 2. Choose **Download & prepare** for an online build or **Prepare update** for a newer installed USB payload. Administrator authentication is required. Save work, then explicitly choose **Restart & install**. Preparation schedules the update for the next restart, including a restart initiated elsewhere.
 3. **Apps & system → Check for updates** refreshes configured APT indexes and simulates the upgrade. It installs nothing. If upgrades exist, choose **Install updates** separately. This page never schedules a SaffronCore update or restarts automatically.
 
@@ -24,7 +27,7 @@ The package action runs strict `apt-get update`, then `apt-get --yes --with-new-
 
 On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate pages in Home. Legacy Saffron-branded systems need the USB/local name-migration package first.
 
-USB is the recommended fallback: extract all of `SaffronCore-2.2.0-beta1-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
+USB is the recommended fallback: extract all of `SaffronCore-2.2.0-beta2-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
 
 ## Login notifications
 
@@ -34,7 +37,8 @@ Installed sessions check for updates after login by default. This unprivileged c
 
 The configured file is `https://raw.githubusercontent.com/tommylikestech/SaffronCore/main/updates/releases.txt`. Packages are ordinary files under `updates/packages/` in the same public repository. Both are readable without a token. It does not use the Contents API, Releases API, a proxy that calls those APIs, or release-download redirects. Private access was tested before publication; public access is checked after publication.
 
-The complete static hosting ZIP is an optional mirror/backup. A different private HTTPS server can serve the same directory with bearer authentication. Cross-origin redirects strip credentials, so protected packages should stay on the feed's origin. The maintainer can change `catalog_url` before building, or the tester can enter a different URL in the app. Credentials and private keys must never go in that setting, packages, ISO or repository. Only the public verification key is shipped.
+Only the public verification key is shipped. Home has no controls for
+credentials or custom mirrors. Never include private keys in a package.
 
 ## Publish and promote
 

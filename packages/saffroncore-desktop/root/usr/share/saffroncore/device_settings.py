@@ -1,10 +1,6 @@
-"""Complete GNOME 48 device settings index, without replacing its hardware services.
+"""Searchable controls. The native index contains only routed destinations."""
+from desktop_settings import native_session
 
-Panel names are matched against the shipped control center in release tests.
-Hardware-specific panels remain listed so settings do not disappear from search.
-"""
-
-# title, explanation/search terms, icon, control-center arguments
 GROUPS = [
     ('Connections', [
         ('Wi-Fi', 'Wireless networks, saved connections and hotspot', 'network-wireless-symbolic', ('wifi',)),
@@ -42,6 +38,40 @@ GROUPS = [
         ('Background & appearance', 'Native wallpapers and appearance preferences', 'preferences-desktop-wallpaper-symbolic', ('background',)),
     ]),
 ]
+
+# Keep legacy-only control center targets out of both search and navigation.
+NATIVE_PAGES = {('notifications',):'session', ('privacy',):'security',
+                ('background',):'appearance', ('system',):'hardware',
+                ('search',):'search', ('multitasking',):'shortcuts'}
+if native_session():
+    native = {
+        ('wifi',): 'Wireless networks and saved connections',
+        ('network',): 'Ethernet, saved connections and VPN editor',
+        ('bluetooth',): 'Adapters, pairing and permissions',
+        ('display',): 'Resolution, scaling, orientation and monitor arrangement',
+        ('sound',): 'Input, microphone, speakers and volume levels',
+        ('power',): 'Screen brightness, battery status, power profile and screen lock',
+        ('keyboard',): 'Layouts, repeat keys and typing test',
+        ('mouse',): 'Pointer speed, touchpad, scrolling and tap to click',
+        ('system','datetime'): 'Date, time, time zone and clock format',
+        ('system','users'): 'Accounts, administrator access and passwords',
+        ('notifications',): 'Banners, lock screen and idle timeout',
+        ('privacy',): 'Device security and protection status',
+        ('background',): 'Wallpaper, themes and animations',
+        ('applications',): 'Default apps for web links, documents, photos, music and video',
+        ('universal-access',): 'Reduce motion, text scaling and cursor blinking',
+        ('system',): 'System details, processor, memory and storage',
+        ('search',): 'Ask SaffronCore and search preferences',
+        ('multitasking',): 'Keyboard shortcuts for Spaces and windows',
+    }
+    GROUPS = [(title, [(name, native[args], icon, args) for name, _, icon, args in entries
+                       if args in native]) for title, entries in GROUPS]
+    for index, (title, entries) in enumerate(GROUPS):
+        GROUPS[index] = (title, [('Default applications' if args == ('applications',) else name, desc, icon, args)
+                                 for name, desc, icon, args in entries])
+    next(entries for title, entries in GROUPS if title == 'Apps & privacy').insert(0,
+        ('Android apps', 'Experimental · Enable Android and install APK files',
+         'phone-symbolic', ('android',)))
 
 ENTRIES = [entry for _group, entries in GROUPS for entry in entries]
 SEARCH_TERMS = ' '.join(title + ' ' + description + ' ' + ' '.join(args) for title, description, _icon, args in ENTRIES)

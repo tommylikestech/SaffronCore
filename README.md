@@ -6,6 +6,14 @@ Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
 APT, native .deb applications and the freedom to choose your applications remain
 part of the operating system.
 
+## Local development build
+
+[2.2 Beta 2](docs/BETA-2.2.0-beta2.md) is a private test build with an opt-in
+Android runtime, laptop brightness controls and a new top-edge reveal for the
+Productivity Bar. See the [local verification results](docs/VERIFICATION-2.2.0-beta2.md)
+for the exact files tested, migration checks and hardware limitations.
+The published downloads below are unchanged.
+
 ## 2.2 Beta 1 on Testing
 
 [Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1) · [Upgrade and verification](docs/VERIFICATION-2.2.0-beta1.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)

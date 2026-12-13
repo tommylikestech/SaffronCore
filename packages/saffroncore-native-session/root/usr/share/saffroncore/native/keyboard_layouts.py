@@ -144,7 +144,7 @@ class LayoutGroup(Adw.PreferencesGroup):
             self.variant.set_sensitive(writable and current in self.definitions and len(variants)>1)
             if self.definitions:
                 has_methods = any(kind != 'xkb' for kind, _ in sources)
-                self.notice.set_text('Saved input methods remain available in the GNOME fallback. This preview configures physical keyboard layouts.' if has_methods else '')
+                self.notice.set_text('Your saved input methods are preserved. These settings configure physical keyboard layouts.' if has_methods else '')
                 self.notice.set_visible(has_methods)
         finally:
             self.updating = False

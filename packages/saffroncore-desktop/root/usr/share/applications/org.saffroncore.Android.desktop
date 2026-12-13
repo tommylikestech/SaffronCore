@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Android Apps
+Comment=Experimental Android compatibility and APK installer
+Exec=/usr/bin/python3 /usr/share/saffroncore/android_apps.py %f
+Icon=phone-symbolic
+Terminal=false
+Categories=Utility;
+Keywords=APK;Android;Waydroid;
+MimeType=application/vnd.android.package-archive;

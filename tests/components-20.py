@@ -20,6 +20,10 @@ with tempfile.TemporaryDirectory() as temp:
                 if member.isdir(): continue
                 assert member.name not in owners, (member.name, owners.get(member.name), name)
                 owners[member.name]=name
+                if member.name=='./usr/libexec/saffroncore-android-setup':
+                    assert member.isfile() and member.uid == 0 and member.mode == 0o755, member
+    assert owners['./usr/libexec/saffroncore-android-setup']=='saffroncore-home'
+    assert owners['./usr/share/applications/org.saffroncore.Android.desktop']=='saffroncore-home'
     assert owners['./usr/share/saffroncore/welcome.py']=='saffroncore-home'
     assert owners['./usr/share/saffroncore/notes.py']=='saffroncore-notes'
     assert owners['./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/extension.js']=='saffroncore-gnome-session'
@@ -56,6 +60,17 @@ with tempfile.TemporaryDirectory() as temp:
         profile=native|{'saffroncore-native-desktop','saffroncore-greeter-theme','saffroncore-greeter-recovery'}
         assert selected(profile) == set(offline.COMMON_COMPONENTS)|profile
         assert 'saffroncore-gnome-session' not in selected(profile)
+        if meta['migration']:
+            for extra, expected in [(set(), False), ({'gnome-calculator','gnome-keyring'},False),
+                                    ({'gnome-shell-common'},True), ({'xdg-desktop-portal-gnome'},True)]:
+                with patch.object(offline, 'inventory', return_value=profile | extra):
+                    assert offline.migrating(meta) == expected
+            try:
+                offline.check_removals('Remv gnome-tour\nRemv keep-my-app', {'gnome-tour'})
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError('Unexpected removal accepted')
         assert selected(profile|{'saffroncore-gnome-session'}) == set(offline.COMPONENTS)
     else:
         try: selected({'saffroncore-native-session'})
@@ -95,9 +110,9 @@ with tempfile.TemporaryDirectory() as temp:
     manifest.write_text(json.dumps(meta));offline.verify(desktop)
     bundled = {str(offline.DATA / part['filename']) for part in meta['dependencies']}
     for status, expected in [('installed 999.0', False), ('installed 0', True), ('not-installed', True)]:
-        with patch.object(offline, 'installed_package', return_value=False), patch.object(offline, 'command', return_value=status):
+        with patch.object(offline, 'installed_package', return_value=False), patch.object(offline, 'inventory', return_value=set()), patch.object(offline, 'command', return_value=status):
             assert bundled.issubset(offline.payload_paths(desktop, meta)) == expected, status
     versions = {part['name']: part['version'] for part in meta['dependencies']}
-    with patch.object(offline, 'installed_package', return_value=False), patch.object(offline, 'command', side_effect=lambda args, **_: 'installed ' + versions[args[-1]]):
+    with patch.object(offline, 'installed_package', return_value=False), patch.object(offline, 'inventory', return_value=set()), patch.object(offline, 'command', side_effect=lambda args, **_: 'installed ' + versions[args[-1]]):
         assert bundled.isdisjoint(offline.payload_paths(desktop, meta))
 print('PASS: disjoint ownership; verified bundle; corrupt or unsafe payloads rejected; existing equal/newer dependencies are retained')

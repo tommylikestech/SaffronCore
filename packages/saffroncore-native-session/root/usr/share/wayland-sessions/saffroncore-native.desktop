@@ -1,8 +1,7 @@
 [Desktop Entry]
-Name=SaffronCore Native (Development)
-Comment=Optional 2.2 native desktop prototype; GNOME remains available
+Name=SaffronCore Desktop
+Comment=Native SaffronCore Wayland session
 Exec=/usr/bin/saffroncore-native-session
 TryExec=/usr/bin/saffroncore-native-session
 Type=Application
 DesktopNames=SaffronCore;
-X-GDM-SessionRegisters=true

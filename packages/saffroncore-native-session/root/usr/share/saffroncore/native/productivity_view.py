@@ -1,4 +1,4 @@
-"""Compact native orb and keyboard-accessible Productivity Bar."""
+"""Top-edge and keyboard-accessible native Productivity Bar."""
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 from gi.repository import Gtk4LayerShell as Layer
 from notifications import NotificationMenu
@@ -6,7 +6,7 @@ from notifications import NotificationMenu
 class ProductivityView:
     def __init__(self, desktop, monitor):
         self.desktop, self.monitor = desktop, monitor
-        self.expanded = False
+        self.keyboard = self.expanded = False
         self.closed = False
         self.hide_timer = 0
         self.hover = False
@@ -14,14 +14,9 @@ class ProductivityView:
         self.window = desktop.surface(monitor,'productivity',Layer.Layer.TOP,[Layer.Edge.TOP],Layer.KeyboardMode.NONE)
         Layer.set_margin(self.window,Layer.Edge.TOP,6)
         self.root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.orb = Gtk.Button(css_classes=['productivity-orb'],tooltip_text='Productivity Bar · Super B')
-        self.orb.update_property([Gtk.AccessibleProperty.LABEL],['Open Productivity Bar'])
-        self.orb.set_size_request(30,30)
-        self.orb.connect('clicked',lambda *_:self.show(True))
-        self.root.append(self.orb)
         self.reveal = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,transition_duration=180)
         self.reveal.set_visible(False)
-        self.reveal.connect('notify::child-revealed',lambda *_:self.reveal.set_visible(self.expanded or self.reveal.get_child_revealed()))
+        self.reveal.connect('notify::child-revealed',self.reveal_changed)
         self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12,css_classes=['productivity-card'])
         self.card.set_size_request(min(330,max(220,monitor.get_geometry().width-48)),-1)
         header = Gtk.Box(spacing=8)
@@ -31,13 +26,14 @@ class ProductivityView:
         self.focus = Gtk.Button(label='Focus')
         self.focus.connect('clicked',lambda *_:desktop.productivity.unlocked(desktop.focus.toggle))
         header.append(self.focus)
-        close = Gtk.Button(icon_name='window-close-symbolic',tooltip_text='Close Productivity Bar')
-        close.connect('clicked',lambda *_:self.hide())
-        header.append(close)
+        self.close_button = Gtk.Button(icon_name='window-close-symbolic')
+        self.close_button.connect('clicked',self.dismiss)
+        header.append(self.close_button)
         self.card.append(header)
         self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8)
         self.card.append(self.content)
         self.notifications = NotificationMenu(self)
+        self.notifications.popover.connect('closed',self.menu_closed)
         self.card.append(self.notifications.button)
         self.reveal.set_child(self.card)
         self.root.append(self.reveal)
@@ -51,8 +47,9 @@ class ProductivityView:
         keys.connect('key-pressed',self.key)
         self.window.add_controller(keys)
         self.edge = desktop.surface(monitor,'productivity-edge',Layer.Layer.TOP,
-            [Layer.Edge.TOP,Layer.Edge.LEFT,Layer.Edge.RIGHT])
-        self.edge.set_default_size(monitor.get_geometry().width,3)
+            [Layer.Edge.TOP])
+        # Reserve only the chosen third, without changing the work area.
+        self.edge.set_default_size(max(1,monitor.get_geometry().width//3),3)
         edge_box = Gtk.Button(height_request=3,width_request=1,focusable=False,css_classes=['productivity-edge'])
         edge_box.update_property([Gtk.AccessibleProperty.LABEL],['Reveal Productivity Bar'])
         edge_box.connect('clicked',lambda *_:self.show(True))
@@ -64,6 +61,21 @@ class ProductivityView:
         self.render()
         self.layout()
 
+    def reveal_changed(self, *_):
+        if not self.closed and not self.reveal.get_reveal_child() and not self.reveal.get_child_revealed():
+            self.window.set_visible(False)
+
+    def menu_closed(self, *_):
+        if self.live() and not self.keyboard:
+            Layer.set_keyboard_mode(self.window,Layer.KeyboardMode.NONE)
+            if not self.hover:
+                self.leave()
+
+    def dismiss(self, *_):
+        if not self.desktop.preferences.get_boolean('productivity-auto-hide'):
+            self.desktop.preferences.set_boolean('productivity-auto-hide',True)
+        self.hide()
+
     def enter(self,*_):
         if self.closed:
             return
@@ -71,7 +83,10 @@ class ProductivityView:
         if self.hide_timer:
             GLib.source_remove(self.hide_timer)
             self.hide_timer = 0
-        self.show()
+        if not self.expanded:
+            self.show()
+        else:
+            self.sync_banners()
 
     def leave(self,*_):
         if self.closed:
@@ -80,7 +95,7 @@ class ProductivityView:
         if not self.hide_timer:
             def later():
                 self.hide_timer = 0
-                if not self.hover and not self.window.is_active():
+                if not self.hover and not self.notifications.popover.get_visible() and Layer.get_keyboard_mode(self.window) == Layer.KeyboardMode.NONE:
                     self.hide()
                 return False
             self.hide_timer = GLib.timeout_add(450,later)
@@ -94,6 +109,7 @@ class ProductivityView:
     def show(self,keyboard=False):
         if not self.live() or not self.desktop.preferences.get_boolean('show-productivity-bar'):
             return
+        self.keyboard = keyboard
         self.expanded = True
         self.layout()
         if keyboard:
@@ -105,7 +121,7 @@ class ProductivityView:
         if not self.live():
             return
         self.notifications.popover.popdown()
-        self.expanded = False
+        self.keyboard = self.expanded = False
         Layer.set_keyboard_mode(self.window,Layer.KeyboardMode.NONE)
         self.layout()
 
@@ -125,38 +141,42 @@ class ProductivityView:
             return
         settings = self.desktop.preferences
         position = settings.get_string('productivity-position')
-        self.orb.set_halign({'left':Gtk.Align.START,'right':Gtk.Align.END}.get(position,Gtk.Align.CENTER))
         for edge,name in ((Layer.Edge.LEFT,'left'),(Layer.Edge.RIGHT,'right')):
+            Layer.set_anchor(self.edge,edge,position==name)
             Layer.set_anchor(self.window,edge,position==name)
             Layer.set_margin(self.window,edge,12 if position==name else 0)
         active = next((v for v in self.desktop.views if v.get('activated')),None)
         fullscreen = bool(active and active.get('fullscreen'))
         blocked = bool(self.desktop.library or self.desktop.spaces.window or fullscreen)
         enabled = settings.get_boolean('show-productivity-bar') and not blocked
+        automatic = settings.get_boolean('productivity-auto-hide')
         if not enabled:
             self.notifications.popover.popdown()
-        visible = self.expanded or not (settings.get_boolean('productivity-auto-hide') and active)
-        self.window.set_visible(enabled and bool(visible))
-        self.sync_banners()
-        self.edge.set_visible(enabled)
-        self.orb.set_visible(not self.expanded)
-        self.reveal.set_transition_duration(180 if self.desktop.interface.get_boolean('enable-animations') else 0)
-        if self.expanded:
+            self.keyboard = self.expanded = self.hover = False
+            Layer.set_keyboard_mode(self.window,Layer.KeyboardMode.NONE)
+        self.close_button.set_tooltip_text('Close Productivity Bar' if automatic else 'Switch to auto-hide')
+        self.edge.set_visible(enabled and automatic)
+        visible = enabled and (self.expanded or not automatic)
+        duration = 180 if enabled and self.desktop.interface.get_boolean('enable-animations') else 0
+        self.reveal.set_transition_duration(duration)
+        if visible:
             self.reveal.set_visible(True)
-        self.reveal.set_reveal_child(self.expanded)
+            self.window.set_visible(True)
+        self.reveal.set_reveal_child(visible)
+        if not visible and (not duration or not self.reveal.get_child_revealed()):
+            self.window.set_visible(False)
+        self.sync_banners()
         # Change the surface alpha, keeping labels and controls fully legible.
         alpha = settings.get_int('productivity-opacity')/100
         if getattr(self,'alpha',None) == alpha:
             return
         self.alpha = alpha
         provider = Gtk.CssProvider()
-        provider.load_from_string(f'.productivity-card {{ background: rgba(12,15,21,{alpha}); }} .productivity-orb {{ background: rgba(0,0,0,{alpha}); }}')
+        provider.load_from_string(f'.productivity-card {{ background: rgba(24,30,51,{alpha}); }}')
         if getattr(self,'alpha_provider',None):
             self.card.get_style_context().remove_provider(self.alpha_provider)
-            self.orb.get_style_context().remove_provider(self.alpha_provider)
         self.alpha_provider = provider
         self.card.get_style_context().add_provider(provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION+1)
-        self.orb.get_style_context().add_provider(provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION+1)
 
     def render(self):
         if not self.live():

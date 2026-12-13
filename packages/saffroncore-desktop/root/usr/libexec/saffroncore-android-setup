@@ -1,0 +1,105 @@
+#!/usr/bin/python3 -I
+"""Explicit admin opt-in. The privileged side never accepts an APK or a URL."""
+import configparser
+import fcntl
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+os.environ.clear()
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', HOME='/root', LANG='C.UTF-8',
+                  DEBIAN_FRONTEND='noninteractive')
+STATE = Path('/var/lib/waydroid')
+RUNTIME = '/usr/bin/waydroid'
+SERVICE = 'waydroid-container.service'
+SOURCE = Path('/etc/apt/sources.list.d/saffroncore-android.sources')
+REPO = """Types: deb
+URIs: https://deb.debian.org/debian
+Suites: trixie-backports
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+"""
+SYSTEM = 'https://ota.waydro.id/system'
+VENDOR = 'https://ota.waydro.id/vendor'
+MANAGED = Path('/var/lib/saffroncore-android')
+
+
+def run(*args, timeout=900):
+    subprocess.run(args, check=True, timeout=timeout, stdin=subprocess.DEVNULL)
+
+
+def ensure_vanilla():
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(STATE/'waydroid.cfg')
+    info = config['waydroid']
+    if (info.get('system_ota') != SYSTEM + '/lineage/waydroid_x86_64/VANILLA.json'
+            or info.get('vendor_ota') != VENDOR + '/waydroid_x86_64/MAINLINE.json'
+            or info.get('images_path') != str(STATE/'images')):
+        sys.exit('Existing Android configuration is not the supported Vanilla image. It was left alone.')
+    return (all(info.getint(key, fallback=0) > 0 for key in ('system_datetime', 'vendor_datetime'))
+            and all((STATE/item).is_file() for item in ('images/system.img', 'images/vendor.img', 'lxc/waydroid/config')))
+
+
+def enable():
+    config = STATE/'waydroid.cfg'
+    if any((Path(prefix)/'waydroid-extra/images').exists() for prefix in ('/etc','/usr/share')):
+        sys.exit('Custom Android images detected. Setup cancelled.')
+    if config.exists() and not MANAGED.exists():
+        sys.exit('An independent Waydroid configuration already exists. No changes made.')
+    ready = config.exists() and ensure_vanilla()
+    if not ready and shutil.disk_usage('/var').free < 5 * 1024**3:
+        sys.exit('Free at least 5 GiB on /var before enabling Android.')
+    if not MANAGED.exists() and ((STATE/'images').exists() or Path(RUNTIME).exists()):
+        sys.exit('An existing Waydroid installation was left unchanged.')
+    if not ready:
+        run('modprobe', '--dry-run', 'binder_linux', timeout=10)
+        if not SOURCE.exists():
+            with SOURCE.open('x') as stream:
+                stream.write(REPO)
+        if SOURCE.read_text() != REPO:
+            sys.exit('The dedicated Debian source was changed. Review it before trying again.')
+        run('apt-get', '-o', 'APT::Update::Error-Mode=any', 'update')
+        packages = ['--no-install-recommends', '--no-remove', 'install', 'waydroid/trixie-backports', 'aapt']
+        plan = subprocess.check_output(['apt-get', '--simulate', *packages], text=True, timeout=90)
+        if any(line.startswith(('Remv ', 'Purg ')) or
+               (line.startswith('Inst ') and (' [' in line.split(' (')[0] or
+                line.split()[1].startswith(('linux-image-', 'grub-', 'shim-', 'firmware-'))))
+               for line in plan.splitlines()):
+            sys.exit('Finish pending package updates in Home before enabling Android.')
+        MANAGED.mkdir(exist_ok=True, mode=0o755)
+        run('apt-get', '-y', *packages)
+        run(RUNTIME, 'init', '-c', SYSTEM, '-v', VENDOR, '-r', 'lineage', '-s', 'VANILLA', timeout=3600)
+        if not ensure_vanilla():
+            sys.exit('Android image setup did not finish. Check your connection and try again.')
+        # A virtual GPU without EGL acceleration can leave SurfaceFlinger in
+        # a restart loop. Use Waydroid's software renderer on new QEMU installs.
+        vendor = Path('/sys/class/dmi/id/sys_vendor')
+        if vendor.is_file() and vendor.read_text().strip() == 'QEMU':
+            options = configparser.ConfigParser(interpolation=None)
+            options.read(config)
+            options['properties']['ro.hardware.gralloc'] = 'default'
+            options['properties']['ro.hardware.egl'] = 'swiftshader'
+            with config.open('w') as stream:
+                options.write(stream)
+            run(RUNTIME, 'upgrade', '-o')
+    run('systemctl', 'enable', '--now', SERVICE, timeout=90)
+    run('systemctl', 'is-active', '--quiet', SERVICE, timeout=15)
+    (MANAGED/'enabled').touch(mode=0o644)
+
+
+if __name__ == '__main__':
+    if os.geteuid() or sys.argv[1:] not in (['enable'], ['disable']):
+        sys.exit('Administrator authorization is required for enable or disable.')
+    os.chdir('/')
+    with open('/run/saffroncore-android.lock', 'a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit('Another Android setup is running.')
+        if sys.argv[1] == 'enable':
+            enable()
+        elif (MANAGED/'enabled').is_file():
+            run('systemctl', 'disable', '--now', SERVICE, timeout=90)
+            (MANAGED/'enabled').unlink()

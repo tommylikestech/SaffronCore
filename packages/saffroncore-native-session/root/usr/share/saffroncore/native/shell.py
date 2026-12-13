@@ -68,6 +68,7 @@ class Desktop(Adw.Application):
         self.shelves = []
         self.clocks = []
         self.library = None
+        self.cached_library = None
         self.library_timer = 0
         self.refresh_timer = 0
         self.views = []
@@ -136,6 +137,8 @@ class Desktop(Adw.Application):
         self.shell_api = ShellAPI(self.get_dbus_connection(),self.productivity.unlocked,{
             'OpenCompass':lambda:command(['ask-saffroncore']),
             'OpenLibrary':self.toggle_library,
+            'BrightnessUp':lambda: self.controls and self.controls[0].brightness.step(5),
+            'BrightnessDown':lambda: self.controls and self.controls[0].brightness.step(-5),
             'OpenControlCenter':self.show_controls,
             'ToggleFocus':self.focus.toggle})
         self.build_monitors()
@@ -148,6 +151,8 @@ class Desktop(Adw.Application):
         self.gtk_settings.set_property('gtk-font-name', self.interface.get_string('font-name'))
         self.gtk_settings.set_property('gtk-enable-animations', self.interface.get_boolean('enable-animations'))
         self.update_clock()
+        if self.cached_library:
+            self.discard_library()
         for control in self.controls:
             control.update()
         if self.surfaces:
@@ -157,6 +162,8 @@ class Desktop(Adw.Application):
     def preference_changed(self, _settings, key):
         if key.startswith('taskbar-'):
             self.render_shelves()
+        elif key in ('show-desktop-cards', 'widget-position') or key.endswith('-widget'):
+            self.refresh_widgets()
         elif key.startswith('productivity-') or key == 'show-productivity-bar':
             self.productivity_changed()
             self.layout_productivity()
@@ -184,6 +191,7 @@ class Desktop(Adw.Application):
             monitor.disconnect(connection)
         self.monitor_connections = []
         self.hide_library()
+        self.discard_library()
         self.spaces.hide()
         for bar in self.productivity_views:
             bar.close()
@@ -203,15 +211,55 @@ class Desktop(Adw.Application):
                                  [Layer.Edge.TOP, Layer.Edge.BOTTOM, Layer.Edge.LEFT, Layer.Edge.RIGHT])
             picture = Gtk.Picture()
             picture.set_content_fit(Gtk.ContentFit.COVER)
-            window.set_child(picture)
-            self.surfaces.append({'kind':'background', 'window':window, 'picture':picture, 'monitor':monitor})
+            overlay = Gtk.Overlay()
+            overlay.set_child(picture)
+            widgets = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                              valign=Gtk.Align.START, margin_top=64, margin_start=24, margin_end=24)
+            overlay.add_overlay(widgets)
+            window.set_child(overlay)
+            self.surfaces.append({'kind':'background', 'window':window, 'picture':picture,
+                                  'monitor':monitor, 'widgets':widgets})
             window.present()
             self.make_shelf(monitor)
             self.productivity_views.append(ProductivityView(self,monitor))
         self.render_backgrounds()
         self.render_shelves()
-        self.update_clock()
+        self.refresh_widgets()
         return GLib.SOURCE_REMOVE
+
+    def refresh_widgets(self):
+        for surface in self.surfaces:
+            if surface['kind'] != 'background':
+                continue
+            group = surface['widgets']
+            clear(group)
+            surface['cards'] = {}
+            rect = surface['monitor'].get_geometry()
+            if not self.preferences.get_boolean('show-desktop-cards') or rect.width < 960 or rect.height < 650:
+                continue
+            left = self.preferences.get_string('widget-position') == 'left'
+            group.set_halign(Gtk.Align.START if left else Gtk.Align.END)
+            for name, icon, activate in (
+                    ('clock','preferences-system-time-symbolic',lambda:command(['gnome-clocks'])),
+                    ('calendar','x-office-calendar-symbolic',lambda:command(['gnome-calendar'])),
+                    ('focus','saffroncore-focus-symbolic',lambda:self.productivity.unlocked(self.focus.toggle))):
+                key = 'show-'+name+'-widget'
+                if not self.preferences.get_boolean(key):
+                    continue
+                row = Gtk.Box(spacing=6, css_classes=['desktop-card'])
+                content = Gtk.Box(spacing=12)
+                content.append(Gtk.Image(icon_name=icon, pixel_size=22))
+                title = Gtk.Label(xalign=0, hexpand=True, css_classes=['control-title'])
+                content.append(title)
+                tile = Gtk.Button(child=content, hexpand=True, tooltip_text='Open '+name if name!='focus' else 'Toggle Focus')
+                tile.connect('clicked', lambda _button, action=activate: action())
+                row.append(tile)
+                row.append(button('window-close-symbolic','Remove '+name,
+                                  lambda setting=key:self.preferences.set_boolean(setting,False),14))
+                row.set_size_request(236,-1)
+                group.append(row)
+                surface['cards'][name] = title
+        self.update_clock()
 
     def hardware_changed(self):
         for control in self.controls:
@@ -259,7 +307,8 @@ class Desktop(Adw.Application):
         box.add_css_class('native-shelf')
         start = Gtk.Box(spacing=4)
         start.append(button('saffroncore', 'SaffronCore Home', lambda: command(['saffroncore-welcome'])))
-        start.append(button('system-search-symbolic', 'Ask SaffronCore · Super K', lambda: command(['ask-saffroncore'])))
+        search = button('system-search-symbolic', 'Ask SaffronCore · Super K', lambda: command(['ask-saffroncore']))
+        start.append(search)
         start.append(button('view-dual-symbolic','Spaces · Super E',self.spaces.toggle))
         box.set_start_widget(start)
         apps = Gtk.Box(spacing=2)
@@ -283,7 +332,7 @@ class Desktop(Adw.Application):
         session = Gtk.MenuButton(icon_name='system-shutdown-symbolic', tooltip_text='Session')
         menu = Gtk.Popover()
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        controls.append(Gtk.Label(label='SaffronCore 2.2 · Development', css_classes=['caption']))
+        controls.append(Gtk.Label(label='SaffronCore 2.2 · Beta 2', css_classes=['caption']))
         lock = Gtk.Button(label='Lock · Super L')
         lock.connect('clicked', lambda *_: (menu.popdown(), command(['saffroncore-native-lock'])))
         controls.append(lock)
@@ -295,12 +344,15 @@ class Desktop(Adw.Application):
         end.append(session)
         box.set_end_widget(end)
         window.set_child(box)
-        self.shelves.append((box, apps))
+        self.shelves.append((box, apps, start, search, monitor))
         self.surfaces.append({'kind':'shelf','window':window})
         window.present()
 
     def productivity_changed(self):
         if self.focus and self.artwork:
+            for surface in self.surfaces:
+                if 'focus' in surface.get('cards',{}):
+                    surface['cards']['focus'].set_label(self.focus.text)
             for bar in self.productivity_views:
                 bar.render()
 
@@ -346,11 +398,25 @@ class Desktop(Adw.Application):
         if self.interface.get_boolean('clock-show-date'):
             prefix.append(moment.strftime('%b %d').replace(' 0', ' '))
         text = ' · '.join((*prefix, now))
+        for surface in self.surfaces:
+            cards = surface.get('cards',{})
+            if 'clock' in cards:
+                cards['clock'].set_label(moment.strftime('%A')+' · '+now)
+            if 'calendar' in cards:
+                cards['calendar'].set_label(moment.strftime('%B %d, %Y'))
+            if 'focus' in cards:
+                cards['focus'].set_label(self.focus.text)
         for widget in self.clocks:
             widget.set_label(text)
         return True
 
+    def discard_library(self):
+        if self.cached_library:
+            self.cached_library.destroy()
+            self.cached_library = None
+
     def apps_changed(self, *_):
+        self.discard_library()
         self.apps = sorted([a for a in Gio.AppInfo.get_all() if a.should_show()],
                            key=lambda a: a.get_display_name().casefold())
         if self.shelves:
@@ -385,11 +451,25 @@ class Desktop(Adw.Application):
         running = {v.get('app-id', '').casefold() for v in self.views}
         active = {v.get('app-id', '').casefold() for v in self.views if v.get('activated')}
         size = self.preferences.get_int('taskbar-icon-size')
-        for shelf, box in self.shelves:
+        for shelf, box, start, search, monitor in self.shelves:
             clear(box)
+            if self.preferences.get_boolean('taskbar-search-label'):
+                search.set_label('Ask SaffronCore')
+            else:
+                search.set_icon_name('system-search-symbolic')
+            left = self.preferences.get_string('taskbar-alignment') == 'left'
+            if left and box.get_parent() == shelf:
+                shelf.set_center_widget(None)
+                start.append(box)
+            elif not left and box.get_parent() == start:
+                start.remove(box)
+                shelf.set_center_widget(box)
+            # Keep system controls reachable even with a long list of pins.
+            reserved = 610 if self.preferences.get_boolean('taskbar-search-label') else 520
+            capacity = max(1, min(24,(monitor.get_geometry().width-reserved)//(size+20)-1))
             (shelf.remove_css_class if self.preferences.get_boolean('taskbar-translucent') else shelf.add_css_class)('opaque')
             box.append(button('saffroncore-library', 'Your apps · Super A', self.toggle_library, size))
-            for app in pins[:24]:
+            for app in pins[:capacity]:
                 tile = Gtk.Button(child=image(app.get_icon(), size), tooltip_text=app.get_display_name())
                 tile.connect('clicked', lambda _b, item=app: self.launch(item))
                 name = app.get_id().removesuffix('.desktop').casefold()
@@ -399,7 +479,7 @@ class Desktop(Adw.Application):
                     tile.add_css_class('active')
                 box.append(tile)
             unknown = [v for v in self.views if not lookup_app(v.get('app-id',''))]
-            for view in unknown[:max(0,24-len(pins))]:
+            for view in unknown[:max(0,capacity-len(pins))]:
                 tile = button('application-x-executable',view.get('title') or 'Window',
                     lambda v=view:self.compositor.call('window-rules/focus-view',{'id':v['id']}),size)
                 tile.add_css_class('running')
@@ -429,6 +509,14 @@ class Desktop(Adw.Application):
             return
         monitor = self.monitors.get_item(0)
         if not monitor:
+            return
+        if self.cached_library:
+            self.library, self.cached_library = self.cached_library, None
+            for bar in self.productivity_views:
+                bar.hide()
+            self.carousel.scroll_to(self.carousel.get_nth_page(0), False)
+            self.library.present()
+            self.search.grab_focus()
             return
         window = self.surface(monitor, 'library', Layer.Layer.OVERLAY,
             [Layer.Edge.TOP, Layer.Edge.BOTTOM, Layer.Edge.LEFT, Layer.Edge.RIGHT], Layer.KeyboardMode.EXCLUSIVE)
@@ -472,6 +560,8 @@ class Desktop(Adw.Application):
         self.search.grab_focus()
 
     def queue_library(self):
+        if not self.library:
+            return
         if self.library_timer:
             GLib.source_remove(self.library_timer)
         self.library_timer = GLib.timeout_add(100, self.render_library)
@@ -483,6 +573,7 @@ class Desktop(Adw.Application):
         while self.carousel.get_n_pages():
             self.carousel.remove(self.carousel.get_nth_page(0))
         words = self.search.get_text().casefold().split()
+        self.library_filtered = bool(words)
         apps = [a for a in self.apps if all(w in (a.get_display_name()+' '+(a.get_description() or '')).casefold() for w in words)]
         count = self.library_columns*self.library_rows
         for offset in range(0, max(1,len(apps)), count):
@@ -525,13 +616,18 @@ class Desktop(Adw.Application):
             GLib.source_remove(self.library_timer)
             self.library_timer = 0
         if self.library:
-            self.library.destroy()
+            # Keep one unfiltered grid for repeat opens. Never cache searches.
+            if self.search.get_text() or self.library_filtered:
+                self.library.destroy()
+            else:
+                self.library.set_visible(False)
+                self.cached_library = self.library
             self.library = None
             self.layout_productivity()
 
     def confirm_logout(self):
         dialog = Adw.AlertDialog(heading='Log out of SaffronCore?',
-            body='Save your work first. You can choose the GNOME session at the sign-in screen.')
+            body='Save your work first. Logging out will close your applications.')
         dialog.add_response('cancel', 'Cancel')
         dialog.add_response('logout', 'Log Out')
         dialog.set_default_response('cancel')
@@ -551,6 +647,7 @@ class Desktop(Adw.Application):
         if self.timezone_watch:self.timezone_watch.close();self.timezone_watch=None
         if self.ready:
             self.hide_library()
+            self.discard_library()
             self.spaces.hide()
             for bar in self.productivity_views:
                 bar.close()

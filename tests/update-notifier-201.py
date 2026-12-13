@@ -14,7 +14,11 @@ def output(args,**_kwargs):
     assert args==['apt-get','--simulate','--with-new-pkgs','--no-remove','upgrade']
     return 'Inst example-app [1] (2 Debian:stable [amd64])\nInst saffroncore-home [2.0.0] (2.0.1 local [all])\n'
 with patch.object(notifier.subprocess,'check_output',side_effect=output),patch.object(notifier,'check',return_value=({'version':'2.0.1'},b'fixture')):
-    result=notifier.collect({})
+    result=notifier.collect({'url':'https://invalid.invalid','channel':'invalid'})
+    notifier.check.assert_called_once_with('stable')
+    notifier.check.reset_mock()
+    notifier.collect({'channel':'testing','url':'https://invalid.invalid'})
+    notifier.check.assert_called_once_with('testing')
 assert result=={'release':'2.0.1','packages':['example-app'],'errors':[]},result
 with patch.object(notifier.subprocess,'check_output',side_effect=output),patch.object(notifier,'check',side_effect=RuntimeError('offline')):
     result=notifier.collect({})

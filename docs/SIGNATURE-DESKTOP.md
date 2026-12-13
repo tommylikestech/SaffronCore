@@ -1,6 +1,6 @@
-# Using the SaffronCore 2.2 Beta 1 desktop
+# Using the SaffronCore 2.2 Beta 2 desktop
 
-The Testing update switches an installed 2.1.0 desktop from GNOME to the native
+The local Beta 2 update switches an installed 2.1.0 desktop from GNOME to the native
 SaffronCore desktop. Back up first. Follow START-HERE.txt for the update steps
 and cancellation instructions. The main Stable release remains 2.1.0.
 
@@ -22,6 +22,21 @@ input, network, Bluetooth, audio and power controls. The Shelf shows battery
 status when a battery is present. The Productivity Bar offers media controls
 and a notification list. Actions depend on the sending application.
 
+## New in Beta 2
+
+Move the pointer to the chosen third of the top edge. The edge stays clear
+when idle. Turn off Auto-hide in Home → Productivity Bar to keep it open.
+Adjust laptop brightness with the screen brightness keys, Control Center or
+Home → Device settings → Power & battery. The slider needs a Linux backlight.
+
+Android apps are experimental and off by default. In Home → Device settings
+→ Android apps, enable the Vanilla Waydroid runtime with administrator approval.
+Internet and 5 GiB free on /var are required. Only open APKs you trust.
+Open a standalone x86-64 or universal APK in Files and confirm installation.
+Android shares the host kernel. No Google services are included. Apps that
+require them, ARM-only builds and split installers may be incompatible.
+Disable Android on this device to stop its service without deleting app data.
+
 ## After the update
 
 Sign in with the existing account and password. Check your files, Notes,
@@ -30,7 +45,7 @@ native desktop, its own pin list takes precedence over the old GNOME list.
 Some GNOME extensions and preferences have no native equivalent.
 
 Home has separate SaffronCore and Debian package update pages. Checking does
-not authorize an install or restart. Keep using the signed Stable or Testing
+not authorize an install or restart. Keep using the signed Stable or Beta
 channel you intend. Switching to Stable after installing this beta cannot
 downgrade the desktop. Use a full pre-update backup to return to 2.1.
 

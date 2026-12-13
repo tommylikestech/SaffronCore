@@ -7,6 +7,7 @@ assert Path('/sys/class/dmi/id/sys_vendor').read_text().strip()=='QEMU'
 sys.path.insert(0,'/usr/share/saffroncore')
 from welcome import SaffronCore
 from preferences import matches
+from desktop_settings import native_session
 from gi.repository import Gio,GLib,Gtk
 app=SaffronCore();app.set_application_id('org.saffroncore.Home20QA');app.register(None);app.activate()
 errors=[]
@@ -33,7 +34,7 @@ def exercise():
             assert app._pages[key][0].get_child() is not None,key
         assert matches('tap click')==['devices']
         assert matches('Font')==['appearance']
-        app.find_settings.set_text('night light');app.filter_preferences()
+        app.find_settings.set_text('brightness' if native_session() else 'night light');app.filter_preferences()
         assert [key for key,row in app.rows.items() if row.get_visible()]==['devices']
         app.open_first_match();assert app.stack.get_visible_child_name()=='devices'
         app.find_settings.set_text('no_such_setting');app.filter_preferences()

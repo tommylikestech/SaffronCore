@@ -608,7 +608,7 @@ class SaffronCore(Adw.Application):
             detail.append(self.preference_switch(settings('org.gnome.shell.extensions.saffroncore'), 'menu-effects', 'SaffronCore menu surfaces', 'Glass styling for quick settings and the calendar.'))
         page.append(detail)
         if native:
-            page.append(label('Native desktop preview: glass effects are still in development. Your GNOME appearance settings are kept for the fallback session.', 'caption', True))
+            page.append(label('Adjust transparency in Taskbar and Productivity Bar. Change text size and motion in Device settings → Accessibility.', 'caption', True))
         else:
             actions = box(False, 12)
             actions.append(self.button('More desktop settings', lambda: self.launch(['gnome-control-center', 'background'])))
@@ -679,7 +679,9 @@ class SaffronCore(Adw.Application):
         return row
 
     def native_panel(self, target):
-        panels = {('sound',):('sound_settings', 'SoundDialog'), ('power',):('power_settings', 'PowerDialog'),
+        panels = {('applications',):('app_settings', 'ApplicationsDialog'),
+                  ('universal-access',):('app_settings', 'AccessibilityDialog'),
+                  ('sound',):('sound_settings', 'SoundDialog'), ('power',):('power_settings', 'PowerDialog'),
                   ('network',):('network_settings', 'NetworkDialog'),
                   ('wifi',):('wifi_settings', 'WifiDialog'),
                   ('keyboard',):('keyboard_settings', 'KeyboardDialog'),
@@ -695,11 +697,12 @@ class SaffronCore(Adw.Application):
 
     def device_panel(self, target):
         native = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native'
-        native_pages = {('notifications',):'session', ('privacy',):'security',
-                        ('background',):'appearance', ('system',):'hardware',
-                        ('search',):'search', ('multitasking',):'shortcuts'}
-        if native and target in native_pages:
-            self.go(native_pages[target])
+        from device_settings import NATIVE_PAGES
+        if native and target == ('android',):
+            self.launch(['/usr/bin/python3', str(DATA/'android_apps.py')])
+            return
+        if native and target in NATIVE_PAGES:
+            self.go(NATIVE_PAGES[target])
             return
         panel = self.native_panel(target)
         if panel:
@@ -736,7 +739,7 @@ class SaffronCore(Adw.Application):
         page = self.heading('Device settings', 'Configure your hardware, accounts and system controls.')
         if os.environ.get('XDG_SESSION_DESKTOP') != 'saffroncore-native':
             page.append(self.button('Open all device settings', lambda: self.launch(['gnome-control-center']), True))
-        self.device_search = Gtk.SearchEntry(placeholder_text='Find users, printers, Wi-Fi, privacy…', search_delay=100)
+        self.device_search = Gtk.SearchEntry(placeholder_text='Find users, brightness, Wi-Fi, sound…', search_delay=100)
         page.append(self.device_search)
         self.device_groups = []
         self.device_rows = {}
@@ -746,29 +749,11 @@ class SaffronCore(Adw.Application):
             page.append(group)
             group_rows = []
             for name, description, icon, args in entries:
-                if args == ('power',) and self.native_panel(args):
-                    description = 'Battery status, power mode, battery percentage and screen locking'
-                if args == ('network',) and self.native_panel(args):
-                    description = 'Ethernet status and saved connections; advanced connection and VPN editor'
-                if args == ('keyboard',) and self.native_panel(args):
-                    description = 'Keyboard layout, variants, repeat keys and a typing test'
-                if args == ('display',) and self.native_panel(args):
-                    description = 'Resolution, scaling, orientation and monitor arrangement'
-                if args == ('wifi',) and self.native_panel(args):
-                    description = 'Nearby wireless networks, saved connections and connection status'
-                if args == ('mouse',) and self.native_panel(args):
-                    description = 'Mouse and touchpad speed, buttons, scrolling, tapping and a button test'
-                if args == ('bluetooth',) and self.native_panel(args):
-                    description = 'Bluetooth adapters, pairing, saved devices and connection permissions'
-                if args == ('system','datetime') and self.native_panel(args):
-                    description = 'Date, time zone, automatic time and clock appearance'
-                if args == ('system','users') and os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native':
-                    description = 'Passwords, account names, administrator access and account removal with files preserved'
                 row = Adw.ActionRow(title=name, subtitle=description, activatable=True, use_markup=False)
                 row.set_title_lines(2)
                 row.set_subtitle_lines(3)
                 row.add_prefix(Gtk.Image.new_from_icon_name(icon))
-                internal = self.native_panel(args) is not None or (args == ('system', 'users') and os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native')
+                internal = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native' and args != ('android',)
                 row.add_suffix(Gtk.Image.new_from_icon_name('go-next-symbolic' if internal else 'adw-external-link-symbolic'))
                 row.connect('activated', lambda _row, target=args: self.device_panel(target))
                 group.add(row)
@@ -781,15 +766,15 @@ class SaffronCore(Adw.Application):
         self.device_search.connect('search-changed', lambda *_: self.filter_device_settings())
         self.device_search.connect('stop-search', lambda *_: self.device_search.set_text(''))
         self.device_search.connect('activate', lambda *_: self.open_first_device_setting())
-        page.append(label(('Wi-Fi, Bluetooth, displays, Ethernet, sound, power, accounts, date, time, mouse, touchpad and typing controls open here in Home. Additional device integrations are still in development. '
+        page.append(label(('Choose a setting or search by name. '
                            if self.native_panel(('sound',)) else 'Full device controls open in the system Settings window. ')
                           + 'Some options need supported hardware or administrator authentication.', 'caption', True))
+        if os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native':
+            return page
         color = settings('org.gnome.settings-daemon.plugins.color')
         display = box(spacing=18, style='card')
         display.append(label('Screen comfort', 'section-title'))
-        if os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native':
-            display.append(label('Night Light is not available in this native desktop preview yet.', 'subtitle', True))
-        else:
+        if color:
             display.append(self.preference_switch(color, 'night-light-enabled', 'Night Light', 'Use a warmer display in the evening.'))
             display.append(self.preference_switch(color, 'night-light-schedule-automatic', 'Sunset to sunrise', 'Let the system choose the Night Light schedule.'))
         page.append(display)
@@ -871,7 +856,7 @@ class SaffronCore(Adw.Application):
             ['saffroncore-native-lock'] if native else ['loginctl', 'lock-session'])))
         page.append(style)
         if native:
-            page.append(label('Per-app notification controls are still in development. Lock-screen changes apply the next time you lock.', 'subtitle', True))
+            page.append(label('Lock-screen changes apply the next time you lock.', 'subtitle', True))
         else:
             page.append(self.navigation_card('Per-app notifications', 'Choose which apps can send notifications', 'preferences-system-notifications-symbolic', lambda: self.launch(['gnome-control-center', 'notifications'])))
         return page
@@ -938,14 +923,15 @@ class SaffronCore(Adw.Application):
         group = box(spacing=18, style='card')
         group.append(self.preference_switch(source, 'show-productivity-bar', 'Show Productivity Bar', 'Turn the bar on or off.'))
         group.append(Gtk.Separator())
-        group.append(self.preference_switch(source, 'productivity-auto-hide', 'Hide while using apps', 'Show a small orb on the desktop; hide it over apps. Turn off to keep the orb visible over apps too.'))
+        group.append(self.preference_switch(source, 'productivity-auto-hide', 'Auto-hide', 'Move the pointer to the selected part of the top edge to reveal the bar. Turn off to keep it visible.'))
         group.append(Gtk.Separator())
-        group.append(self.preference_switch(source, 'productivity-notifications', 'Notifications from the bar', 'Banners expand from the bar and retreat when dismissed. Focus and notification settings still apply.'))
-        group.append(Gtk.Separator())
+        if os.environ.get('XDG_SESSION_DESKTOP') != 'saffroncore-native':
+            group.append(self.preference_switch(source, 'productivity-notifications', 'Notifications from the bar', 'Banners expand from the bar and retreat when dismissed.'))
+            group.append(Gtk.Separator())
         group.append(self.preference_choice(source, 'productivity-position', 'Position', 'Choose where it appears along the top edge.', [('left', 'Left'), ('center', 'Center'), ('right', 'Right')]))
         page.append(group)
-        page.append(label('Press Super + B to reveal the bar with the keyboard. Tab moves between its controls; Escape returns it to the orb. Hover over the orb to expand it; move away to collapse. The bar stays out of fullscreen apps and multitasking.', 'subtitle', True))
-        page.append(self.preference_choice(source, 'productivity-opacity', 'Surface opacity', 'Lower values make the orb and bar more transparent. Text stays readable. Use screen blanking for an idle OLED display.', [(n, str(n) + '%') for n in range(0, 101, 10)]))
+        page.append(label('Press Super + B for keyboard access. Tab moves between controls and Escape releases focus. The bar stays out of fullscreen apps and multitasking.', 'subtitle', True))
+        page.append(self.preference_choice(source, 'productivity-opacity', 'Surface opacity', 'Lower values make the bar more transparent. Text stays readable. Use screen blanking for an idle OLED display.', [(n, str(n) + '%') for n in range(0, 101, 10)]))
         page.append(self.preference_switch(source, 'productivity-artwork', 'Media cover artwork', 'Show the cover supplied by your player. Online covers contact that artwork server when the bar opens. Turn off to avoid these requests.'))
         page.append(self.button('Open Notes', lambda: self.launch(['saffroncore-notes'])))
         page.append(self.preference_choice(source, 'focus-duration', 'Focus duration', 'Used the next time you start Focus.', [(n, str(n) + ' minutes') for n in range(5, 121, 5)]))

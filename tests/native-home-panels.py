@@ -30,7 +30,7 @@ try:
     app.go('devices')
     settle(lambda: app.window.get_mapped() and app.device_rows, 'Home')
     for name in ('network', 'wifi', 'bluetooth', 'display', 'sound', 'power',
-                 'keyboard', 'mouse', 'system/datetime', 'system/users'):
+                 'keyboard', 'mouse', 'system/datetime', 'system/users','applications','universal-access'):
         args = tuple(name.split('/'))
         row = app.device_rows[args]
         assert row.get_visible() and row.get_sensitive(), name
@@ -43,7 +43,7 @@ try:
         settle(dialog.get_can_close, name)
         dialog.close()
         settle(lambda: not dialog.get_mapped() and dialog.closed, name)
-    print('PASS: all ten native Home hardware and account dialogs open and close')
+    print('PASS: all twelve native Home settings dialogs open and close')
 finally:
     app.window.close()
     app.quit()

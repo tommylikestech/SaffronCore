@@ -3,6 +3,7 @@
 GPL-3.0-or-later, SaffronCore Project 2026.
 """
 from gi.repository import Adw, Gio, Gtk
+from brightness import Brightness
 from services import Services, value
 
 
@@ -36,6 +37,8 @@ class PowerDialog(Adw.Dialog):
         self.level.update_property([Gtk.AccessibleProperty.LABEL], ['Battery charge'])
         self.level.set_margin_top(12)
         status.add(self.level)
+        self.brightness = Brightness()
+        status.add(self.brightness)
         mode = Adw.PreferencesGroup(title='Power mode', description='Available modes depend on your hardware and drivers.')
         page.add(mode)
         self.profile = Adw.ComboRow(title='Mode', use_markup=False)
@@ -64,6 +67,7 @@ class PowerDialog(Adw.Dialog):
     def refresh(self):
         if self.closed:
             return
+        self.brightness.refresh()
         if self.services:
             self.services.close()
         # This view starts neither NetworkManager discovery nor audio subprocesses.
@@ -121,6 +125,7 @@ class PowerDialog(Adw.Dialog):
         if self.closed:
             return
         self.closed = True
+        self.brightness.close()
         Gio.Settings.unbind(self.percentage, 'active')
         if self.services:
             self.services.close()

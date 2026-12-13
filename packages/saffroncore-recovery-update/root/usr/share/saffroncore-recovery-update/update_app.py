@@ -11,7 +11,7 @@ gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 from gi.repository import Adw, Gio, GLib, Gtk, Pango
 from saffron_ui import apply as apply_interface
-from online import check, download, feed_url, newer, https_url
+from online import check, download, newer
 
 HELPER='/usr/libexec/saffroncore-offline-update'
 ONLINE='/usr/libexec/saffroncore-online-install'
@@ -28,7 +28,7 @@ def installed(name, timeout=None):
     return run(['dpkg-query','-W','-f=${Version}',name],timeout=timeout)
 
 
-def system_check(channel,token,url):
+def system_check(channel):
     info=json.loads(run([HELPER,'inspect']));desktop=installed('saffroncore-desktop')
     local_new=newer(info['version'],desktop)
     candidate={'kind':'local','version':info['version']} if local_new else None
@@ -36,9 +36,9 @@ def system_check(channel,token,url):
         return {'candidate':{'kind':'prepared','version':info['version']},'message':'The checked update is ready. Save your work before restarting.'}
     error=None
     try:
-        meta,_=check(channel,token,url)
+        meta,_=check(channel)
         if meta and newer(meta['version'],installed('saffroncore-recovery-update')):
-            candidate={'kind':'online','version':meta['version'],'meta':meta,'url':url,'channel':channel}
+            candidate={'kind':'online','version':meta['version'],'meta':meta,'channel':channel}
     except Exception as exception:error=str(exception)
     if candidate:
         message='SaffronCore '+candidate['version']+' is available.'
@@ -82,17 +82,16 @@ class UpdatePages:
         for title,action in [('View update log',lambda:self.report('log')),('Hardware report',lambda:self.report('hardware')),('Restart into firmware settings',self.firmware)]:
             self.button(tools,title,action).set_halign(Gtk.Align.START)
         recovery.set_child(tools);self.system.append(recovery)
-        expander=Gtk.Expander(label='Channel & update source')
-        settings=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);settings.set_margin_top(12)
-        self.channel=Gtk.DropDown.new_from_strings(['Testing','Stable']);self.channel.set_selected(0 if saved.get('channel')=='testing' else 1)
-        settings.append(self.channel);self.controls.append(self.channel)
-        self.label(settings,'Stable is recommended. Testing is opt-in and stays separate.',style='dim-label')
-        self.url=Gtk.Entry(text=str(saved.get('url',feed_url())),placeholder_text='HTTPS releases.txt URL');settings.append(self.url);self.controls.append(self.url)
-        self.label(settings,'Private mirror token — leave empty for SaffronCore.',style='dim-label')
-        self.token=Gtk.PasswordEntry(show_peek_icon=True);settings.append(self.token);self.controls.append(self.token)
+        channel_row=Gtk.Box(spacing=12)
+        self.label(channel_row,'Release channel',style='heading').set_hexpand(True)
+        self.channel=Gtk.DropDown.new_from_strings(['Stable','Beta'])
+        self.channel.set_selected(1 if saved.get('channel')=='testing' else 0)
+        self.channel.update_property([Gtk.AccessibleProperty.LABEL],['Release channel'])
+        channel_row.append(self.channel)
+        self.controls.append(self.channel)
         self.channel.connect('notify::selected',lambda *_:self.invalidate())
-        self.url.connect('changed',lambda *_:self.invalidate());self.token.connect('notify::text',lambda *_:self.invalidate())
-        expander.set_child(settings);self.system.append(expander)
+        self.system.append(channel_row)
+        self.label(self.system,'Stable is recommended. Beta includes experimental features. Check for updates to save your choice. Switching channels never downgrades your installation.',style='caption')
         self.label(self.system,'Back up important files before updating. Updates do not provide a full disk rollback.',style='caption')
         self.packages=self.page('Apps & system packages','Keep the essentials in good shape.','saffroncore-package-updates')
         self.package_message=self.status_card(self.packages,'Ready for a check','Security fixes, drivers, apps and libraries for your SaffronCore device.')
@@ -125,7 +124,7 @@ class UpdatePages:
         def finish(version,state):
             self._startup_pending=False
             self.installed_label.set_text('SaffronCore '+version+' is installed')
-            # A check, source edit or other action owns its newer status text.
+            # A check, channel change or other action owns its newer status text.
             if generation==self._status_generation and state.get('phase') in ('prepared','failed','complete'):
                 self.system_message.set_text(str(state.get('message','')))
             return False
@@ -141,6 +140,8 @@ class UpdatePages:
             self.system_message.set_text('Could not save update notification preference: '+str(error))
 
     def save_preferences(self,saved):
+        # Retire old mirror settings on the next explicit preference change.
+        saved={key:saved[key] for key in ('channel','check_on_login') if key in saved}
         self.settings_file.parent.mkdir(parents=True,exist_ok=True)
         fd,name=tempfile.mkstemp(prefix='.settings-',dir=self.settings_file.parent)
         try:
@@ -196,7 +197,7 @@ class UpdatePages:
     def invalidate(self):
         self._status_generation+=1
         self.candidate=None;self.install_button.set_visible(False);self.cancel_button.set_visible(False)
-        self.system_message.set_text('Source changed. Check for updates again.')
+        self.system_message.set_text('Channel changed. Check for updates again.')
         self.status(False,'Ready for a new check','view-refresh-symbolic')
 
     def work(self,message,label,task,completed):
@@ -227,18 +228,11 @@ class UpdatePages:
 
     def check_system(self):
         self.candidate=None;self.install_button.set_visible(False);self.cancel_button.set_visible(False)
-        channel=['testing','stable'][self.channel.get_selected()];url=self.url.get_text().strip();token=self.token.get_text().strip()
+        channel=['stable','testing'][self.channel.get_selected()]
+        preferences={'channel':channel,'check_on_login':self.login_check.get_active()}
         def task():
-            https_url(url)
-            result=system_check(channel,token,url)
-            # Remember the channel and a plain mirror URL, never credentials.
-            from urllib.parse import urlsplit
-            if not urlsplit(url).query and not urlsplit(url).fragment:
-                try:saved=json.loads(self.settings_file.read_text());assert isinstance(saved,dict)
-                except (OSError,ValueError,AssertionError):saved={}
-                saved.update(channel=channel,url=url)
-                self.save_preferences(saved)
-            return result
+            self.save_preferences(preferences)
+            return system_check(channel)
         self.work('Checking the signed release list and local package…',self.system_message,task,self.system_ready)
 
     def system_ready(self,result):
@@ -260,13 +254,12 @@ class UpdatePages:
     def install_system(self):
         candidate=self.candidate
         if not candidate:return
-        token=self.token.get_text().strip()
         def task():
             if candidate['kind']=='prepared':return run([HELPER,'prepare-reboot'],True)
             if candidate['kind']=='local':run([HELPER,'prepare'],True)
             else:
                 with tempfile.TemporaryDirectory(prefix='saffroncore-download-') as directory:
-                    meta=download(candidate['channel'],token,Path(directory),candidate['url'])
+                    meta=download(candidate['channel'],'',Path(directory))
                     if any(meta[key]!=candidate['meta'][key] for key in ('version','sha256','sequence')):
                         raise RuntimeError('The available release changed. Check for updates again before installing.')
                     run([ONLINE,'--system-only',directory],True)

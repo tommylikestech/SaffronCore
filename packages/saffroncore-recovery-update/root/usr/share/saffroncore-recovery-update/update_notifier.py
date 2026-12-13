@@ -7,7 +7,7 @@ import sys
 import threading
 
 from gi.repository import Gio, GLib
-from online import check, feed_url, newer
+from online import check, newer
 
 
 def preferences():
@@ -23,7 +23,7 @@ def collect(saved):
     result = {'release': None, 'packages': [], 'errors': []}
     try:
         current = subprocess.check_output(['dpkg-query', '-W', '-f=${Version}', 'saffroncore-desktop'], text=True, timeout=10).strip()
-        meta, _ = check(saved.get('channel', 'stable'), url=saved.get('url') or feed_url())
+        meta, _ = check('testing' if saved.get('channel') == 'testing' else 'stable')
         if meta and newer(meta['version'], current):
             result['release'] = meta['version']
     except Exception as error:
