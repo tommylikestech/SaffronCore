@@ -24,7 +24,12 @@ STATE = Path('/var/lib/saffroncore-offline-update')
 PENDING = STATE / 'pending'
 MARKERS = (Path('/system-update'), Path('/etc/system-update'))
 LOG = Path('/var/log/saffroncore-offline-update.log')
-COMPONENTS = ('saffroncore-core', 'saffroncore-shell', 'saffroncore-home', 'saffroncore-notes')
+COMMON_COMPONENTS = ('saffroncore-core', 'saffroncore-shell', 'saffroncore-home', 'saffroncore-notes')
+LEGACY_COMPONENTS = (*COMMON_COMPONENTS, 'saffroncore-gnome-session')
+NATIVE_COMPONENTS = {'saffroncore-native-session':'all', 'saffroncore-wayfire-security':'amd64',
+    'saffroncore-lockscreen':'amd64', 'saffroncore-greeter-theme':'all',
+    'saffroncore-greeter-recovery':'amd64', 'saffroncore-native-desktop':'all'}
+COMPONENTS = (*LEGACY_COMPONENTS, *NATIVE_COMPONENTS)
 DEPENDENCIES = ('libyyjson0', 'fastfetch')
 
 
@@ -98,10 +103,10 @@ def verify(package):
     meta = json.loads((DATA / 'payload.json').read_text())
     verify_file(package, meta)
     parts = meta.get('components', [])
-    if tuple(part.get('name') for part in parts) != COMPONENTS:
+    if tuple(part.get('name') for part in parts) not in (LEGACY_COMPONENTS, COMPONENTS):
         raise RuntimeError('The update is missing its SaffronCore component manifest.')
     for part in parts:
-        if part.get('filename') != part['name'] + '.deb' or part.get('version') != meta['version'] or part.get('architecture') != 'all':
+        if part.get('filename') != part['name'] + '.deb' or part.get('version') != meta['version'] or part.get('architecture') != NATIVE_COMPONENTS.get(part['name'], 'all'):
             raise RuntimeError('Unexpected SaffronCore component metadata.')
         verify_file(package.parent / part['filename'], part)
     dependencies = meta.get('dependencies', [])
@@ -111,7 +116,128 @@ def verify(package):
         if part.get('filename') != part['name'] + '.deb' or part.get('architecture') != 'amd64':
             raise RuntimeError('Unexpected offline tool metadata.')
         verify_file(package.parent / part['filename'], part)
+    pins = DATA / 'native-migration-dependencies.json'
+    expected = json.loads(pins.read_text()) if len(parts) == len(COMPONENTS) else []
+    if meta.get('migration') != expected:
+        raise RuntimeError('The native desktop dependency list is incomplete.')
+    for part in expected:
+        if part['filename'] != part['name'] + '.deb' or part['architecture'] not in ('amd64', 'all'):
+            raise RuntimeError('Invalid native dependency metadata.')
+        verify_file(package.parent / part['filename'], part)
     return meta
+
+
+def installed_package(name):
+    return command(['dpkg-query', '-W', '-f=${db:Status-Status}', name], check=False) == 'installed'
+
+
+def selected_components(meta):
+    """Keep the adapter installed during the first half of the transition."""
+    names = set(COMMON_COMPONENTS)
+    if installed_package('saffroncore-gnome-session') or installed_package('gnome-shell'):
+        names.add('saffroncore-gnome-session')
+        if meta.get('migration'):
+            names.update(NATIVE_COMPONENTS)
+    if installed_package('saffroncore-native-session') or installed_package('saffroncore-native-desktop'):
+        names.update(('saffroncore-native-session', 'saffroncore-wayfire-security', 'saffroncore-lockscreen'))
+    for name in ('saffroncore-greeter-theme', 'saffroncore-greeter-recovery', 'saffroncore-native-desktop'):
+        if installed_package(name):
+            names.add(name)
+    parts = [part for part in meta['components'] if part['name'] in names]
+    if {part['name'] for part in parts} != names:
+        raise RuntimeError('This update does not include all installed native desktop components. Use the complete native edition update; nothing has been scheduled.')
+    return parts
+
+
+# A short explicit list, never a gnome-* wildcard or an autoremove. Keep user
+# applications, Keyring, GTK, schemas, portals and hardware services installed.
+GNOME_DESKTOP = frozenset("""
+    gnome-core gnome-shell gnome-session gnome-session-bin gnome-session-common
+    gnome-session-xsession gnome-control-center gnome-control-center-data
+    gnome-software gnome-software-plugin-flatpak gnome-software-plugin-fwupd
+    gnome-software-plugin-deb gnome-settings-daemon gnome-settings-daemon-common
+    gnome-shell-extension-prefs gnome-shell-extension-dashtodock
+    gnome-shell-extension-blur-my-shell gnome-shell-extension-appindicator
+    gnome-browser-connector gnome-tweaks gdm3 saffroncore-gnome-session
+""".split())
+
+
+def migrating(meta):
+    return bool(meta.get('migration')) and installed_package('gnome-shell')
+
+
+def inventory():
+    rows = command(['dpkg-query', '-W', '-f=${Package} ${Architecture} ${db:Status-Status}\n'])
+    return {fields[0] for line in rows.splitlines() if len(fields := line.split()) == 3
+            and fields[1] in ('amd64', 'all') and fields[2] == 'installed'}
+
+
+def check_removals(plan, targets, permitted_installs=()):
+    removed = []
+    for line in plan.splitlines():
+        fields = line.split()
+        if not fields or fields[0] not in ('Inst', 'Conf', 'Remv', 'Purg'):
+            continue
+        action, name = fields[0], fields[1].split(':')[0]
+        if action == 'Remv' and name in targets:
+            removed.append(name)
+        elif action not in ('Inst', 'Conf') or name not in permitted_installs:
+            raise RuntimeError('Cannot switch desktops safely. Unexpected package change: ' + line)
+    if set(removed) != set(targets):
+        raise RuntimeError('GNOME removal plan incomplete. No removal attempted.')
+    return removed
+
+
+def check_transition(paths):
+    existing = inventory()
+    targets = GNOME_DESKTOP & existing
+    manager = Path('/etc/X11/default-display-manager')
+    if not manager.exists() or manager.read_text().strip() not in ('/usr/sbin/gdm3', '/usr/bin/sddm'):
+        raise RuntimeError('This upgrade requires the packaged GDM or SDDM login manager.')
+    if {name.split(':')[0] for name in command(['apt-mark', 'showhold']).split()} & (targets | {Path(p).stem for p in paths}):
+        raise RuntimeError('A desktop package is held. Resolve package holds before upgrading.')
+    # Model the final state against the OLD package database before staging.
+    final = [p for p in paths if Path(p).stem != 'saffroncore-gnome-session']
+    plan = command(['apt-get', '--simulate', '--no-install-recommends', 'install',
+                    *final, *(x + '-' for x in sorted(targets))])
+    check_removals(plan, targets | (existing & {'saffron-desktop'}), {Path(p).stem for p in final})
+    return plan
+
+
+def switch_desktop(backup, env):
+    targets = GNOME_DESKTOP & inventory()
+    plan = command(['apt-get', '--simulate', '--no-install-recommends', 'remove', *sorted(targets)])
+    removed = check_removals(plan, targets)
+    atomic(backup / 'gnome-removal.txt', plan + '\n', 0o600)
+    # All new packages have already configured and passed dpkg verification.
+    command(['apt-get', 'check'])
+    for filename in ('/usr/bin/sddm', '/usr/bin/weston',
+                     '/usr/share/wayland-sessions/saffroncore-native.desktop',
+                     '/usr/share/sddm/themes/saffroncore/Main.qml',
+                     '/etc/sddm.conf.d/20-saffroncore-native.conf'):
+        if not Path(filename).is_file():
+            raise RuntimeError('Missing native login file: ' + filename)
+    manager = Path('/etc/X11/default-display-manager')
+    alias = Path('/etc/systemd/system/display-manager.service')
+    previous = manager.read_text().strip()
+    def select(binary, service):
+        subprocess.run(['debconf-set-selections'], input=f'{service} shared/default-x-display-manager select {service}\n',
+                       text=True, check=True, timeout=20)
+        atomic(manager, binary + '\n')
+        command(['systemctl', 'enable', '--force', service + '.service'])
+    try:
+        select('/usr/bin/sddm', 'sddm')
+        if not alias.samefile('/usr/lib/systemd/system/sddm.service'):
+            raise RuntimeError('The SDDM login service was not selected.')
+        # dpkg cannot expand this list. Keep configuration files and never purge.
+        subprocess.run(['dpkg', '--remove', *removed], env=env, check=True, umask=0o022, timeout=240)
+    except Exception:
+        if previous == '/usr/sbin/gdm3' and {'gdm3', 'gnome-session', 'gnome-shell'} <= inventory():
+            select(previous, 'gdm3')
+        raise
+    if GNOME_DESKTOP & inventory() or not alias.samefile('/usr/lib/systemd/system/sddm.service'):
+        raise RuntimeError('Desktop transition did not finish. See the saved package plan.')
+    command(['apt-get', 'check'])
 
 
 def payload_paths(package, meta):
@@ -122,7 +248,19 @@ def payload_paths(package, meta):
         if state.startswith('installed ') and subprocess.run(['dpkg','--compare-versions',state.split()[1],'ge',part['version']]).returncode == 0:
             continue
         dependencies.append(str(package.parent / part['filename']))
-    return dependencies + [str(package)] + [str(package.parent / part['filename']) for part in meta['components']]
+    if migrating(meta):
+        # Never replace an installed Debian library. APT rejects incompatible
+        # versions or missing transitive dependencies before a restart is armed.
+        existing = inventory()
+        dependencies.extend(str(package.parent / part['filename']) for part in meta['migration']
+                            if part['name'] not in existing)
+    # dpkg unpacks in argument order before it configures dependencies. The
+    # pre-split Shell owns schemas that Core now owns, and new Core Breaks
+    # that old Shell. Retire the old owner first, without deconfiguring
+    # unrelated packages or changing the signed manifest's canonical order.
+    parts = selected_components(meta)
+    parts.sort(key=lambda part: part['name'] != 'saffroncore-shell')
+    return dependencies + [str(package)] + [str(package.parent / part['filename']) for part in parts]
 
 
 def preflight(package):
@@ -145,13 +283,20 @@ def preflight(package):
         raise RuntimeError('SaffronCore is already up to date. No restart update is needed.')
     if shutil.disk_usage('/var').free < 64 * 1024 * 1024:
         raise RuntimeError('At least 64 MB of free space is required on /var.')
-    plan = command(['apt-get', '--simulate', '--reinstall', 'install', *payload_paths(package, meta)])
+    paths = payload_paths(package, meta)
+    transition = migrating(meta)
+    if transition and min(shutil.disk_usage(path).free for path in ('/', '/usr', '/var')) < 1024**3:
+        raise RuntimeError('Free at least 1 GiB on the system volume before switching desktops.')
+    plan = command(['apt-get', '--simulate', '--no-install-recommends', '--reinstall', 'install', *paths])
+    permitted = {Path(p).stem for p in paths}
     for line in plan.splitlines():
         parts = line.split()
         if parts and parts[0] in ('Inst', 'Conf', 'Remv'):
             allowed_removal = parts[0] == 'Remv' and parts[1].split(':')[0] == 'saffron-desktop' and current == 'saffron-desktop'
-            if not allowed_removal and (parts[0] == 'Remv' or parts[1].split(':')[0] not in ('saffroncore-desktop', *COMPONENTS, *DEPENDENCIES)):
+            if not allowed_removal and (parts[0] == 'Remv' or parts[1].split(':')[0] not in permitted):
                 raise RuntimeError('Other Debian packages need attention before this update:\n' + plan)
+    if transition:
+        plan += '\n' + check_transition(paths)
     return meta, plan
 
 
@@ -168,7 +313,7 @@ def prepare():
             raise RuntimeError('Another offline update is scheduled. Complete or cancel it in Software first.')
     meta, plan = preflight(DATA / 'saffroncore-desktop.deb')
     PENDING.mkdir(mode=0o755, parents=True, exist_ok=True)
-    for name, item in [('saffroncore-desktop.deb', meta)] + [(part['filename'], part) for part in meta['components'] + meta['dependencies']]:
+    for name, item in [('saffroncore-desktop.deb', meta)] + [(part['filename'], part) for part in meta['components'] + meta['dependencies'] + meta['migration']]:
         staging = PENDING / ('.new-' + name)
         # Replacing a previous staging symlink must never follow its target.
         if os.path.lexists(staging): staging.unlink()
@@ -180,7 +325,8 @@ def prepare():
         os.replace(staging, PENDING / name)
     verify(PENDING / 'saffroncore-desktop.deb')
     atomic(PENDING / 'plan.txt', plan + '\n')
-    record('prepared', f'SaffronCore {meta["version"]} is stored on the internal drive. Save your work and restart to install.', uuid.uuid4().hex)
+    notice = ' This restart replaces GNOME and GDM with the native SaffronCore desktop and login.' if migrating(meta) else ''
+    record('prepared', f'SaffronCore {meta["version"]} is stored on the internal drive. Save your work and restart to install.' + notice, uuid.uuid4().hex)
     # PackageKit can clear /system-update during a desktop refresh. systemd
     # also supports /etc/system-update; reserve that path for our own payload.
     if not MARKERS[1].is_symlink():
@@ -254,11 +400,15 @@ def offline():
                     command(['cp', '-a', '--parents', '--', item, str(backup)])
             atomic(backup / 'package-plan.txt', plan + '\n', 0o600)
             print('Configuration backup:', backup, flush=True)
-            env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
+            transition = migrating(meta)
+            if transition:
+                command(['cp', '-a', '--parents', '--', '/etc/X11/default-display-manager',
+                         '/etc/systemd/system/display-manager.service', str(backup)])
+            env = dict(os.environ, DEBIAN_FRONTEND='noninteractive', SYSTEMD_OFFLINE='1')
             # The plan permits only the verified bundled packages. Direct dpkg avoids
             # APT's local-file reinstall bug for an unpacked same-version .deb.
             subprocess.run(['dpkg', '--force-confold', '--force-confmiss', '--install', *payload_paths(package, meta)],
-                           env=env, check=True, timeout=600)
+                           env=env, check=True, umask=0o022, timeout=600)
             # Old maintainer scripts reference a different diversion backup;
             # the new package deliberately uses its own backup filename.
             for legacy in ('saffron-desktop', 'saffron-recovery-update'):
@@ -266,15 +416,19 @@ def offline():
                 if legacy_status == 'config-files':
                     command(['dpkg', '--purge', legacy])
             command(['dconf', 'update'])
-            for name in ('saffroncore-desktop', *COMPONENTS):
+            selected = tuple(part['name'] for part in selected_components(meta))
+            for name in ('saffroncore-desktop', *selected):
                 installed = command(['dpkg-query', '-W', '-f=${db:Status-Status} ${Version}', name])
                 if installed != 'installed ' + meta['version']:
                     raise RuntimeError(name + ' did not finish configuring.')
-            verification = command(['dpkg', '--verify', 'saffroncore-desktop', *COMPONENTS])
+            verification = command(['dpkg', '--verify', 'saffroncore-desktop', *selected])
             for line in verification.splitlines():
                 parts = line.split()
                 if parts[0] == 'missing' or len(parts) < 2 or parts[1] != 'c':
                     raise RuntimeError('Installed file verification failed: ' + line)
+            if transition:
+                announce('Switching to the SaffronCore desktop and removing GNOME.')
+                switch_desktop(backup, env)
             release = Path('/etc/saffroncore-release')
             lines = release.read_text().splitlines() if release.exists() else []
             lines = [line for line in lines if not line.startswith('SAFFRONCORE_VERSION=')]

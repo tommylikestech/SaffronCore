@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+case "$1" in
+    remove|purge) if command -v dconf >/dev/null; then dconf update; fi ;;
+esac

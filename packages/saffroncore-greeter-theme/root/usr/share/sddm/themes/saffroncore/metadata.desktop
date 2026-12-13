@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=SaffronCore
+Description=The SaffronCore sign-in screen
+Author=SaffronCore Project
+Copyright=2026 SaffronCore Project
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=2.2.0~beta1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=saffroncore
+Theme-API=2.0
+QtVersion=6

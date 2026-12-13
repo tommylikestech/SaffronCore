@@ -1,34 +1,38 @@
-# SaffronCore 2.0.1 · desktop guide
+# Using the SaffronCore 2.2 Beta 1 desktop
 
-This build follows the interaction and visual direction of the supplied HarmonyOS photographs: a unified bottom shelf, a spacious app library, rounded colorful icons, desktop cards, and restrained glass. The artwork, icons and SaffronCore code are original. No Huawei branding, proprietary applications or HarmonyOS binaries are included.
+The Testing update switches an installed 2.1.0 desktop from GNOME to the native
+SaffronCore desktop. Back up first. Follow START-HERE.txt for the update steps
+and cancellation instructions. The main Stable release remains 2.1.0.
 
-Version **2.0.1** is offered in Stable and Testing. The product, desktop and updater share this version. [Release and upgrade guide](VERSION-2.0.1.md). A refreshed installation ISO and complete in-place update packages are available.
+## Finding your way around
 
-## Everyday use
+| Action | Shortcut |
+| --- | --- |
+| Open Home and settings | Super+I |
+| Open Your apps | Super+A |
+| Open Spaces | Super+E |
+| Move between workspaces | Ctrl+Super+Left or Right |
+| Open Ask SaffronCore | Super+K |
+| Open Control Center | Super+S |
+| Expand the Productivity Bar | Super+B |
+| Lock the session | Super+L |
 
-- The bottom taskbar combines favorites, running apps, workspaces and GNOME's real system controls. Drag pinned apps to reorder them; right-click to pin, unpin or move them. Keyboard users can press Menu or Shift+F10 on a focused icon. Home → Taskbar also provides a pinned-app list, move buttons and an app picker. Choose icon size, left/center alignment, a solid/translucent background and whether the search label appears. Click a focused single-window app to minimize it; repeated clicks cycle a multi-window app. Middle-click opens another window where supported. Scroll the app strip when it overflows. Multitasking retains this taskbar and hides GNOME's duplicate dash.
-- Open the app library with its four-tile shelf icon or **Super+A**. Search installed applications, use Tab/arrow navigation, Page Up/Down for pages, Enter to launch, and Escape to close. Favorites appear first. Swipe horizontally on a touchpad or touchscreen to change pages. Mouse wheel and page buttons also work. Tap/click outside to close without launching an app underneath. Only nearby pages are kept in memory.
-- **Super+K** opens a compact Ask window for apps, files and settings. Its result area expands beneath the search field, and arrow keys keep the selected result visible. The window stays within the desktop work area. Web or Alt+Enter opens Bing’s ordinary search page in your default browser. Ask does not fetch, parse or display search-engine results. Local typing sends no web requests. File search reads names in visible home folders, skips hidden folders and symlinks, and is bounded by depth, entry count and time. It is not full-disk or file-content indexing. Home → Ask & search can disable file or web search. Queries are never shell commands.
-- **Super+N** opens SaffronCore Notes. Notes and tasks save locally, with debounced atomic writes and visible save errors. Export or delete a note from the header; clear completed tasks from the Tasks page. Data lives in `~/.local/share/saffroncore/notes.json`, with file mode 0600. It is not cloud-synced or encrypted independently of your disk.
-- Desktop clock, calendar and Focus widgets sit behind windows. Each has a × remove button; restore individual widgets or turn all of them off in Home → Widgets. Choose left/right placement in Home. Focus pauses notification banners for a configurable 5–120 minutes and restores the previous setting. Widgets hide in multitasking, while locked, and on small displays.
-- The compact Productivity Bar supports media controls, Focus and running app activities. Its Notifications row shows a count and opens the native scrollable notification history, including Clear and Do Not Disturb. Click the playing track to expand previous, pause/resume and next buttons; supported actions depend on the player. It stays visible on an empty desktop and hides over apps. Hover at the top edge to reveal it; it hides again after the pointer leaves. Super+B reveals and focuses it, Tab moves between controls and Escape hides it over an app. Home → Productivity Bar controls left/center/right position, smart hiding and whether it appears at all. It reserves no empty strip above maximized apps, and stays out of fullscreen apps and multitasking. Normal notifications expand from the bar’s position and retreat when dismissed. Their native actions, urgency, queue and privacy behavior remain. Turn off **Notifications from the bar** in Home to use ordinary GNOME banners. See [the developer interface](PRODUCTIVITY-BAR.md).
-- Spaces is the multitasking view: press Super or swipe up with three fingers to see your windows and workspaces. Native window search and workspace dragging remain available. A second upward swipe stays in Spaces; Your apps opens the SaffronCore library. Swipe down to return. The same bottom shelf remains visible.
-- The sign-in and unlock prompts show the SaffronCore mark, a frosted clock and the selected account's real name (or username). GDM still owns password entry, retries, authentication and errors. A welcome appears only after successful authentication. The user list and “Not listed?” path remain available for shared computers. Native administrative password dialogs also carry the mark; the account, requested action, errors and Cancel button remain visible. Branding does not replace authentication.
+Home is also available from the Shelf. Look under Device settings for display,
+input, network, Bluetooth, audio and power controls. The Shelf shows battery
+status when a battery is present. The Productivity Bar offers media controls
+and a notification list. Actions depend on the sending application.
 
-## Updates and customization
+## After the update
 
-**Home is the main Settings and desktop customization app**, pinned once on upgrade without moving existing favorites. You can unpin it afterward. Appearance includes scenes, wallpaper, accent color, clock format, taskbar date/weekday, calendar week numbers, motion and menu effects. Widgets and Taskbar offer placement, individual widget visibility, icon sizing, alignment and favorite ordering. Productivity Bar includes Focus duration and visibility. Ask & search has independent file/web switches. Device settings provides a searchable directory of all 23 shipped native device panels, with 27 direct entries including users, printers, networks, privacy and accessibility. Advanced entries open the complete native Settings panel in a separate window. Night Light and touchpad shortcuts remain; Notifications & lock groups banner privacy, automatic locking and idle timing. Ctrl+F filters the settings pages. The redesigned control center groups native hardware controls with Focus, widgets and shortcuts to Home, Appearance, Devices and Updates. The calendar shares its visual treatment.
+Sign in with the existing account and password. Check your files, Notes,
+tasks, wallpaper and pinned applications. If you previously set up the
+native desktop, its own pin list takes precedence over the old GNOME list.
+Some GNOME extensions and preferences have no native equivalent.
 
-Use **Home → SaffronCore updates → Check for updates**. The Updates shortcut opens this same page. The main Settings launcher also opens Home; its duplicate default pin is merged once. Only a newer release offers installation; after preparation, choose **Restart & install** when ready. **Home → Apps & system** separately checks and installs Debian updates, with no automatic restart. USB/local updates remain recommended and need no ISO boot. [Steps for both old and new clients](VERSION-2.0.1.md).
+Home has separate SaffronCore and Debian package update pages. Checking does
+not authorize an install or restart. Keep using the signed Stable or Testing
+channel you intend. Switching to Stable after installing this beta cannot
+downgrade the desktop. Use a full pre-update backup to return to 2.1.
 
-Login update checks are on by default and only notify; they never install or restart. Disable them in Home → SaffronCore updates. Home → Appearance also offers pointer theme and size; the default SaffronCore cursor and sound, wireless and battery symbols are original artwork. Fastfetch is included with SaffronCore branding.
-
-Account preferences remain in place. The signature migration records previous values in `~/.local/state/saffroncore/signature-desktop.json`; the Home pin is a one-time addition. **Home → Appearance → Restore default appearance** explicitly resets theme, wallpaper and default favorites. Do not enable Dash to Dock alongside the SaffronCore taskbar.
-
-Native GTK applications keep readable surfaces. Glass and motion have separate controls. SaffronCore adds no web runtime or resident Notes service; the bar reacts to D-Bus events, and the Focus timer only ticks while a focus is running. Clock/calendar cards follow the desktop clock’s change events. Home creates pages only when opened and loads a bounded wallpaper thumbnail off the UI thread. These are implementation choices, not a measured claim of faster CPU performance. Release checks and their limits are in [the verification record](VERIFICATION-2.0.1.md). Earlier performance measurements remain in the [2.0.0 record](VERIFICATION-2.0.0.md). The desktop now ships as separately owned core, shell, Home and Notes packages, coordinated by the desktop package and a complete updater. See [package ownership](PACKAGES.md).
-
-## Boot boundaries
-
-The desktop update does not regenerate GRUB's menu, reinstall an EFI loader, change BootOrder, format a partition, or flash firmware. It retains the existing policy that prevents Debian GRUB updates from writing NVRAM or replacing another OS's fallback loader. Fresh ISO installation uses the previously tested Calamares boot policy; choosing an erase-disk installation still erases that selected disk.
-
-Debian package maintenance is broader than the desktop update: a kernel/GRUB upgrade can legitimately regenerate boot files and menus. It is not an atomic filesystem rollback. Back up first. VM verification cannot certify physical Acer firmware or every possible dual-boot installation. Use the release at your own risk; see the included risk notice.
+This beta has been exercised in virtual machines. Check the release
+verification record for limitations before using it on physical hardware.

@@ -30,5 +30,10 @@ app.device_search.set_text('no-such-setting');app.filter_device_settings()
 assert app.device_no_matches.get_visible() and not any(row.get_visible() for row in app.device_rows.values())
 app.device_search.set_text('');app.filter_device_settings()
 assert all(row.get_visible() for row in app.device_rows.values())
+for query,target in [('keyboard',('keyboard',)),('sound',('sound',)),('display',('display',))]:
+    calls.clear();app.device_search.set_text(query);app.open_first_device_setting()
+    assert calls==[['gnome-control-center',*target]],(query,calls)
+calls.clear();app.device_search.set_text('no-such-setting');app.open_first_device_setting()
+assert not calls
 print(f'PASS: all {len(available)} native panels and {len(ENTRIES)} direct entries; actual row activation, search, no-results and recovery')
 app.quit()

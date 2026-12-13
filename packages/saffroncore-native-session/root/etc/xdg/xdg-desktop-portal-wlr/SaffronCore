@@ -1,0 +1,5 @@
+[screencast]
+# Explicit selection is required. Never fall back to sharing an arbitrary output.
+chooser_type=dmenu
+chooser_cmd=/usr/bin/saffroncore-native-share-picker
+max_fps=60

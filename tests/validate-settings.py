@@ -2,13 +2,16 @@
 """Run inside the image: reject invalid schema IDs, keys, types and enums."""
 import configparser
 import os
+from pathlib import Path
 os.environ['GSETTINGS_BACKEND'] = 'memory'
 from gi.repository import Gio, GLib
 
 config = configparser.ConfigParser(interpolation=None)
-config.read('/etc/dconf/db/saffroncore.d/00-desktop')
+config.read(sorted(str(path) for path in Path('/etc/dconf/db/saffroncore.d').glob('*') if path.is_file()))
 source = Gio.SettingsSchemaSource.get_default()
-source = Gio.SettingsSchemaSource.new_from_directory('/usr/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas', source, False)
+blur = Path('/usr/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas')
+if blur.is_dir():
+    source = Gio.SettingsSchemaSource.new_from_directory(str(blur), source, False)
 errors = []
 count = 0
 for group in config.sections():

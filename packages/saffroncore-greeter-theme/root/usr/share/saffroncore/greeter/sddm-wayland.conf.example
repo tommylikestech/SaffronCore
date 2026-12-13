@@ -1,0 +1,13 @@
+# Development example only. Installing the theme does not activate this file.
+# Keep a working fallback and complete NATIVE-GREETER.md before deployment.
+[General]
+DisplayServer=wayland
+GreeterEnvironment=QT_QUICK_CONTROLS_STYLE=Basic
+
+[Theme]
+Current=saffroncore
+Font=Inter
+EnableAvatars=false
+
+[Wayland]
+CompositorCommand=/usr/bin/weston --shell=kiosk --idle-time=0 --no-config

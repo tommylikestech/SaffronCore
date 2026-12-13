@@ -1,115 +1,90 @@
 # SaffronCore — a Linux distribution
 
-SaffronCore is a **Debian-based Linux distribution for x86-64 Intel and AMD PCs**.
-It builds on Debian 13 with its own desktop packages, Home, Productivity Bar,
-Shelf, Spaces, App Library, Notes and signed system updater. Debian provides the
-package and hardware foundation; SaffronCore develops the desktop experience.
-APT and native .deb applications remain part of the operating system.
+SaffronCore is a Debian-based Linux distribution for x86-64 Intel and AMD PCs.
+It combines the Debian 13 foundation with its own desktop packages, Home,
+Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
+APT, native .deb applications and the freedom to choose your applications remain
+part of the operating system.
 
-**[Download SaffronCore 2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)** · [Update guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md)
+## 2.2 Beta 1 on Testing
 
-2.1 brings a compact Productivity Bar that expands on hover, optional media artwork
-and new clock, greeting and lock-screen controls. New accounts require a password
-of at least four characters. Longer unique passphrases give better protection.
+[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1) · [Upgrade and verification](docs/VERIFICATION-2.2.0-beta1.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
 
-Already using 2.1.0 Testing? You have the same build. In **Home → SaffronCore
-updates → Channel & update source**, choose **Stable** to stay on the main
-release. The original image and About page retain the Testing build label.
-Your saved channel controls future updates. The withdrawn 2.0.0 release should
-be skipped because of incomplete access to device settings.
+**Installing 2.2 Beta 1 removes GNOME Shell, Settings, Software and GDM.**
+SaffronCore now runs its own Wayland desktop on Wayfire, with its own SDDM
+sign-in theme. This is a testing release for a spare machine or virtual machine.
+Use a full restorable backup. Returning to the Stable channel will not undo a
+desktop migration. Stay on 2.1.0 Stable if you want to keep GNOME.
 
-SaffronCore 2 brings a redesigned Home and control center, branded password
-prompts, integrated Spaces and app-library gestures, and separately maintained
-SaffronCore packages. The familiar shelf, original icons and your customization
-remain. Existing users can update in place.
+On 2.1.0, open Home → SaffronCore updates. Choose Testing, check, download
+and prepare. Save your work before selecting Restart & install. To cancel before
+the restart, use Home or run `sudo saffroncore-system-update --cancel`.
+For unreliable OTA connections, use the complete USB archive and its
+`START-HERE.txt` on your running system. A clean installation uses the ISO.
 
-A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs. SaffronCore's signature build brings an original bottom shelf, app library, rounded icons, Orbit wallpaper, desktop cards, local Notes and Tasks, a Productivity Bar, and a personalized frosted sign-in screen. The HarmonyOS-inspired direction uses original SaffronCore code and artwork.
+See the [architecture audit](docs/NATIVE-2.2-AUDIT.md),
+[original plan](docs/NATIVE-2.2-PLAN.md) and
+[development history](docs/VERIFICATION-2.2.0-native.md).
 
-**Use at your own risk. USB/local updates are recommended if OTA is unavailable.** Back up before installation or updating. SaffronCore is provided without warranty. To the extent permitted by law, its authors are not responsible for data loss, boot failure or a bricked device. Read [RISK-NOTICE.txt](RISK-NOTICE.txt).
+## Native desktop features
 
-![SaffronCore 2.0.1 desktop with the compact Productivity Bar](docs/screenshots/2.0.1-desktop.png)
+- Separate SaffronCore Native login session using Debian's Wayfire compositor.
+- Original artwork and icons, Shelf, paged App Library, own Spaces and existing
+  Home/Notes/Ask.
+- Own Control Center using NetworkManager, UPower, PipeWire and power profiles.
+- Native network, Bluetooth, displays, sound, power, keyboard, pointer and clock
+  controls and native account management inside Home. Advanced settings and
+  accessibility still need further acceptance.
+- Compact Productivity Bar with MPRIS controls, artwork, app activities, Focus
+  and on-demand notification history with active-message actions.
+- Horizontal finger-tracked workspace gestures, keyboard alternatives and reduced
+  motion. No GNOME vertical overview in the native session.
+- Original branded lock screen with a glass clock, personal greeting, Home
+  customization and established PAM authentication; polkit and desktop portals.
+- Existing signed HTTPS text-feed updater and Debian package management retained.
 
-Shown: **2.0.1 live desktop**. [View the screenshot gallery](docs/SCREENSHOTS.md) for Home, both update pages, the control center, Spaces, the app library and authentication.
+This is a working GNOME-free development desktop, with remaining limitations. Read the
+verification record before testing. Device settings, Productivity Bar feature
+parity, appearance consistency and physical hardware acceptance remain in progress.
 
-## Minimum specs — 2.1.0
+## Build and test the native desktop
 
-| Component | Requirement |
-| --- | --- |
-| Processor | 64-bit Intel or AMD (x86-64); 32-bit PCs are unsupported |
-| RAM | 3 GiB available to the installer |
-| Storage | 25 GiB (about 27 GB) available for installation |
-| Installation USB | 8 GB or larger for a fresh installation |
+Use the [native development guide](docs/NATIVE-TESTING.md) for the complete
+package set, image recipe and explicit migration sequence. The native profile
+now requires the SaffronCore login theme and recovery helper. It consists of
+twelve packages; the thirteenth built package is the optional GNOME adapter.
+Do not install a wildcard containing that adapter on a native-only system.
 
-RAM and storage are the current installer thresholds, not a measured minimum
-for smooth everyday performance. The installer measures these in GiB.
-Reference VM testing used **4 virtual CPU cores and 6 GiB RAM**; physical
-hardware compatibility still needs testing. OTA and USB/local updates do not
-require a bootable installation USB. See [verification](docs/VERIFICATION-2.1.0.md).
+Build in a dedicated Debian 13 amd64 environment and use a fresh output
+directory. The lock module and login helper have pinned upstream dependencies;
+their build recipes and the verification record describe the tested boundary.
+Keep frozen package bytes unchanged. Building does not sign, publish or change
+update feeds.
 
-## Install or update
+On the native desktop, **Super+A** opens Your apps, **Super+E** opens Spaces,
+**Super+K** opens Ask, **Super+I** opens Home and **Super+L** locks the session.
+**Ctrl+Super+Left/Right** switches workspaces; adding **Shift** moves the active
+window. **Escape** or clicking outside dismisses Spaces and Your apps. The Shelf
+also provides application, workspace and Control Center buttons.
 
-- **Already running SaffronCore** — Back up your files. In Home → SaffronCore updates, choose Stable and check for updates. Prepare the offered update, save your work, then choose Restart & install.
-- **USB fallback** — Extract all of `SaffronCore-2.1.0-USB-Update.zip` and run `bash INSTALL-USB.sh`. Follow [the supplied instructions](docs/recovery/START-HERE.txt). No ISO boot is required.
-- **Fresh installation** — Verify `saffroncore-2.1.0-amd64.iso` using the signed checksums on the [release page](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0). The temporary live login is `saffroncore` / `live`. Review the partition plan before installing. [Boot policy](docs/BOOT-POLICY.md).
-- **Password rejected:** [local account recovery](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
+The complete updater carries the native packages and 64 pinned Debian
+prerequisites. It tests the installation and removal plans before scheduling
+a restart. During the offline restart it configures and verifies the native
+packages, selects SDDM, then removes a specific list of GNOME desktop components.
+It keeps independent applications, GNOME Keyring, GTK and hardware services.
+If an extra application would need removal, preparation stops.
 
-The generic x86-64 system supports Intel and AMD; 32-bit PCs are unsupported. [Name-migration compatibility](docs/NAME-MIGRATION.md) preserves old data and boot paths. Updates read an ordinary signed HTTPS text file and download ordinary files, with no GitHub API. Testing remains separate from Stable. [Hosting details](docs/PRIVATE-OTA.md).
+## Boot and security
 
-## Everyday features
+Secure Boot uses Debian's signed shim/GRUB/kernel chain and remains supported.
+The native desktop package does not flash firmware, modify EFI files, change
+boot priority, alter passwords or install updates automatically. VM verification
+does not certify physical Acer firmware or all dual-boot configurations.
+See [boot policy](docs/BOOT-POLICY.md), [security](docs/SECURITY.md),
+[third-party notices](docs/THIRD-PARTY.md) and
+[corresponding source](docs/CORRESPONDING-SOURCE.md).
 
-**Ask SaffronCore** opens with Super+K: a minimal window for apps, filename matches and settings. Explicit Web searches open Bing’s ordinary search page in your browser. Ask does not fetch or redisplay search-engine results. Local typing sends no web requests. File search excludes hidden folders and symlinks and does not read file contents. It is not an AI agent or command executor.
-
-**Home → Device settings** now exposes all 23 installed native settings panels through a searchable directory. The complete device panels open in their own Settings window, retaining their full controls and permission checks.
-
-**Fastfetch** is included with SaffronCore branding. The new cursor is customizable in Home → Appearance → Pointer. Login update checks only notify; they never install or restart. Turn them off in Home → SaffronCore updates.
-
-**Home**, pinned by default, combines the main Settings entry, desktop controls and two update pages in one window: search its pages with Ctrl+F and configure appearance, fonts, widgets, taskbar order, search privacy, Night Light, touchpad preferences, notifications and locking. The redesigned **control center** keeps native hardware controls and adds Focus, widgets and direct shortcuts. **Spaces** combines native workspaces and search with one SaffronCore taskbar. Swipe up with three fingers to enter, down to leave; **Your apps** opens the SaffronCore library.
-
-**Home → Appearance → Typography** changes interface, reading and code fonts.
-**Home → Security** reports the firewall, AppArmor, Secure Boot, encryption
-and package-list refresh status. Opening a **.deb** shows a compact review
-and installation window; installation requires administrator authentication.
-
-**Super+A** opens the app library. Swipe horizontally on a touchpad or touchscreen to change pages; tap outside or press Escape to dismiss. Mouse wheel, page buttons and Page Up/Down also work. **Super+N** opens local Notes and Tasks. Click a track in the **Productivity Bar** for playback controls. Notifications expand from its position and retreat after their timeout. Home can turn this effect off; Do Not Disturb and reduced motion are respected. The bar also supports a bounded, event-driven D-Bus API for app progress/actions. The frosted **Hello, name** sign-in and native administrative prompts carry the SaffronCore logo while keeping the requested action, account, errors and authentication under the native system. [Desktop guide](docs/SIGNATURE-DESKTOP.md) · [Developer API](docs/PRODUCTIVITY-BAR.md).
-
-Intel and AMD microcode, Intel media drivers, Mesa graphics, Wi-Fi/audio firmware, PipeWire, compressed RAM swap and SSD TRIM are included. Thermald runs only on supported physical Intel systems. No overclocking or disabled security mitigations. Earlier Home startup and memory comparisons are in the [2.0.0 verification report](docs/VERIFICATION-2.0.0.md); no new performance improvement is claimed for this patch. Manufacturer-specific editions remain future work.
-
-The corrected 1.4.0 base uses an explicit firmware list. Earlier ISOs were
-withdrawn after a documented b43/b43legacy firmware distribution issue.
-Existing users' firmware is not removed by OTA. [Details and older-device
-limitations](docs/FIRMWARE-DISTRIBUTION.md).
-
-## Boot and firmware policy
-
-SaffronCore includes **no Acer BIOS image** and does not flash firmware. The UEFI installer uses Debian's signed shim/GRUB chain with `grub-install --no-nvram`, preserves existing EFI fallback files, and records Boot-variable hashes before and after installation. It populates the fallback path only when it is empty. GRUB's normal menu remains visible for five seconds. Future Debian GRUB package updates are configured not to rewrite NVRAM or force replacement of the fallback loader.
-
-Preserving another operating system's fallback can mean the existing OS stays first. In that case an existing boot manager or the firmware's file picker must select `EFI/SaffronCore/shimx64.efi`. A second SaffronCore installation gets its own `SaffronCore-<root-UUID>` directory. SaffronCore deliberately does not rearrange BootOrder. The desktop OTA/USB phase preserves the existing GRUB menu and EFI files. Separate Debian package maintenance can update kernels and bootloader files while reasserting the no-NVRAM/no-forced-fallback policy. No BIOS image is flashed.
-
-Home → SaffronCore updates → USB update & recovery offers an explicit **Restart into firmware settings** action where UEFI supports it. Software cannot guarantee access to malfunctioning firmware or repair an unknown Acer BIOS problem. The actual Acer Aspire 14 AI has not been physically tested here. [Boot policy and evidence](docs/BOOT-POLICY.md).
-
-## Build and verify
-
-Source for this release is tag `v2.1.0`. Set `VERSION` and `CHANNEL`, run `python3 scripts/sync-version.py`, and keep all component versions aligned. To build the five desktop packages and complete updater without creating an ISO:
-
-```sh
-sudo bash scripts/package.sh out/2.1.0/saffroncore-desktop_2.1.0_all.deb
-sudo python3 scripts/package-recovery.py out/2.1.0/saffroncore-desktop_2.1.0_all.deb out/2.1.0/saffroncore-recovery-update_2.1.0_all.deb
-```
-
-Build as root on a Linux filesystem with Debian live-build, debootstrap/Trixie support, the Debian archive keyring, squashfs-tools, xorriso, isolinux, syslinux-common, grub-pc-bin, grub-efi-amd64-bin, mtools, dosfstools, rsync, librsvg2-bin, x11-apps (xcursorgen) and Python 3 installed.
-
-```sh
-sudo bash scripts/build.sh
-```
-
-New recipe outputs are under `out/2.1.0/`: ISO, six Debian packages, SHA256SUMS, package manifest and build log. Set `SAFFRONCORE_BUILD_DIR` to a dedicated Linux directory and `SAFFRONCORE_OUTPUT_DIR` to change destinations. A reused live-build tree must be cleaned before rebuilding changed inputs. Debian's signed archives provide the base; this is a repeatable recipe, not a byte-identical reproducibility claim.
-
-The recovery package contains the desktop integration plus Core, Shell, Home and Notes. [Package ownership and dependencies](docs/PACKAGES.md). `scripts/package-update-site.py` assembles `releases.txt` and every referenced package into a portable static hosting ZIP, checking the signature and hashes first. No server has to call GitHub on the client's behalf. OTA feeds are signed with an external Ed25519 private key; only the public key ships in the repository and OS. No credentials belong in source, images or update packages. See [update setup](docs/PRIVATE-OTA.md) and [signature-build verification](docs/VERIFICATION-SIGNATURE.md).
-
-For a package-only maintenance image, `scripts/refresh-live-image.py ORIGINAL.iso DESKTOP.deb UPDATER.deb OUTPUT.iso --workdir EMPTY-LINUX-DIRECTORY` refreshes the trusted existing ISO and replays its hybrid boot layout. It also installs the updater's verified bundled dependencies (Fastfetch and its library in 2.1.0). Use the full live-build recipe above for other Debian base, kernel or package-list changes. Both routes need fresh boot verification; the maintenance script retains its work directory for inspection.
-
-See the [2.1.0 verification report](docs/VERIFICATION-2.1.0.md) for this release’s interaction, installation and OTA checks; earlier performance measurements remain in the [1.4.0 record](docs/VERIFICATION-1.4.0.md). The [Version 1 record](docs/VERIFICATION-SIGNATURE.md) remains available as history. Hardware-specific Wi-Fi, suspend, fingerprint and battery behavior require laptop testing.
-
-Original SaffronCore code and artwork are GPL-3.0-or-later. Debian packages retain their respective licenses. See [LICENSE](LICENSE), [artwork review](docs/ARTWORK-AND-ICONS.md) and [third-party notes](docs/THIRD-PARTY.md). SaffronCore is independent of Debian, GNOME, Acer, Huawei and Apple.
-
-The repository is public. [Publication review and download guidance](docs/PUBLIC-RELEASE.md) cover the history and release-file checks. [Corresponding source archives](docs/CORRESPONDING-SOURCE.md) accompany the ISO binaries.
+For the main Stable release, use the [2.1 guide](docs/VERSION-2.1.0.md)
+and its [historical verification](docs/VERIFICATION-2.1.0.md). The existing minimum
+installer thresholds are x86-64 Intel/AMD, 3 GiB available RAM, 25 GiB storage and
+an 8 GB installation USB. Native 2.2 performance minimums are not established.

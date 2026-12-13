@@ -2,6 +2,24 @@
 
 No Acer BIOS firmware is supplied or flashed. The observed laptop symptom is not proof that firmware was corrupted. Physical diagnosis requires its exact model, firmware revision and boot behavior.
 
+## Secure Boot and the native 2.2 prototype
+
+Secure Boot support uses Debian's signed shim, GRUB and distribution kernel.
+The optional native desktop runs in userspace and does not require Secure Boot
+to be disabled, custom firmware, a replacement key or a custom kernel module.
+It does not turn Secure Boot on inside firmware: the owner controls that setting.
+Third-party unsigned kernel modules need their own appropriate signing process.
+
+The 4 December 2026 native-session VM tests reported `SecureBoot enabled` and
+kernel integrity lockdown. Installing the native package preserved hashes of
+every EFI file and `Boot*` variable. A separate boot with fresh Microsoft-key
+OVMF variables reached the native desktop with Secure Boot still enabled.
+These checks cover the disposable VM and tested package, not all Acer firmware,
+dual-boot configurations or future release artifacts. See the native verification
+record for failures, the test environment and remaining acceptance work.
+
+## Installation and update policy
+
 The preview installer used Calamares' default bootloader module, which could create firmware boot entries and replace an existing fallback loader. Version One replaces that module with `saffroncore-bootloader`.
 
 On UEFI, the job checks the mounted target and EFI System Partition, backs up an existing SaffronCore loader, disables future GRUB NVRAM/removable-path updates in Debian's debconf, and runs signed GRUB installation with `--no-nvram`. It hashes Boot variables before and after and stops on an unexpected change. Evidence is stored under `/var/lib/saffroncore/boot-install` on the installed system.

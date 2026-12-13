@@ -10,7 +10,22 @@ if getent passwd saffroncore; then exit 1; fi
 test "$(passwd -S "$TEST_USER" | awk '{print $2}')" = P
 test "$(passwd -S root | awk '{print $2}')" = L
 if grep -Rqs 'NOPASSWD' /etc/sudoers /etc/sudoers.d; then exit 1; fi
-if grep -Eq '^AutomaticLoginEnable[[:space:]]*=[[:space:]]*[Tt]rue' /etc/gdm3/daemon.conf; then exit 1; fi
+if [[ -f /etc/gdm3/daemon.conf ]] && grep -Eq '^AutomaticLoginEnable[[:space:]]*=[[:space:]]*[Tt]rue' /etc/gdm3/daemon.conf; then exit 1; fi
+if [[ $(cat /etc/X11/default-display-manager) == /usr/bin/sddm ]]; then
+    python3 - <<'PY'
+import configparser
+from pathlib import Path
+config=configparser.ConfigParser(strict=False)
+config.optionxform=str
+files=[*sorted(Path('/usr/lib/sddm/sddm.conf.d').glob('*.conf')),
+       *sorted(Path('/etc/sddm.conf.d').glob('*.conf')),Path('/etc/sddm.conf')]
+config.read([str(path) for path in files])
+assert not config.get('Autologin','User',fallback='').strip(), 'Unexpected installed automatic login'
+assert config.get('General','DisplayServer',fallback='')=='wayland'
+assert config.get('Theme','Current',fallback='')=='saffroncore'
+print('PASS: installed SaffronCore Wayland greeter requires password login')
+PY
+fi
 test -s /etc/machine-id
 test -s /boot/grub/grub.cfg
 systemctl is-enabled --quiet fstrim.timer

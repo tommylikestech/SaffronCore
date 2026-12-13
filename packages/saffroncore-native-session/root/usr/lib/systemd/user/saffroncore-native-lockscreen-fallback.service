@@ -1,0 +1,17 @@
+[Unit]
+Description=SaffronCore recovery password screen
+PartOf=saffroncore-native-session.target
+After=saffroncore-native-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/saffroncore-native-lock --recovery
+Restart=on-failure
+RestartForceExitStatus=SIGHUP SIGINT SIGTERM SIGPIPE
+RestartSec=1
+TimeoutStartSec=15
+UMask=0077
+LimitCORE=0

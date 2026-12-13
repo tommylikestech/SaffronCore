@@ -40,6 +40,8 @@ def main():
         package_url(args.url)
         if field('Package') != 'saffroncore-recovery-update' or field('Architecture') != 'all':
             parser.error('Expected a complete saffroncore-recovery-update all-architecture .deb')
+        if '~alpha' in field('Version') or ('~beta' in field('Version') and args.channel != 'testing'):
+            parser.error('Only Testing may offer a beta. Internal alphas cannot be published.')
         release = dict(channel=args.channel, sequence=args.sequence, version=field('Version'), architecture='all',
                        size=args.package.stat().st_size, sha256=hashlib.sha256(args.package.read_bytes()).hexdigest(),
                        url=args.url, status=args.status)

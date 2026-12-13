@@ -12,6 +12,11 @@ from gi.repository import GLib
 
 app=SaffronCore();app.set_application_id('org.saffroncore.HomeUpdatesQA');app.register(None);app.activate()
 app.go('updates');pages=app.update_pages()
+until=time.monotonic()+12
+while pages._startup_pending and time.monotonic()<until:
+    while GLib.MainContext.default().pending():GLib.MainContext.default().iteration(False)
+    time.sleep(.01)
+assert not pages._startup_pending,'Local update status did not finish'
 assert pages.window is app.window and len(app.get_windows())==1
 assert not pages.install_button.get_visible() and not pages.package_install.get_visible()
 pages.settings_file=Path('/var/tmp/saffroncore-ui-check-settings.json')

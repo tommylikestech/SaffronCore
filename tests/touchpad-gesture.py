@@ -11,7 +11,12 @@ direction = int(sys.argv[1])
 assert direction in (-1, 1)
 vertical = len(sys.argv) > 2 and sys.argv[2] == 'vertical'
 fingers = 3 if vertical else 2
-touch_code = 334 if vertical else 333
+if '--fingers' in sys.argv:
+    fingers = int(sys.argv[sys.argv.index('--fingers') + 1])
+    assert fingers in (2,3,4)
+touch_code = {2:333,3:334,4:335}[fingers]
+hold_mid = float(sys.argv[sys.argv.index('--hold-mid') + 1]) if '--hold-mid' in sys.argv else 0
+assert 0 <= hold_mid <= 10
 subprocess.run(['modprobe', 'uinput'], check=True)
 ev = C.CDLL('libevdev.so.2')
 ev.libevdev_new.restype = C.c_void_p
@@ -48,6 +53,9 @@ try:
         event(3, 53, 800 + slot * 100);event(3, 54, 500)
     event(3, 0, 800);event(3, 1, 500);event(0, 0, 0)
     for step in range(1, 31):
+        if step == 16 and hold_mid:
+            Path('/var/tmp/saffroncore-gesture-midpoint').touch()
+            time.sleep(hold_mid)
         for slot in range(fingers):
             event(3, 47, slot)
             event(3, 54 if vertical else 53, (500 if vertical else 800 + slot * 100) + direction * step * (14 if vertical else 18))

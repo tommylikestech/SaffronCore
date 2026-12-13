@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+"""Explicit screen-sharing consent for the native session's existing portal."""
+import runpy
+import sys
+sys.path.insert(0, '/usr/share/saffroncore/native')
+runpy.run_path('/usr/share/saffroncore/native/share_picker.py', run_name='__main__')

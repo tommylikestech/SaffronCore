@@ -1,0 +1,514 @@
+[
+  {
+    "name": "gir1.2-gtk4layershell-1.0",
+    "version": "1.0.4-2",
+    "architecture": "amd64",
+    "filename": "gir1.2-gtk4layershell-1.0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/g/gtk4-layer-shell/gir1.2-gtk4layershell-1.0_1.0.4-2_amd64.deb",
+    "sha256": "dd5bd3d187f537305747c630eb63db33e2b540392b55836f4da7009ea0ff246c"
+  },
+  {
+    "name": "libaml0t64",
+    "version": "0.3.0-3",
+    "architecture": "amd64",
+    "filename": "libaml0t64.deb",
+    "url": "https://deb.debian.org/debian/pool/main/a/aml/libaml0t64_0.3.0-3_amd64.deb",
+    "sha256": "06c7b1107490f4809e721f1d1acd9850c1e363ccc15c41fc66ca1068ca730e7e"
+  },
+  {
+    "name": "libb2-1",
+    "version": "0.98.1-1.1+b2",
+    "architecture": "amd64",
+    "filename": "libb2-1.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libb/libb2/libb2-1_0.98.1-1.1%2bb2_amd64.deb",
+    "sha256": "66bc1be2bffaa14efd2633d357ebb8672096aab63bcd38fc12e7b37183d956c9"
+  },
+  {
+    "name": "libdouble-conversion3",
+    "version": "3.3.1-1",
+    "architecture": "amd64",
+    "filename": "libdouble-conversion3.deb",
+    "url": "https://deb.debian.org/debian/pool/main/d/double-conversion/libdouble-conversion3_3.3.1-1_amd64.deb",
+    "sha256": "bd43b8c185a78d108548b30da6a695aabb6644ce0dd266892da2d10cfe471067"
+  },
+  {
+    "name": "libgtk4-layer-shell0",
+    "version": "1.0.4-2",
+    "architecture": "amd64",
+    "filename": "libgtk4-layer-shell0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/g/gtk4-layer-shell/libgtk4-layer-shell0_1.0.4-2_amd64.deb",
+    "sha256": "303a974dd81ccf1e88f6261fd5503cd29f0f9e36268a1d09c9bcf5f1de44e47f"
+  },
+  {
+    "name": "libliftoff0",
+    "version": "0.5.0-1.1",
+    "architecture": "amd64",
+    "filename": "libliftoff0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libl/libliftoff/libliftoff0_0.5.0-1.1_amd64.deb",
+    "sha256": "e8c3eb02b3e521c2d44f8cc75ebce534f5f12cef424952b11d587df826a311d4"
+  },
+  {
+    "name": "libmd4c0",
+    "version": "0.5.2-2+b1",
+    "architecture": "amd64",
+    "filename": "libmd4c0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/m/md4c/libmd4c0_0.5.2-2%2bb1_amd64.deb",
+    "sha256": "0bd88d7ce2bda0626836267c02beb1ddf89e99eae26bd5c717ce5601faa075a9"
+  },
+  {
+    "name": "libturbojpeg0",
+    "version": "1:2.1.5-4",
+    "architecture": "amd64",
+    "filename": "libturbojpeg0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libj/libjpeg-turbo/libturbojpeg0_2.1.5-4_amd64.deb",
+    "sha256": "41e47391d822b61b7ca70002c793c1aa003bce6e31d30a28edda432e2b842a80"
+  },
+  {
+    "name": "libneatvnc0",
+    "version": "0.9.1+dfsg-1",
+    "architecture": "amd64",
+    "filename": "libneatvnc0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/n/neatvnc/libneatvnc0_0.9.1%2bdfsg-1_amd64.deb",
+    "sha256": "ac2c8f3f8f44a31d65e19afc7e1a092ec6f32255dbe763c52f7f2b44f0db42d7"
+  },
+  {
+    "name": "libpcre2-16-0",
+    "version": "10.46-1~deb13u3",
+    "architecture": "amd64",
+    "filename": "libpcre2-16-0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/p/pcre2/libpcre2-16-0_10.46-1%7edeb13u3_amd64.deb",
+    "sha256": "e25b12fcd1f62185962a81499388fb9c25a7614b9513b6017489275bc7011a51"
+  },
+  {
+    "name": "libpulsedsp",
+    "version": "17.0+dfsg1-2+b1",
+    "architecture": "amd64",
+    "filename": "libpulsedsp.deb",
+    "url": "https://deb.debian.org/debian/pool/main/p/pulseaudio/libpulsedsp_17.0%2bdfsg1-2%2bb1_amd64.deb",
+    "sha256": "68825ae433afac80087df5a9d55b4587308157ba682939591c35ad898ec555f1"
+  },
+  {
+    "name": "libqt6core6t64",
+    "version": "6.8.2+dfsg-9+deb13u2",
+    "architecture": "amd64",
+    "filename": "libqt6core6t64.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-base/libqt6core6t64_6.8.2%2bdfsg-9%2bdeb13u2_amd64.deb",
+    "sha256": "c7691937813e6cdf712aa98013bcac9d414f6fdeaea041ff53de5f8ae9b58e10"
+  },
+  {
+    "name": "libqt6dbus6",
+    "version": "6.8.2+dfsg-9+deb13u2",
+    "architecture": "amd64",
+    "filename": "libqt6dbus6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-base/libqt6dbus6_6.8.2%2bdfsg-9%2bdeb13u2_amd64.deb",
+    "sha256": "ea2b6563e4e3f6c8c2838453cb2e0e70933e5e08fde6b8dc5ca7cefad9c80764"
+  },
+  {
+    "name": "libopengl0",
+    "version": "1.7.0-1+b2",
+    "architecture": "amd64",
+    "filename": "libopengl0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libg/libglvnd/libopengl0_1.7.0-1%2bb2_amd64.deb",
+    "sha256": "50ea65a1141cbf6b02e41492963656ad0ba71d257cc4066ee9756bca7a6c1ac3"
+  },
+  {
+    "name": "libts0t64",
+    "version": "1.22-1.1+b1",
+    "architecture": "amd64",
+    "filename": "libts0t64.deb",
+    "url": "https://deb.debian.org/debian/pool/main/t/tslib/libts0t64_1.22-1.1%2bb1_amd64.deb",
+    "sha256": "38660b112e09465a0932df975a414b5b8d6e9401657e433829e8334e7f215d6e"
+  },
+  {
+    "name": "libxcb-cursor0",
+    "version": "0.1.5-1",
+    "architecture": "amd64",
+    "filename": "libxcb-cursor0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/x/xcb-util-cursor/libxcb-cursor0_0.1.5-1_amd64.deb",
+    "sha256": "e0c77e6e96843581ff2668dc9a10f676be0e78209ef198e98646184858efe164"
+  },
+  {
+    "name": "libxcb-xinput0",
+    "version": "1.17.0-2+b1",
+    "architecture": "amd64",
+    "filename": "libxcb-xinput0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-xinput0_1.17.0-2%2bb1_amd64.deb",
+    "sha256": "10f588b006a5a1a527c9971f4e9712d9aac12b98acd5d65c3f7b53a10ac36198"
+  },
+  {
+    "name": "libqt6gui6",
+    "version": "6.8.2+dfsg-9+deb13u2",
+    "architecture": "amd64",
+    "filename": "libqt6gui6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-base/libqt6gui6_6.8.2%2bdfsg-9%2bdeb13u2_amd64.deb",
+    "sha256": "a39717b874f7b71c69f27199299dc09d5f47b809af3064cf067e5e443b5d011b"
+  },
+  {
+    "name": "libqt6network6",
+    "version": "6.8.2+dfsg-9+deb13u2",
+    "architecture": "amd64",
+    "filename": "libqt6network6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-base/libqt6network6_6.8.2%2bdfsg-9%2bdeb13u2_amd64.deb",
+    "sha256": "394b3645254a9c2a4a24957d5cf32e3e6aab66c15a6f2cc9aa2298622bbd2f61"
+  },
+  {
+    "name": "libqt6opengl6",
+    "version": "6.8.2+dfsg-9+deb13u2",
+    "architecture": "amd64",
+    "filename": "libqt6opengl6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-base/libqt6opengl6_6.8.2%2bdfsg-9%2bdeb13u2_amd64.deb",
+    "sha256": "0b1fb1147dd6f0af541d541cc2fcc1168214b0973fd63941bf3338f208f9214d"
+  },
+  {
+    "name": "libqt6qml6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6qml6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6qml6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "eb6b7563d9718b8e51187dfa89d2ce291aa77fb209762e43488b8415a832e54f"
+  },
+  {
+    "name": "libqt6qmlmodels6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6qmlmodels6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6qmlmodels6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "1531ec2f4459760b73a6b137fc6e64e933f1160a2976ccc9d6bd84bb598370d0"
+  },
+  {
+    "name": "libqt6qmlworkerscript6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6qmlworkerscript6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6qmlworkerscript6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "f9a83618fbb64ddeb996d91500cd025e03cc1345893d3134ff8d2b96eb244b36"
+  },
+  {
+    "name": "libqt6qmlmeta6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6qmlmeta6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6qmlmeta6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "913e34e3fdbde1b1774c68c858be62fc3065ff4914fb3e1c3eb144be8f199e3f"
+  },
+  {
+    "name": "libqt6quick6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6quick6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6quick6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "a8be231bf934418bfd608ca26843e352d3f989cf4c169efd9fb0a27b0a6026e2"
+  },
+  {
+    "name": "libqt6quicktemplates2-6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6quicktemplates2-6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6quicktemplates2-6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "ae9a22a36d8183946a920990df4b9775e9f1fe51c0fc07a7f8a490642725dc12"
+  },
+  {
+    "name": "libqt6quickcontrols2-6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6quickcontrols2-6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6quickcontrols2-6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "7b45104aa7b8a25072d1ec8496eb27546b98877b9b90d7d64f57ac39a4a01751"
+  },
+  {
+    "name": "libqt6quickshapes6",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "libqt6quickshapes6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/libqt6quickshapes6_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "0040813d70aa86d0f2fccf44053ee108a694b23d6008d53660e14f30b9f65c64"
+  },
+  {
+    "name": "libqt6svg6",
+    "version": "6.8.2-3",
+    "architecture": "amd64",
+    "filename": "libqt6svg6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-svg/libqt6svg6_6.8.2-3_amd64.deb",
+    "sha256": "4fc94aee5785437477f0aa379e90e1a87eb994da6029eb55f968e34094e389ac"
+  },
+  {
+    "name": "libqt6waylandclient6",
+    "version": "6.8.2-4",
+    "architecture": "amd64",
+    "filename": "libqt6waylandclient6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-wayland/libqt6waylandclient6_6.8.2-4_amd64.deb",
+    "sha256": "5b78f1caf65532ce52c6d4c51e043a223390cfe6376c1b9af1a5fd99ea1e7a9d"
+  },
+  {
+    "name": "libqt6waylandcompositor6",
+    "version": "6.8.2-4",
+    "architecture": "amd64",
+    "filename": "libqt6waylandcompositor6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-wayland/libqt6waylandcompositor6_6.8.2-4_amd64.deb",
+    "sha256": "80060abee6eaf6e2a918fbb01e70a0e56950e7526e68d0cf5ce9677ec45ae535"
+  },
+  {
+    "name": "libqt6wlshellintegration6",
+    "version": "6.8.2-4",
+    "architecture": "amd64",
+    "filename": "libqt6wlshellintegration6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-wayland/libqt6wlshellintegration6_6.8.2-4_amd64.deb",
+    "sha256": "f891a8e28de7efc4ca3443decb5d87ba16156db061c4a1f1c1fd9cc519f72aa8"
+  },
+  {
+    "name": "libseat1",
+    "version": "0.9.1-1",
+    "architecture": "amd64",
+    "filename": "libseat1.deb",
+    "url": "https://deb.debian.org/debian/pool/main/s/seatd/libseat1_0.9.1-1_amd64.deb",
+    "sha256": "20c08d9460b87f98f36ffe200ef9ac074c3ca23961cb5fd47399f20946f5b185"
+  },
+  {
+    "name": "libxcb-composite0",
+    "version": "1.17.0-2+b1",
+    "architecture": "amd64",
+    "filename": "libxcb-composite0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-composite0_1.17.0-2%2bb1_amd64.deb",
+    "sha256": "5e9eb63ce6ae1fb282059510078f2df88c3780bfea37ac2dac5c374250cb4789"
+  },
+  {
+    "name": "libweston-14-0",
+    "version": "14.0.2-1",
+    "architecture": "amd64",
+    "filename": "libweston-14-0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/weston/libweston-14-0_14.0.2-1_amd64.deb",
+    "sha256": "882469912622c4ef2b0cf85d9cba56906250a6da7e935580feca868bb7dfe942"
+  },
+  {
+    "name": "libwf-config1",
+    "version": "0.9.0-2",
+    "architecture": "amd64",
+    "filename": "libwf-config1.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wf-config/libwf-config1_0.9.0-2_amd64.deb",
+    "sha256": "be6f7f724defd073bb9e32366652a26e64e8a08915cac0dfe19e095690212eb3"
+  },
+  {
+    "name": "libwf-utils0t64",
+    "version": "0.9.0-5",
+    "architecture": "amd64",
+    "filename": "libwf-utils0t64.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wayfire/libwf-utils0t64_0.9.0-5_amd64.deb",
+    "sha256": "4dbbba40fe442d51a605278a915f814e8c1990174183f8bf86b1abad410954fb"
+  },
+  {
+    "name": "libxcb-errors0",
+    "version": "1.0.1-4",
+    "architecture": "amd64",
+    "filename": "libxcb-errors0.deb",
+    "url": "https://deb.debian.org/debian/pool/main/x/xcb-util-errors/libxcb-errors0_1.0.1-4_amd64.deb",
+    "sha256": "615988141767a0794767ee9287bcd65e0f9b6823826cfb2b5c87248591fec086"
+  },
+  {
+    "name": "libxcb-ewmh2",
+    "version": "0.4.2-1",
+    "architecture": "amd64",
+    "filename": "libxcb-ewmh2.deb",
+    "url": "https://deb.debian.org/debian/pool/main/x/xcb-util-wm/libxcb-ewmh2_0.4.2-1_amd64.deb",
+    "sha256": "9dda3db4efb484c7047f0629c14aba9ab0dbe8bde7461e1ed6c90525cfbbc0d4"
+  },
+  {
+    "name": "libwlroots-0.18",
+    "version": "0.18.2-3",
+    "architecture": "amd64",
+    "filename": "libwlroots-0.18.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wlroots/libwlroots-0.18_0.18.2-3_amd64.deb",
+    "sha256": "b271f6b007a0945284d36e5d5e4c84542e930c5bd6a46464ec333e5fddd88b7a"
+  },
+  {
+    "name": "mako-notifier",
+    "version": "1.10.0-1",
+    "architecture": "amd64",
+    "filename": "mako-notifier.deb",
+    "url": "https://deb.debian.org/debian/pool/main/m/mako-notifier/mako-notifier_1.10.0-1_amd64.deb",
+    "sha256": "690ce199779e61252d59c7d62d8f27344e23f7eda67c0106ff7acaafae90e9b2"
+  },
+  {
+    "name": "mate-polkit-common",
+    "version": "1.26.1-4",
+    "architecture": "all",
+    "filename": "mate-polkit-common.deb",
+    "url": "https://deb.debian.org/debian/pool/main/m/mate-polkit/mate-polkit-common_1.26.1-4_all.deb",
+    "sha256": "b4fdc049dada4944224e9611f15ac0140db13ccc5e2750c3e1e924eb1f784641"
+  },
+  {
+    "name": "mate-polkit",
+    "version": "1.26.1-4+b1",
+    "architecture": "amd64",
+    "filename": "mate-polkit.deb",
+    "url": "https://deb.debian.org/debian/pool/main/m/mate-polkit/mate-polkit_1.26.1-4%2bb1_amd64.deb",
+    "sha256": "c1b73ddb68981308d266d228fb59b42ea28049a4c0e7eb55a07d923f3260158b"
+  },
+  {
+    "name": "pulseaudio-utils",
+    "version": "17.0+dfsg1-2+b1",
+    "architecture": "amd64",
+    "filename": "pulseaudio-utils.deb",
+    "url": "https://deb.debian.org/debian/pool/main/p/pulseaudio/pulseaudio-utils_17.0%2bdfsg1-2%2bb1_amd64.deb",
+    "sha256": "4894448f98ea126b112682a3212c199e2c404d7429209a570eeb1bf6b567bfd9"
+  },
+  {
+    "name": "qml6-module-qtqml-models",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtqml-models.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtqml-models_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "1e8fa7f5f97804ec60e2e56c62b016eafffccc18cc8595b91e78c9f3bdfd6e2b"
+  },
+  {
+    "name": "qml6-module-qtqml-workerscript",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtqml-workerscript.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtqml-workerscript_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "b823947c35ed7b722cd31cb6020cae7d05b4e97fd33be57848affb4907b4bfe9"
+  },
+  {
+    "name": "qml6-module-qtqml",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtqml.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtqml_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "d46a9a1f9ed30cd859133d1c43663af96018ea38b3a29aa050d42274ceb83eae"
+  },
+  {
+    "name": "qml6-module-qtquick",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtquick.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtquick_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "356de12b32ca02f317fa7117a08ca6b6bd78005ff9de3b1c6703dbe8c4e9f24e"
+  },
+  {
+    "name": "qml6-module-qtquick-templates",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtquick-templates.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtquick-templates_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "93e12d44f28733db6e48df85accd87f1ad968582e3918f63c82290283fce0e66"
+  },
+  {
+    "name": "qml6-module-qtquick-shapes",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtquick-shapes.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtquick-shapes_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "4561abcc421c36bf850a99e28b2a910e2d92354ef56a50360f9b0b56640a2273"
+  },
+  {
+    "name": "qml6-module-qtquick-window",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtquick-window.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtquick-window_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "1dc40b972c99bb09b014b0c39b2253154e82fd1c797ca883c0b7b65b91ad0c44"
+  },
+  {
+    "name": "qml6-module-qtquick-controls",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtquick-controls.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtquick-controls_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "e6a2cb6f3354f5442f318cdc5821ac3ac3a529be23a74e072bdfd1ee45fdafe4"
+  },
+  {
+    "name": "qml6-module-qtquick-layouts",
+    "version": "6.8.2+dfsg-7",
+    "architecture": "amd64",
+    "filename": "qml6-module-qtquick-layouts.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-declarative/qml6-module-qtquick-layouts_6.8.2%2bdfsg-7_amd64.deb",
+    "sha256": "9e6e04deb39c379886586ffd02d442627f9743e619b453501d29f69fda3c59a6"
+  },
+  {
+    "name": "qt6-svg-plugins",
+    "version": "6.8.2-3",
+    "architecture": "amd64",
+    "filename": "qt6-svg-plugins.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-svg/qt6-svg-plugins_6.8.2-3_amd64.deb",
+    "sha256": "7c1586a7ee2cd6cad3cbefd79a1429cd6ae16a4583b28b12006fad19285f5313"
+  },
+  {
+    "name": "qt6-wayland",
+    "version": "6.8.2-4",
+    "architecture": "amd64",
+    "filename": "qt6-wayland.deb",
+    "url": "https://deb.debian.org/debian/pool/main/q/qt6-wayland/qt6-wayland_6.8.2-4_amd64.deb",
+    "sha256": "87b0905041f8f43164f9ff72ca00143a5c12bdcc2f06aacc0f7b178b16fa2c62"
+  },
+  {
+    "name": "sddm",
+    "version": "0.21.0+git20250502.4fe234b-2",
+    "architecture": "amd64",
+    "filename": "sddm.deb",
+    "url": "https://deb.debian.org/debian/pool/main/s/sddm/sddm_0.21.0%2bgit20250502.4fe234b-2_amd64.deb",
+    "sha256": "73313ee5e20e1eff4fe02109080cc4b6d92ab32c863906d66799ed505dc8d8a8"
+  },
+  {
+    "name": "swaylock",
+    "version": "1.8.2-1",
+    "architecture": "amd64",
+    "filename": "swaylock.deb",
+    "url": "https://deb.debian.org/debian/pool/main/s/swaylock/swaylock_1.8.2-1_amd64.deb",
+    "sha256": "6c32aaf040b9fce801455600f3aa6d27148b82045d738d5e99addf371771196d"
+  },
+  {
+    "name": "wayfire",
+    "version": "0.9.0-5",
+    "architecture": "amd64",
+    "filename": "wayfire.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wayfire/wayfire_0.9.0-5_amd64.deb",
+    "sha256": "cf97a5c02bfcc3ee305fc3d55ad22440b958ef06cd71252007f89ba3c53ae363"
+  },
+  {
+    "name": "wayland-utils",
+    "version": "1.2.0-2",
+    "architecture": "amd64",
+    "filename": "wayland-utils.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wayland-utils/wayland-utils_1.2.0-2_amd64.deb",
+    "sha256": "cea7102753e9c070b17061f288e2ae00b80c951a8ccd6c281afef53fe9357fc8"
+  },
+  {
+    "name": "wlr-randr",
+    "version": "0.4.1-1",
+    "architecture": "amd64",
+    "filename": "wlr-randr.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wlr-randr/wlr-randr_0.4.1-1_amd64.deb",
+    "sha256": "fd6a462fca32c9555f11b40eaeba61c7c31ed7b56d0cbd5bb3db06f92d0ec4fb"
+  },
+  {
+    "name": "swayidle",
+    "version": "1.8.0-1",
+    "architecture": "amd64",
+    "filename": "swayidle.deb",
+    "url": "https://deb.debian.org/debian/pool/main/s/swayidle/swayidle_1.8.0-1_amd64.deb",
+    "sha256": "0ee270b4910ac083746ac320d6e5cbccde3a6266f482b61dc6edf9f2ccc6db71"
+  },
+  {
+    "name": "xdg-desktop-portal-wlr",
+    "version": "0.7.1-2",
+    "architecture": "amd64",
+    "filename": "xdg-desktop-portal-wlr.deb",
+    "url": "https://deb.debian.org/debian/pool/main/x/xdg-desktop-portal-wlr/xdg-desktop-portal-wlr_0.7.1-2_amd64.deb",
+    "sha256": "4751a5993423ff200de9218506dbeb8e136499bdd4fe5756ec75fb013f6103e2"
+  },
+  {
+    "name": "slurp",
+    "version": "1.5.0-1",
+    "architecture": "amd64",
+    "filename": "slurp.deb",
+    "url": "https://deb.debian.org/debian/pool/main/s/slurp/slurp_1.5.0-1_amd64.deb",
+    "sha256": "82e53227bb63b584631fee88b7afb5e753c4159f5b67705b443d7b9a251e3417"
+  },
+  {
+    "name": "weston",
+    "version": "14.0.2-1",
+    "architecture": "amd64",
+    "filename": "weston.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/weston/weston_14.0.2-1_amd64.deb",
+    "sha256": "cb2cddfc082a6f14d15e4682cdbb9778439f9b89123ed41356f108ccb3ebb48e"
+  }
+]

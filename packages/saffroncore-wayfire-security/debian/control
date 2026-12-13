@@ -1,0 +1,13 @@
+Package: saffroncore-wayfire-security
+Version: 2.2.0~beta1
+Section: x11
+Priority: optional
+Architecture: amd64
+Maintainer: SaffronCore Project <maintainers@saffroncore.invalid>
+Depends: wayfire (= 0.9.0-5), libc6 (>= 2.38), libstdc++6, libinput10
+Description: Compositor safety and rendering fixes for the native development session
+ Optional, separately named Wayfire modules incorporating upstream fix #2550.
+ Keeps desktop content covered when a locker supplies no surface or crashes early.
+ Synchronizes software-rendered frames on llvmpipe and softpipe renderers.
+ Applies native touchpad preferences through libinput without capturing input.
+ Development only; built against the exact Debian Wayfire ABI listed above.

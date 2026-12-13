@@ -9,10 +9,17 @@ import zipfile
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('package',type=Path); p.add_argument('output',type=Path)
+p.add_argument('--development',action='store_true',help='Permit a local Testing alpha bundle; does not publish it')
 a=p.parse_args(); root=Path(__file__).resolve().parents[1]
 name=subprocess.check_output(['dpkg-deb','-f',str(a.package),'Package'],text=True).strip()
 version=subprocess.check_output(['dpkg-deb','-f',str(a.package),'Version'],text=True).strip()
-if name!='saffroncore-recovery-update' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9]+)?',version): p.error('Expected a SaffronCore recovery package')
+release=bool(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9]+)?',version))
+development=bool(a.development and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+~alpha[1-9][0-9]*',version)
+                 and (root/'CHANNEL').read_text().strip()=='testing')
+release=release or bool(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+~beta[1-9][0-9]*',version)
+                         and (root/'CHANNEL').read_text().strip()=='testing')
+if name!='saffroncore-recovery-update' or not (release or development):p.error('Expected a release package, or --development for a local Testing alpha')
+if version!=(root/'VERSION').read_text().strip():p.error('Package and instruction source versions differ')
 filename=f'saffroncore-recovery-update_{version}_all.deb'
 files={filename:a.package.read_bytes(),'RISK-NOTICE.txt':(root/'RISK-NOTICE.txt').read_bytes(),
  'LOGIN-RECOVERY.txt':(root/'docs/recovery/LOGIN-RECOVERY.txt').read_bytes(),

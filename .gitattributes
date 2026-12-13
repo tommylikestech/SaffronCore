@@ -2,3 +2,7 @@
 *.png binary
 *.iso binary
 *.deb binary
+vendor/sddm/*.dsc -text
+vendor/sddm/*.tar.gz binary
+vendor/sddm/*.tar.xz binary
+vendor/sddm/Debian-copyright -whitespace

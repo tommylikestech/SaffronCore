@@ -42,8 +42,9 @@ s = '\n'.join('Name=Install SaffronCore' if line.startswith('Name=') else 'Icon=
 p.write_text(s)
 # Keep GDM's packaged configuration and replace only its vendor logo.
 p = Path('/etc/gdm3/greeter.dconf-defaults')
-s = p.read_text().replace("logo='/usr/share/images/vendor-logos/logo-text-version-64.png'", "logo='/usr/share/saffroncore/wordmark.png'")
-p.write_text(s)
+if p.exists():
+    s = p.read_text().replace("logo='/usr/share/images/vendor-logos/logo-text-version-64.png'", "logo='/usr/share/saffroncore/wordmark.png'")
+    p.write_text(s)
 PY
 mkdir -p /etc/skel/.config
 printf 'yes\n' > /etc/skel/.config/gnome-initial-setup-done
@@ -65,9 +66,36 @@ GRUB_DEFAULTS
 # unsupported AMD hosts quiet without replacing kernel power management.
 mkdir -p /etc/systemd/system/thermald.service.d
 printf '[Unit]\nConditionVirtualization=false\n[Service]\nExecCondition=/usr/bin/grep -q GenuineIntel /proc/cpuinfo\n' > /etc/systemd/system/thermald.service.d/saffroncore.conf
-systemctl enable NetworkManager.service gdm3.service fstrim.timer power-profiles-daemon.service apparmor.service apt-daily.timer apt-daily-upgrade.timer saffroncore-security-init.service
-printf '/usr/sbin/gdm3\n' > /etc/X11/default-display-manager
-ln -sf /usr/lib/systemd/system/gdm.service /etc/systemd/system/display-manager.service
+systemctl enable NetworkManager.service fstrim.timer power-profiles-daemon.service apparmor.service apt-daily.timer apt-daily-upgrade.timer saffroncore-security-init.service
+if [ "$(dpkg-query -W -f='${db:Status-Status}' saffroncore-native-desktop 2>/dev/null || true)" = installed ]; then
+    for package in gnome-shell gnome-control-center gnome-session gdm3 gnome-software plasma-desktop plasma-workspace plasma-discover xfce4-session mate-session-manager; do
+        if [ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true)" = installed ]; then
+            echo "Native image unexpectedly contains $package" >&2
+            exit 1
+        fi
+    done
+    systemctl enable sddm.service
+    # live-config exports these settings before its SDDM component runs. Its
+    # X11-only auto-detection cannot discover our Wayland session by itself.
+    mkdir -p /etc/live/config.conf.d
+    printf 'LIVE_SESSION="saffroncore-native.desktop"\n' > /etc/live/config.conf.d/50-saffroncore-native.conf
+    # Calamares must select the same session and remove the live user's
+    # autologin unless the person installing explicitly requests autologin.
+    cat > /etc/calamares/modules/displaymanager.conf <<'DISPLAY_MANAGER'
+displaymanagers: [sddm]
+defaultDesktopEnvironment:
+  executable: saffroncore-native-session
+  desktopFile: saffroncore-native
+basicSetup: false
+sysconfigSetup: false
+DISPLAY_MANAGER
+    printf '/usr/bin/sddm\n' > /etc/X11/default-display-manager
+    ln -sf /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
+else
+    systemctl enable gdm3.service
+    printf '/usr/sbin/gdm3\n' > /etc/X11/default-display-manager
+    ln -sf /usr/lib/systemd/system/gdm.service /etc/systemd/system/display-manager.service
+fi
 systemctl set-default graphical.target
 plymouth-set-default-theme saffroncore
 dconf update

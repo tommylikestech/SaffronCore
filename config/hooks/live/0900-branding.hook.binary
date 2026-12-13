@@ -14,9 +14,11 @@ for folder in ('boot/grub', 'isolinux', 'syslinux'):
 theme = Path('boot/grub/live-theme/theme.txt')
 if theme.exists():
     theme.write_text('\n'.join('title-text: ""' if line.startswith('title-text:') else line for line in theme.read_text().splitlines()) + '\n')
+edition = Path('../.saffroncore-edition').read_text().strip()
+desktop = 'SaffronCore native Wayland desktop' if edition == 'native' else 'GNOME 48 desktop'
 Path('SAFFRONCORE.txt').write_text(
     f'SaffronCore {version} — Generic x86-64\n'
-    'Based on Debian 13 / GNOME 48. Supports Intel and AMD CPUs.\n'
+    f'Based on Debian 13 with the {desktop}. Supports Intel and AMD CPUs.\n'
     'Boot this USB, explore the desktop, and use Install SaffronCore when ready.\n'
     'The live account is saffroncore, password live. Installation creates your own account.\n'
     'Live changes are temporary. Back up your files before installing.\n'

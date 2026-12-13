@@ -60,6 +60,8 @@ def main():
     boot.add_argument('--secure-boot', action='store_true')
     boot.add_argument('--installed', action='store_true')
     boot.add_argument('--cpu', default='host')
+    boot.add_argument('--audio', action='store_true', help='Add a virtual HDA device with silent host output for audio-control QA')
+    boot.add_argument('--acpi-table', type=Path, help='Explicit QA-only ACPI table for this disposable QEMU guest')
     shot = sub.add_parser('screenshot')
     shot.add_argument('file', type=Path)
     execute = sub.add_parser('exec')
@@ -104,6 +106,18 @@ def main():
                '-qmp', f'unix:{qmp},server=on,wait=off',
                '-netdev', 'user,id=net0', '-device', 'virtio-net-pci,netdev=net0,id=nic0',
                '-serial', f'file:{state}/serial.log', '-daemonize', '-pidfile', str(state / 'pid')]
+        if args.audio:
+            # A fixed free slot preserves the installed disk's PCI boot path.
+            cmd.extend(['-audiodev','none,id=qa-audio','-device','intel-hda,addr=0x1b','-device','hda-duplex,audiodev=qa-audio'])
+        if args.acpi_table:
+            table = args.acpi_table.resolve(strict=True)
+            if not table.is_file():
+                parser.error('--acpi-table must be a compiled SSDT test fixture')
+            with table.open('rb') as stream:
+                signature = stream.read(4)
+            if signature != b'SSDT':
+                parser.error('--acpi-table must be a compiled SSDT test fixture')
+            cmd.extend(['-acpitable', 'file='+str(table).replace(',', ',,')])
         if not args.installed:
             if not args.iso:
                 parser.error('--iso is required for live boot')
@@ -130,12 +144,26 @@ def main():
         request(qmp, {'execute': 'screendump', 'arguments': {'filename': str(args.file.resolve()), 'format': 'png'}}, qmp=True)
         print(args.file)
     elif args.action == 'click':
-        events = [
-            {'type': 'abs', 'data': {'axis': 'x', 'value': round(args.x * 32767 / args.width)}},
+        # A new login resets the compositor's pointer, but QEMU's tablet can
+        # retain its last absolute coordinates. Repeating that exact target can
+        # then produce no motion event. Send a nearby position before the target
+        # so the click is resolved at the requested surface after session changes.
+        target_x = round(args.x * 32767 / args.width)
+        request(qmp, {'execute': 'input-send-event', 'arguments': {'events': [
+            {'type': 'abs', 'data': {'axis': 'x', 'value': max(0, target_x - 64) if target_x else 64}},
             {'type': 'abs', 'data': {'axis': 'y', 'value': round(args.y * 32767 / args.height)}},
-            {'type': 'btn', 'data': {'down': True, 'button': 'left'}},
+        ]}}, qmp=True)
+        time.sleep(.03)
+        events = [
+            {'type': 'abs', 'data': {'axis': 'x', 'value': target_x}},
+            {'type': 'abs', 'data': {'axis': 'y', 'value': round(args.y * 32767 / args.height)}},
         ]
         request(qmp, {'execute': 'input-send-event', 'arguments': {'events': events}}, qmp=True)
+        # Let the compositor resolve pointer focus before pressing. Combining a
+        # teleport and click in one input frame can target the previous surface.
+        time.sleep(.08)
+        request(qmp, {'execute': 'input-send-event', 'arguments': {'events': [{'type': 'btn', 'data': {'down': True, 'button': 'left'}}]}}, qmp=True)
+        time.sleep(.06)
         request(qmp, {'execute': 'input-send-event', 'arguments': {'events': [{'type': 'btn', 'data': {'down': False, 'button': 'left'}}]}}, qmp=True)
     elif args.action == 'hmp':
         print(request(qmp, {'execute': 'human-monitor-command', 'arguments': {'command-line': args.command}}, qmp=True))

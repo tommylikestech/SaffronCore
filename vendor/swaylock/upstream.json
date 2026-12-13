@@ -1,0 +1,8 @@
+{
+  "project": "swaylock",
+  "version": "1.8.2",
+  "commit": "a1cf39ab0ff0687994a66ba116b316bc59849e2c",
+  "url": "https://github.com/swaywm/swaylock",
+  "archive_sha256": "941f2e65d0cf503787ad46bc2460271d526bb47eed4066abc28e215d745038be",
+  "license": "MIT"
+}

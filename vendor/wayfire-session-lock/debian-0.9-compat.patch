@@ -1,0 +1,289 @@
+--- a/session-lock.cpp
++++ b/session-lock.cpp
+@@ -12,7 +12,7 @@
+ #include <wayfire/plugin.hpp>
+ #include <wayfire/util.hpp>
+ #include <wayfire/nonstd/wlroots-full.hpp>
+-#include <wayfire/plugins/common/simple-text-node.hpp>
++#include <wayfire/opengl.hpp>
+ #include <wayfire/util/log.hpp>
+ 
+ class lock_surface_keyboard_interaction : public wf::keyboard_interaction_t
+@@ -47,11 +47,13 @@
+   public:
+     template<typename... T>
+     lock_base_node(wf::output_t *output, T&&... v) : Node(std::forward<T>(v)...)..., output(output)
+-    {}
++    {
++        output->connect(&handle_output_removed);
++    }
+ 
+     wf::keyboard_focus_node_t keyboard_refocus(wf::output_t *output)
+     {
+-        if (output != this->output)
++        if (!this->output || output != this->output)
+         {
+             return wf::keyboard_focus_node_t{};
+         }
+@@ -66,29 +68,52 @@
+ 
+   protected:
+     wf::output_t *output;
++    wf::signal::connection_t<wf::output_pre_remove_signal> handle_output_removed = [this] (auto)
++    {
++        this->output = nullptr;
++    };
+ };
+ 
+ // Scenegraph node for the surface displayed by the session lock client.
+-class lock_surface_node : public lock_base_node<wf::scene::wlr_surface_node_t>
++class lock_surface_node : public lock_base_node<wf::scene::floating_inner_node_t>
+ {
++    std::shared_ptr<wf::scene::wlr_surface_node_t> surface;
++
+   public:
+     lock_surface_node(wlr_session_lock_surface_v1 *lock_surface, wf::output_t *output) :
+-        lock_base_node(output, lock_surface->surface, true /* autocommit */),
++        lock_base_node(output, false /* is_structure */),
+         lock_surface(lock_surface),
+         interaction(std::make_unique<lock_surface_keyboard_interaction>(lock_surface->surface))
+-    {}
++    {
++        this->surface = std::make_shared<wf::scene::wlr_surface_node_t>(
++            lock_surface->surface, true /* autocommit */);
++        this->set_children_list({this->surface});
++    }
+ 
+     void configure(wf::dimensions_t size)
+     {
+         wlr_session_lock_surface_v1_configure(lock_surface, size.width, size.height);
+-        LOGC(LSHELL, "surface_configure on ", lock_surface->output->name, " ", size);
++        if (output)
++        {
++            LOGC(LSHELL, "surface_configure on ", lock_surface->output->name, " ", size);
++        } else
++        {
++            LOGC(LSHELL, "surface_configure on deleted output ", size);
++        }
+     }
+ 
+     void display()
+     {
++        if (!output)
++        {
++            LOGW("Trying to display lock_surface on removed output");
++            return;
++        }
++
+         auto layer_node = output->node_for_layer(wf::scene::layer::LOCK);
+         wf::scene::add_front(layer_node, shared_from_this());
+-        wf::wlr_surface_controller_t::create_controller(lock_surface->surface, layer_node);
++        wf::wlr_surface_controller_t::create_controller(lock_surface->surface,
++            std::dynamic_pointer_cast<wf::scene::floating_inner_node_t>(shared_from_this()));
+         wf::get_core().seat->set_active_node(shared_from_this());
+         wf::get_core().seat->refocus();
+     }
+@@ -98,14 +123,19 @@
+         wf::scene::damage_node(shared_from_this(), get_bounding_box());
+         wf::wlr_surface_controller_t::try_free_controller(this->lock_surface->surface);
+         wf::scene::remove_child(shared_from_this());
+-        const char *name = this->output->handle ? this->output->handle->name : "(deleted)";
+         this->interaction = std::make_unique<wf::keyboard_interaction_t>();
++        const char *name = (this->output && this->output->handle) ? this->output->handle->name : "(deleted)";
+         LOGC(LSHELL, "lock_surface on ", name, " destroyed");
+     }
+ 
+-    wf::keyboard_interaction_t& keyboard_interaction()
++    wf::keyboard_interaction_t& keyboard_interaction() override
+     {
+         return *interaction;
++    }
++
++    std::string stringify() const override
++    {
++        return "lock_surface_node " + stringify_flags();
+     }
+ 
+   private:
+@@ -114,50 +144,79 @@
+ };
+ 
+ // Scenegraph node used to keep the screen locked if the session lock client crashes.
+-class lock_crashed_node : public lock_base_node<simple_text_node_t>
++class lock_crashed_node : public lock_base_node<wf::scene::node_t>
+ {
++    wf::geometry_t geometry;
++    class render_instance_t : public wf::scene::simple_render_instance_t<lock_crashed_node>
++    {
++      public:
++        using simple_render_instance_t::simple_render_instance_t;
++        void schedule_instructions(std::vector<wf::scene::render_instruction_t>& instructions,
++            const wf::render_target_t& target, wf::region_t& damage) override
++        {
++            simple_render_instance_t::schedule_instructions(instructions, target, damage);
++            // This fallback is fully opaque. Never schedule desktop contents
++            // underneath an output which has no usable lock surface.
++            damage ^= self->geometry;
++        }
++        void render(const wf::render_target_t& target, const wf::region_t& region) override
++        {
++            OpenGL::render_begin(target);
++            for (auto box : region)
++            {
++                target.logic_scissor(wlr_box_from_pixman_box(box));
++                OpenGL::clear(wf::color_t{0, 0, 0, 1});
++            }
++            // Complete the privacy fill before the software-rendered buffer
++            // can be presented/copied. This is only the failure fallback,
++            // never a normal desktop or password-surface frame.
++            glFinish();
++            OpenGL::render_end();
++        }
++    };
++
+   public:
+-    lock_crashed_node(wf::output_t *output) : lock_base_node(output)
+-    {
+-        set_position({0, 0});
+-        // TODO: it seems better to create the node and add it to the back of the scenegraph so
+-        // it will be displayed if the client crashes and its surface is destroyed.
+-        // Unfortunately this causes the surface to briefly appear before the lock screen.
+-        // So make the background completely transparent instead, and then add the text
+-        // when the client suraface is destroyed.
+-        wf::cairo_text_t::params params(
+-            1280 /* font_size */,
+-            wf::color_t{0.1, 0.1, 0.1, 0} /* bg_color */,
+-            wf::color_t{0.9, 0.9, 0.9, 1} /* fg_color */);
+-        params.rounded_rect = true;
+-        set_text_params(params);
+-        set_size(output->get_screen_size());
+-    }
+-
+-    void display(std::string text)
+-    {
+-        wf::cairo_text_t::params params(
+-            1280 /* font_size */,
+-            wf::color_t{0, 0, 0, 1} /* bg_color */,
+-            wf::color_t{0.9, 0.9, 0.9, 1} /* fg_color */);
+-        set_text_params(params);
+-        // TODO: make the text smaller and display a useful message instead of a big explosion.
+-        set_text(text);
+-        auto layer_node = output->node_for_layer(wf::scene::layer::LOCK);
++    lock_crashed_node(wf::output_t *output) : lock_base_node(output, false)
++    {
++        geometry = wf::construct_box({0, 0}, output->get_screen_size());
++    }
++
++    void gen_render_instances(std::vector<wf::scene::render_instance_uptr>& instances,
++        wf::scene::damage_callback push_damage, wf::output_t *output) override
++    {
++        instances.push_back(std::make_unique<render_instance_t>(this, push_damage, output));
++    }
++
++    wf::geometry_t get_bounding_box() override
++    {
++        return geometry;
++    }
++
++    void set_size(wf::dimensions_t size)
++    {
++        wf::scene::damage_node(shared_from_this(), geometry);
++        geometry.width = size.width;
++        geometry.height = size.height;
++        wf::scene::damage_node(shared_from_this(), geometry);
++    }
++
++    void display()
++    {
++        if (!output) return;
+         if (parent() == nullptr)
+         {
+-            wf::scene::add_back(layer_node, shared_from_this());
+-        }
+-
++            wf::scene::add_back(output->node_for_layer(wf::scene::layer::LOCK), shared_from_this());
++        }
++        // Explicitly schedule complete coverage when adding/reusing a fallback.
++        wf::scene::damage_node(shared_from_this(), geometry);
+         wf::get_core().seat->set_active_node(shared_from_this());
+     }
+ 
+     void display_crashed()
+     {
+-        display("💥");
+-    }
+-
+-    // Ensure pointer interaction is not passed to views behind this node.
++        display();
++    }
++
+     std::optional<wf::scene::input_node_t> find_node_at(const wf::pointf_t& at) override
+     {
+         wf::scene::input_node_t result;
+@@ -187,7 +246,6 @@
+         output_state(wf::output_t *output)
+         {
+             crashed_node = std::make_shared<lock_crashed_node>(output);
+-            crashed_node->set_text("");
+         }
+ 
+         ~output_state()
+@@ -219,7 +277,9 @@
+ 
+             output_changed.set_callback([this] (wf::output_configuration_changed_signal *ev)
+             {
+-                auto output_state = output_states[ev->output];
++                auto found = output_states.find(ev->output);
++                if (found == output_states.end()) return;
++                auto output_state = found->second;
+                 auto size = ev->output->get_screen_size();
+                 if (output_state->surface_node)
+                 {
+@@ -259,6 +319,7 @@
+                     // Output might have been removed.
+                     if (output_states.find(output) != output_states.end())
+                     {
++                        output_states[output]->surface_destroy.disconnect();
+                         output_states[output]->surface_node.reset();
+                         if (output_states[output]->crashed_node)
+                         {
+@@ -266,7 +327,6 @@
+                         }
+                     }
+ 
+-                    output_states[output]->surface_destroy.disconnect();
+                 });
+                 output_states[output]->surface_destroy.connect(&lock_surface->events.destroy);
+                 output_states[output]->surface_node = std::move(surface_node);
+@@ -293,14 +353,16 @@
+             destroy.set_callback([this] (void *data)
+             {
+                 disconnect_signals();
+-                set_state(state == UNLOCKED ? DESTROYED : ZOMBIE);
+-                if (state == ZOMBIE)
+-                {
+-                    // ensure that the crashed node is displayed in this case as well
++                LOGC(LSHELL, "session lock destroyed");
++                if (state == UNLOCKED)
++                {
++                    // Upstream 0.11 lifetime fix: DESTROYED frees this object.
++                    set_state(DESTROYED);
++                } else
++                {
++                    set_state(ZOMBIE);
+                     lock_all();
+                 }
+-
+-                LOGC(LSHELL, "session lock destroyed");
+             });
+             destroy.connect(&lock->events.destroy);
+ 
+@@ -364,7 +426,7 @@
+             } else
+             {
+                 // if the surface node has not yet been displayed we show an empty surface
+-                output_state->crashed_node->display("");
++                output_state->crashed_node->display();
+             }
+         }
+ 

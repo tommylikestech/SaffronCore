@@ -1,0 +1,6 @@
+[Unit]
+Description=SaffronCore native graphical session
+BindsTo=graphical-session.target
+Requires=saffroncore-native-notifications.service
+Wants=saffroncore-native-network-agent.service
+Before=graphical-session.target

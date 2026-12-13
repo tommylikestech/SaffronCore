@@ -20,10 +20,10 @@ SETTINGS = [
  ('Search settings', 'Choose what Ask SaffronCore searches', ['saffroncore-welcome','--page=search'], 'files web privacy'),
  ('SaffronCore updates', 'New desktop releases in Home', ['saffroncore-welcome','--page=updates'], 'ota usb upgrade version'),
  ('Apps & system updates', 'Debian apps, drivers and security fixes in Home', ['saffroncore-welcome','--page=packages'], 'apt packages libraries security'),
- *[(name, 'System settings', ['gnome-control-center', panel], keywords) for name,panel,keywords in [
+ *[(name, 'Device settings in SaffronCore Home', ['saffroncore-welcome', '--device-panel', panel], keywords) for name,panel,keywords in [
    ('Wi-Fi','wifi','wireless internet network'),('Bluetooth','bluetooth','devices pairing'),('Sound','sound','audio microphone volume'),
    ('Displays','display','monitor resolution scaling'),('Keyboard','keyboard','shortcuts input'),('Power','power','battery sleep'),
-   ('Date & time','datetime','clock timezone'),('Users','user-accounts','account password')]],
+   ('Date & time','system/datetime','clock timezone'),('Users','system/users','account password')]],
 ]
 
 

@@ -53,3 +53,21 @@ def matching_entries(query):
     words = normalize(query).split()
     return {args for title, description, _icon, args in ENTRIES
             if all(word in normalize(title + ' ' + description + ' ' + ' '.join(args)) for word in words)}
+
+
+def best_match(query):
+    """Prefer a named setting over incidental words in another description."""
+    from preferences import normalize
+    query = normalize(query)
+    found = matching_entries(query)
+    def rank(entry):
+        title = normalize(entry[0])
+        if title == query:
+            return 0
+        if title.startswith(query):
+            return 1
+        if all(word in title for word in query.split()):
+            return 2
+        return 3
+    entries = [entry for entry in ENTRIES if entry[3] in found]
+    return min(entries, key=rank)[3] if entries else None

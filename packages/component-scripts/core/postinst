@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ "$1" = configure ] || [ "$1" = triggered ]; then
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+    update-icon-caches /usr/share/icons/hicolor /usr/share/icons/SaffronCore || true
+fi

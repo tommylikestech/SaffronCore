@@ -14,11 +14,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('desktop', type=Path)
 parser.add_argument('output', type=Path)
 parser.add_argument('--version', help='Override the Debian package version for a test release')
+parser.add_argument('--include-native', action='store_true', help='Include the native desktop profile and its architecture-specific packages')
+parser.add_argument('--deb-cache', type=Path, help='Optional local mirror of the pinned Debian packages')
 args = parser.parse_args()
 source = Path(__file__).resolve().parent.parent
 def field(name):
     return subprocess.check_output(['dpkg-deb', '-f', str(args.desktop), name], text=True).strip()
-if field('Package') != 'saffroncore-desktop' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:~alpha[1-9][0-9]*)?', field('Version')) or field('Architecture') != 'all':
+if field('Package') != 'saffroncore-desktop' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:~(?:alpha|beta)[1-9][0-9]*)?', field('Version')) or field('Architecture') != 'all':
     parser.error('Expected a SaffronCore desktop MAJOR.MINOR.PATCH all-architecture package')
 with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     root = Path(temp)
@@ -40,21 +42,35 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
         shutil.copyfile(ui_source.parent/'icons/hicolor/scalable/apps'/(icon+'.svg'), data/'artwork'/(icon+'.svg'))
     shutil.copyfile(args.desktop, data / 'saffroncore-desktop.deb')
     components=[]
-    for name in json.loads((source/'packages/components.json').read_text()):
-        component=args.desktop.parent/f'{name}_{field("Version")}_all.deb'
-        for key, expected in [('Package',name),('Version',field('Version')),('Architecture','all')]:
+    identities = {name:'all' for name in json.loads((source/'packages/components.json').read_text())}
+    if args.include_native:
+        identities.update({'saffroncore-native-session':'all', 'saffroncore-wayfire-security':'amd64',
+            'saffroncore-lockscreen':'amd64', 'saffroncore-greeter-theme':'all',
+            'saffroncore-greeter-recovery':'amd64', 'saffroncore-native-desktop':'all'})
+    for name, architecture in identities.items():
+        component=args.desktop.parent/f'{name}_{field("Version")}_{architecture}.deb'
+        for key, expected in [('Package',name),('Version',field('Version')),('Architecture',architecture)]:
             if subprocess.check_output(['dpkg-deb','-f',str(component),key],text=True).strip()!=expected:
                 parser.error('Component package identity mismatch: '+name)
         filename=name+'.deb'
         shutil.copyfile(component,data/filename)
-        components.append({'name':name,'version':field('Version'),'architecture':'all','filename':filename,
+        components.append({'name':name,'version':field('Version'),'architecture':architecture,'filename':filename,
                            'sha256':hashlib.sha256(component.read_bytes()).hexdigest()})
+    migration = []
+    if args.include_native:
+        pins = source / 'packages/native-migration-dependencies.json'
+        migration = json.loads(pins.read_text())
+        shutil.copyfile(pins, data / pins.name)
+    dependencies = json.loads((source/'packages/release-dependencies.json').read_text())
     (data / 'payload.json').write_text(json.dumps({'name': field('Package'), 'version': field('Version'),
         'architecture': field('Architecture'), 'sha256': hashlib.sha256(args.desktop.read_bytes()).hexdigest(),
-        'components':components, 'dependencies': json.loads((source/'packages/release-dependencies.json').read_text())}, indent=2) + '\n')
-    for dependency in json.loads((source/'packages/release-dependencies.json').read_text()):
-        with urllib.request.urlopen(dependency['url'], timeout=60) as response:
-            payload=response.read(32*1024*1024+1)
+        'components':components, 'dependencies': dependencies, 'migration': migration}, indent=2) + '\n')
+    for dependency in dependencies + migration:
+        local = args.deb_cache.glob(dependency['name']+'_*.deb') if args.deb_cache else ()
+        payload = next((f.read_bytes() for f in local if hashlib.sha256(f.read_bytes()).hexdigest() == dependency['sha256']), None)
+        if payload is None:
+            with urllib.request.urlopen(dependency['url'], timeout=60) as response:
+                payload=response.read(32*1024*1024+1)
         if len(payload)>32*1024*1024 or hashlib.sha256(payload).hexdigest()!=dependency['sha256']:
             parser.error('Pinned upstream dependency hash mismatch: '+dependency['name'])
         target=data/dependency['filename'];target.write_bytes(payload)
@@ -87,6 +103,8 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     (root / 'DEBIAN/conffiles').write_text('/etc/xdg/autostart/org.saffroncore.UpdateResult.desktop\n')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['dpkg-deb', '--root-owner-group', '--build', str(root), str(args.output)], check=True)
+if args.output.stat().st_size > 32 * 1024 * 1024:
+    parser.error('The signed update exceeds the installed client size limit')
 args.output.with_name(args.output.name + '.sha256').write_text(
     f'{hashlib.sha256(args.output.read_bytes()).hexdigest()}  {args.output.name}\n')
 print(f'Built complete recovery package: {args.output} ({args.output.stat().st_size:,} bytes)')

@@ -1,9 +1,13 @@
 #!/usr/bin/python3
 """SaffronCore's native GTK 4 welcome and hardware control center."""
 import subprocess
+import os
 import sys
 import threading
+import logging
+import importlib
 from concurrent.futures import ThreadPoolExecutor
+from collections import OrderedDict
 from pathlib import Path
 
 import gi
@@ -13,9 +17,10 @@ gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango
 from hardware import snapshot
 from preferences import PAGES, matches
-from device_settings import GROUPS, matching_entries
+from device_settings import GROUPS, matching_entries, best_match
 from interface import apply as apply_interface
 from accounts import AccountDialog
+from desktop_settings import pinned_settings, desktop_app
 
 DATA = Path('/usr/share/saffroncore')
 VERSION = (DATA / 'version').read_text().strip()
@@ -60,15 +65,19 @@ class SaffronCore(Adw.Application):
     def __init__(self):
         super().__init__(application_id='org.saffroncore.Welcome', flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.add_main_option('page', 0, GLib.OptionFlags.NONE, GLib.OptionArg.STRING, 'Open a page', 'PAGE')
+        self.add_main_option('device-panel', 0, GLib.OptionFlags.NONE, GLib.OptionArg.STRING, 'Open a device panel in Home', 'PANEL')
         self.add_main_option('first-run', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, 'Show once after first login', None)
         self.window = None
         self.requested_page = 'home'
         self._focus_timer = 0
         self._setting_connections = []
         self._preview_executor = None
-        self._preview_future = None
-        self._preview_generation = 0
+        self._preview_jobs = {}
+        self._preview_cache = OrderedDict()
+        self._preview_closed = False
+        self._nav_reveal = 0
         self._update_pages = None
+        self._native_panels = {}
         self.connect('command-line', self.command_line)
         self.connect('activate', self.activate)
         self.connect('shutdown', self.cleanup)
@@ -83,14 +92,29 @@ class SaffronCore(Adw.Application):
         if options.contains('first-run') and state.exists():
             return 0
         page = options.lookup_value('page', None)
-        self.requested_page = page.unpack() if page else 'home'
+        panel = options.lookup_value('device-panel', None)
+        target = tuple(panel.unpack().split('/')) if panel else None
+        if target is not None and target not in {entry[3] for _group, entries in GROUPS for entry in entries}:
+            command.printerr_literal('Unknown device panel\n')
+            return 2
+        self.requested_page = 'devices' if target else page.unpack() if page else 'home'
         self.activate()
+        if target:
+            self.device_panel(target)
         return 0
 
     def cleanup(self, *_):
-        self._preview_generation += 1
+        for panel in self._native_panels.values():
+            panel.cleanup()
+        self._preview_closed = True
+        for future in self._preview_jobs.values():
+            future.cancel()
+        self._preview_jobs.clear()
         if self._preview_executor:
             self._preview_executor.shutdown(wait=False, cancel_futures=True)
+        if self._nav_reveal:
+            self.nav.remove_tick_callback(self._nav_reveal)
+            self._nav_reveal = 0
         if self._focus_timer:
             GLib.Source.remove(self._focus_timer)
         if getattr(self, '_look_id', 0):
@@ -163,6 +187,7 @@ class SaffronCore(Adw.Application):
         self.find_settings.connect('stop-search', lambda *_: self.find_settings.set_text(''))
         sidebar.append(self.find_settings)
         self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+        self.nav.connect('map', lambda *_: self.reveal_selection(self.nav.get_selected_row()))
         self.nav.set_header_func(self.navigation_header)
         nav_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.nav_scroll = nav_scroll
@@ -267,12 +292,27 @@ class SaffronCore(Adw.Application):
             self._focus_timer = 0
         if row.key == 'home':
             self.update_focus()
-        def reveal_selection(_widget, _clock):
-            if self.nav.get_selected_row() is not row:
+        self.reveal_selection(row)
+
+    def reveal_selection(self, row):
+        if self._nav_reveal:
+            self.nav.remove_tick_callback(self._nav_reveal)
+            self._nav_reveal = 0
+        if row is None or not self.nav.get_mapped():
+            return
+        attempts = 0
+        def reveal(_widget, _clock):
+            nonlocal attempts
+            attempts += 1
+            if self.nav.get_selected_row() is not row or not self.nav.get_mapped():
+                self._nav_reveal = 0
                 return False
             allocated, bounds = row.compute_bounds(self.nav_scroll)
             if not allocated or not bounds.get_height():
-                return True
+                if attempts < 8:
+                    return True
+                self._nav_reveal = 0
+                return False
             adjustment = self.nav_scroll.get_vadjustment()
             # Bounds include the row's CSS padding, unlike get_height().
             top = bounds.get_y()
@@ -282,8 +322,9 @@ class SaffronCore(Adw.Application):
                 adjustment.set_value(adjustment.get_value() + top)
             elif bottom > visible_height:
                 adjustment.set_value(adjustment.get_value() + bottom - visible_height)
+            self._nav_reveal = 0
             return False
-        self.nav.add_tick_callback(reveal_selection)
+        self._nav_reveal = self.nav.add_tick_callback(reveal)
 
     def apply_app_look(self):
         light = self._interface.get_string('color-scheme') != 'prefer-dark'
@@ -294,12 +335,14 @@ class SaffronCore(Adw.Application):
             self.window.add_css_class('night')
 
     def shell_action(self, method):
+        native = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native'
         def finished(connection, result):
             try:
                 connection.call_finish(result)
             except GLib.Error:
-                self.notify('Enable SaffronCore Desktop in Extensions to use Ask SaffronCore and Focus.')
-        self.get_dbus_connection().call('org.gnome.Shell', '/org/saffroncore/Shell', 'org.saffroncore.Shell', method,
+                self.notify('The SaffronCore desktop is locked or unavailable.' if native else
+                    'Enable SaffronCore Desktop in Extensions to use Ask SaffronCore and Focus.')
+        self.get_dbus_connection().call('org.saffroncore.Shell' if native else 'org.gnome.Shell', '/org/saffroncore/Shell', 'org.saffroncore.Shell', method,
             None, None, Gio.DBusCallFlags.NONE, 3000, None, finished)
 
     def notify(self, text):
@@ -417,31 +460,7 @@ class SaffronCore(Adw.Application):
             if uri == last_uri: return
             last_uri = uri
             file = Gio.File.new_for_uri(uri) if uri.startswith('file:') else None
-            self._preview_generation += 1
-            generation = self._preview_generation
-            if self._preview_future: self._preview_future.cancel()
-            if file is None:
-                picture.set_paintable(None)
-                return
-            if self._preview_executor is None:
-                self._preview_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='saffron-thumbnail')
-            def load():
-                try:
-                    path = Path(file.get_path())
-                    if not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
-                        raise ValueError('Preview unavailable')
-                    _format, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
-                    if width <= 0 or height <= 0 or width * height > 64_000_000:
-                        raise ValueError('Preview dimensions exceed the limit')
-                    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 420, 292, True)
-                except (GLib.Error, OSError, TypeError, ValueError):
-                    pixbuf = None
-                def show():
-                    if generation == self._preview_generation:
-                        picture.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf) if pixbuf else None)
-                    return False
-                GLib.idle_add(show)
-            self._preview_future = self._preview_executor.submit(load)
+            self.load_preview(picture, file.get_path() if file else None)
         for source, key in [(background, 'picture-uri'), (background, 'picture-uri-dark'), (self._interface, 'color-scheme')]:
             self._setting_connections.append((source, source.connect('changed::' + key, sync_wallpaper)))
         sync_wallpaper()
@@ -449,11 +468,11 @@ class SaffronCore(Adw.Application):
         shelf.set_halign(Gtk.Align.CENTER)
         shelf.set_valign(Gtk.Align.END)
         shelf.set_margin_bottom(10)
-        pinned = settings('org.gnome.shell')
+        pinned = pinned_settings()
         def sync_pins(*_):
             while child := shelf.get_first_child(): shelf.remove(child)
             for ident in pinned.get_strv('favorite-apps')[:5]:
-                app = Gio.DesktopAppInfo.new(ident)
+                app = desktop_app(ident)
                 if app and app.get_icon():
                     icon = Gtk.Image.new_from_gicon(app.get_icon())
                     icon.set_pixel_size(20)
@@ -462,6 +481,45 @@ class SaffronCore(Adw.Application):
         sync_pins()
         preview.add_overlay(shelf)
         return preview
+
+    def load_preview(self, picture, filename):
+        """Decode small previews off the UI thread; never retain desktop-size textures."""
+        generation = getattr(picture, '_preview_generation', 0) + 1
+        picture._preview_generation = generation
+        previous = self._preview_jobs.pop(picture, None)
+        if previous:
+            previous.cancel()
+        if not filename or self._preview_closed:
+            picture.set_paintable(None)
+            return
+        if self._preview_executor is None:
+            self._preview_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='saffron-thumbnail')
+        def load():
+            try:
+                path = Path(filename)
+                stat = path.stat()
+                if not path.is_file() or stat.st_size > 64 * 1024 * 1024:
+                    raise ValueError('Preview unavailable')
+                key = (str(path), stat.st_mtime_ns, stat.st_size)
+                pixbuf = self._preview_cache.get(key)
+                if pixbuf is None:
+                    _format, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
+                    if width <= 0 or height <= 0 or width * height > 64_000_000:
+                        raise ValueError('Preview dimensions exceed the limit')
+                    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 420, 292, True)
+                    self._preview_cache[key] = pixbuf
+                    while len(self._preview_cache) > 8:
+                        self._preview_cache.popitem(last=False)
+                self._preview_cache.move_to_end(key)
+            except (GLib.Error, OSError, TypeError, ValueError):
+                pixbuf = None
+            def show():
+                if not self._preview_closed and generation == picture._preview_generation:
+                    self._preview_jobs.pop(picture, None)
+                    picture.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf) if pixbuf else None)
+                return False
+            GLib.idle_add(show)
+        self._preview_jobs[picture] = self._preview_executor.submit(load)
 
 
     def update_focus(self):
@@ -499,12 +557,13 @@ class SaffronCore(Adw.Application):
         self.notify('Glass effects enabled' if enabled else 'Glass effects reduced')
 
     def appearance(self):
+        native = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native'
         page = self.heading('Appearance', 'Choose a wallpaper, color scheme and desktop effects.')
         modes = Gtk.Box(spacing=14, homogeneous=True)
         for name, file, scheme in [('Orbit', 'orbit.svg', 'default'), ('Paper', 'paper.svg', 'default'), ('Night', 'night.svg', 'prefer-dark')]:
             card = box(spacing=12, style='card')
-            preview = Gtk.Picture.new_for_filename('/usr/share/backgrounds/saffroncore/' + file)
-            preview.set_content_fit(Gtk.ContentFit.COVER)
+            preview = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
+            self.load_preview(preview, '/usr/share/backgrounds/saffroncore/' + file)
             preview.set_size_request(-1, 100)
             preview.set_can_shrink(True)
             card.append(preview)
@@ -512,14 +571,16 @@ class SaffronCore(Adw.Application):
             modes.append(card)
         page.append(modes)
         layouts = box(False, 12)
-        layouts.append(self.button('Restore default appearance', lambda: self.launch(['/usr/bin/python3', '/usr/share/saffroncore/session.py', '--apply'])))
+        if not native:
+            layouts.append(self.button('Restore default appearance', lambda: self.launch(['/usr/bin/python3', '/usr/share/saffroncore/session.py', '--apply'])))
         layouts.append(self.button('Open app library', lambda: self.shell_action('OpenLibrary')))
         page.append(layouts)
         glass = settings('org.gnome.shell.extensions.blur-my-shell.panel')
         interface = settings('org.gnome.desktop.interface')
         toggles = box(spacing=20, style='card')
-        toggles.append(self.switch_row('Frosted glass', 'Blur the panel, dock and overview. Turn off to reduce GPU work.', glass.get_boolean('blur') if glass else False, self.set_glass))
-        toggles.append(Gtk.Separator())
+        if not native:
+            toggles.append(self.switch_row('Frosted glass', 'Blur the panel, dock and overview. Turn off to reduce GPU work.', glass.get_boolean('blur') if glass else False, self.set_glass))
+            toggles.append(Gtk.Separator())
         toggles.append(self.switch_row('Animations', 'Transitions when opening apps and moving between workspaces.', interface.get_boolean('enable-animations'), lambda enabled: interface.set_boolean('enable-animations', enabled)))
         page.append(toggles)
         typography = box(spacing=18, style='card')
@@ -543,13 +604,17 @@ class SaffronCore(Adw.Application):
         detail.append(self.preference_switch(interface, 'clock-show-date', 'Date in taskbar', 'Display the date next to the time.'))
         detail.append(self.preference_switch(interface, 'clock-show-weekday', 'Weekday in taskbar', 'Display the day of the week.'))
         detail.append(self.preference_switch(settings('org.gnome.desktop.calendar'), 'show-weekdate', 'Calendar week numbers', 'Show week numbers in the taskbar calendar.'))
-        detail.append(self.preference_switch(settings('org.gnome.shell.extensions.saffroncore'), 'menu-effects', 'SaffronCore menu surfaces', 'Glass styling for quick settings and the calendar.'))
+        if not native:
+            detail.append(self.preference_switch(settings('org.gnome.shell.extensions.saffroncore'), 'menu-effects', 'SaffronCore menu surfaces', 'Glass styling for quick settings and the calendar.'))
         page.append(detail)
-        actions = box(False, 12)
-        actions.append(self.button('More desktop settings', lambda: self.launch(['gnome-control-center', 'background'])))
-        actions.append(self.button('Manage extensions', lambda: self.launch(['gnome-extensions-app'])))
-        page.append(actions)
-        page.append(label('Glass applies to the GNOME shell. App windows keep their native, readable surfaces.', 'caption', True))
+        if native:
+            page.append(label('Native desktop preview: glass effects are still in development. Your GNOME appearance settings are kept for the fallback session.', 'caption', True))
+        else:
+            actions = box(False, 12)
+            actions.append(self.button('More desktop settings', lambda: self.launch(['gnome-control-center', 'background'])))
+            actions.append(self.button('Manage extensions', lambda: self.launch(['gnome-extensions-app'])))
+            page.append(actions)
+            page.append(label('Glass applies to the GNOME shell. App windows keep their native, readable surfaces.', 'caption', True))
         return page
 
     def font_preference(self, source, key, title):
@@ -579,7 +644,9 @@ class SaffronCore(Adw.Application):
         self.notify('SaffronCore fonts restored')
 
     def preference_switch(self, source, key, title, subtitle):
-        row = self.switch_row(title, subtitle, source.get_boolean(key), lambda value: source.set_boolean(key, value))
+        # A settings-driven reset must not be written back as an explicit default.
+        row = self.switch_row(title, subtitle, source.get_boolean(key),
+            lambda value: source.set_boolean(key, value) if source.get_boolean(key) != value else None)
         source.bind(key, row.toggle, 'active', Gio.SettingsBindFlags.DEFAULT)
         return row
 
@@ -602,16 +669,73 @@ class SaffronCore(Adw.Application):
             if selected >= len(values):
                 return
             value = values[selected]
-            source.set_value(key, GLib.Variant(source.get_value(key).get_type_string(), value))
+            current = source.get_value(key)
+            if current.unpack() != value:
+                source.set_value(key, GLib.Variant(current.get_type_string(), value))
         dropdown.connect('notify::selected', write)
         ident = source.connect('changed::' + key, lambda *_: dropdown.set_selected(selection()))
         self._setting_connections.append((source, ident))
         row.append(dropdown)
         return row
 
+    def native_panel(self, target):
+        panels = {('sound',):('sound_settings', 'SoundDialog'), ('power',):('power_settings', 'PowerDialog'),
+                  ('network',):('network_settings', 'NetworkDialog'),
+                  ('wifi',):('wifi_settings', 'WifiDialog'),
+                  ('keyboard',):('keyboard_settings', 'KeyboardDialog'),
+                  ('mouse',):('pointer_settings', 'PointerDialog'),
+                  ('bluetooth',):('bluetooth_settings', 'BluetoothDialog'),
+                  ('system','datetime'):('clock_settings', 'ClockDialog'),
+                  ('system','users'):('users_settings', 'UsersDialog'),
+                  ('display',):('display_settings', 'DisplayDialog')}
+        panel = panels.get(target)
+        if os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native' and panel and (DATA/('native/'+panel[0]+'.py')).is_file():
+            return panel
+        return None
+
+    def device_panel(self, target):
+        native = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native'
+        native_pages = {('notifications',):'session', ('privacy',):'security',
+                        ('background',):'appearance', ('system',):'hardware',
+                        ('search',):'search', ('multitasking',):'shortcuts'}
+        if native and target in native_pages:
+            self.go(native_pages[target])
+            return
+        panel = self.native_panel(target)
+        if panel:
+            try:
+                native_path = str(DATA/'native')
+                if native_path not in sys.path:
+                    sys.path.insert(0, native_path)
+                current = self._native_panels.get(target)
+                if current is None or current.closed:
+                    factory = getattr(importlib.import_module(panel[0]), panel[1])
+                    if target == ('power',):
+                        current = factory(lambda: self.go('session'))
+                    elif target in (('network',), ('wifi',)):
+                        current = factory(lambda: self.launch(['nm-connection-editor']))
+                    else:
+                        current = factory()
+                    self._native_panels[target] = current
+                current.present(self.window)
+            except Exception:
+                logging.exception('Native device settings could not be opened')
+                self.notify('Device settings could not be opened. Try closing and reopening Home.')
+            return
+        if native:
+            title = next((name for _group, entries in GROUPS for name, _description, _icon, args in entries if args == target), 'These settings')
+            dialog = Adw.AlertDialog(heading='Not available in this session',
+                body=title + ' controls are not supported by this native desktop build yet. Your current settings have not changed.')
+            dialog.add_response('close', 'Close')
+            dialog.set_close_response('close')
+            dialog.present(self.window)
+            return
+        self.launch(['gnome-control-center', *target])
+
     def devices(self):
-        page = self.heading('Device settings', 'Every device settings category, in one place. Choose a setting to open its complete control panel.')
-        page.append(self.button('Open all device settings', lambda: self.launch(['gnome-control-center']), True))
+        page = self.heading('Device settings', 'Configure your hardware, accounts and system controls.')
+        if os.environ.get('XDG_SESSION_DESKTOP') != 'saffroncore-native':
+            page.append(self.button('Open all device settings', lambda: self.launch(['gnome-control-center']), True))
         self.device_search = Gtk.SearchEntry(placeholder_text='Find users, printers, Wi-Fi, privacy…', search_delay=100)
         page.append(self.device_search)
         self.device_groups = []
@@ -622,28 +746,52 @@ class SaffronCore(Adw.Application):
             page.append(group)
             group_rows = []
             for name, description, icon, args in entries:
+                if args == ('power',) and self.native_panel(args):
+                    description = 'Battery status, power mode, battery percentage and screen locking'
+                if args == ('network',) and self.native_panel(args):
+                    description = 'Ethernet status and saved connections; advanced connection and VPN editor'
+                if args == ('keyboard',) and self.native_panel(args):
+                    description = 'Keyboard layout, variants, repeat keys and a typing test'
+                if args == ('display',) and self.native_panel(args):
+                    description = 'Resolution, scaling, orientation and monitor arrangement'
+                if args == ('wifi',) and self.native_panel(args):
+                    description = 'Nearby wireless networks, saved connections and connection status'
+                if args == ('mouse',) and self.native_panel(args):
+                    description = 'Mouse and touchpad speed, buttons, scrolling, tapping and a button test'
+                if args == ('bluetooth',) and self.native_panel(args):
+                    description = 'Bluetooth adapters, pairing, saved devices and connection permissions'
+                if args == ('system','datetime') and self.native_panel(args):
+                    description = 'Date, time zone, automatic time and clock appearance'
+                if args == ('system','users') and os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native':
+                    description = 'Passwords, account names, administrator access and account removal with files preserved'
                 row = Adw.ActionRow(title=name, subtitle=description, activatable=True, use_markup=False)
                 row.set_title_lines(2)
                 row.set_subtitle_lines(3)
                 row.add_prefix(Gtk.Image.new_from_icon_name(icon))
-                row.add_suffix(Gtk.Image.new_from_icon_name('adw-external-link-symbolic'))
-                row.connect('activated', lambda _row, target=args: self.launch(['gnome-control-center', *target]))
+                internal = self.native_panel(args) is not None or (args == ('system', 'users') and os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native')
+                row.add_suffix(Gtk.Image.new_from_icon_name('go-next-symbolic' if internal else 'adw-external-link-symbolic'))
+                row.connect('activated', lambda _row, target=args: self.device_panel(target))
                 group.add(row)
                 self.device_rows[args] = row
                 group_rows.append(row)
             self.device_groups.append((group, group_rows))
-        self.device_no_matches = label('No matching device settings. Try another word, or open all device settings above.', 'subtitle', True)
+        self.device_no_matches = label('No matching device settings. Try another word.', 'subtitle', True)
         self.device_no_matches.set_visible(False)
         page.append(self.device_no_matches)
         self.device_search.connect('search-changed', lambda *_: self.filter_device_settings())
         self.device_search.connect('stop-search', lambda *_: self.device_search.set_text(''))
         self.device_search.connect('activate', lambda *_: self.open_first_device_setting())
-        page.append(label('Full device controls open in the system Settings window. Some options need supported hardware or administrator authentication.', 'caption', True))
+        page.append(label(('Wi-Fi, Bluetooth, displays, Ethernet, sound, power, accounts, date, time, mouse, touchpad and typing controls open here in Home. Additional device integrations are still in development. '
+                           if self.native_panel(('sound',)) else 'Full device controls open in the system Settings window. ')
+                          + 'Some options need supported hardware or administrator authentication.', 'caption', True))
         color = settings('org.gnome.settings-daemon.plugins.color')
         display = box(spacing=18, style='card')
         display.append(label('Screen comfort', 'section-title'))
-        display.append(self.preference_switch(color, 'night-light-enabled', 'Night Light', 'Use a warmer display in the evening.'))
-        display.append(self.preference_switch(color, 'night-light-schedule-automatic', 'Sunset to sunrise', 'Let the system choose the Night Light schedule.'))
+        if os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native':
+            display.append(label('Night Light is not available in this native desktop preview yet.', 'subtitle', True))
+        else:
+            display.append(self.preference_switch(color, 'night-light-enabled', 'Night Light', 'Use a warmer display in the evening.'))
+            display.append(self.preference_switch(color, 'night-light-schedule-automatic', 'Sunset to sunrise', 'Let the system choose the Night Light schedule.'))
         page.append(display)
         touchpad = settings('org.gnome.desktop.peripherals.touchpad')
         inputs = box(spacing=18, style='card')
@@ -663,31 +811,41 @@ class SaffronCore(Adw.Application):
         self.device_no_matches.set_visible(not found)
 
     def open_first_device_setting(self):
-        for row in self.device_rows.values():
-            if row.get_visible():
-                row.emit('activated')
-                break
+        # Enter can arrive before SearchEntry's debounce has filtered the rows.
+        self.filter_device_settings()
+        target = best_match(self.device_search.get_text())
+        if target in self.device_rows:
+            self.device_rows[target].emit('activated')
 
     def session(self):
         page = self.heading('Notifications & lock', 'Decide when to hear from apps and what stays private.')
+        native = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native'
         accounts = box(spacing=14, style='card')
         accounts.append(label('Accounts & sign-in', 'section-title'))
         accounts.append(label('Passwords are required and can be as short as four characters. Standard accounts need administrator approval for system changes.', 'subtitle', True))
         accounts.append(self.button('Change my password', lambda: AccountDialog(self.window, 'password').present()))
         accounts.append(self.button('Add standard account', lambda: AccountDialog(self.window, 'standard').present()))
+        if native:
+            accounts.append(self.button('Manage users', lambda: self.device_panel(('system', 'users'))))
         page.append(accounts)
         source = settings('org.gnome.desktop.notifications')
         group = box(spacing=18, style='card')
         group.append(self.preference_switch(source, 'show-banners', 'Notification banners', 'Show incoming notifications. Focus can pause these temporarily.'))
-        group.append(Gtk.Separator())
-        group.append(self.preference_switch(source, 'show-in-lock-screen', 'Notifications on the lock screen', 'Allow notifications while this device is locked. Individual app privacy settings still apply.'))
-        group.append(Gtk.Separator())
-        group.append(self.preference_switch(settings('org.gnome.desktop.sound'), 'event-sounds', 'System sounds', 'Play feedback for system events.'))
+        if native:
+            group.append(label('Notifications stay hidden while the native desktop is locked.', 'subtitle', True))
+        else:
+            group.append(Gtk.Separator())
+            group.append(self.preference_switch(source, 'show-in-lock-screen', 'Notifications on the lock screen', 'Allow notifications while this device is locked. Individual app privacy settings still apply.'))
+            group.append(Gtk.Separator())
+            group.append(self.preference_switch(settings('org.gnome.desktop.sound'), 'event-sounds', 'System sounds', 'Play feedback for system events.'))
         page.append(group)
         lock = box(spacing=18, style='card')
         lock.append(label('Screen & locking', 'section-title'))
-        lock.append(self.preference_choice(settings('org.gnome.desktop.session'), 'idle-delay', 'Blank screen', 'Turn the display off after inactivity.', [(0,'Never'), (60,'1 minute'), (300,'5 minutes'), (600,'10 minutes'), (900,'15 minutes'), (1800,'30 minutes')]))
-        lock.append(self.preference_switch(settings('org.gnome.desktop.screensaver'), 'lock-enabled', 'Automatic screen lock', 'Require your password after the screen locks.'))
+        lock.append(self.preference_choice(settings('org.gnome.desktop.session'), 'idle-delay', 'Inactivity timeout' if native else 'Blank screen',
+            'Time before automatic locking; an existing lock delay also applies.' if native else 'Turn the display off after inactivity.',
+            [(0,'Never'), (60,'1 minute'), (300,'5 minutes'), (600,'10 minutes'), (900,'15 minutes'), (1800,'30 minutes')]))
+        lock.append(self.preference_switch(settings('org.gnome.desktop.screensaver'), 'lock-enabled', 'Automatic screen lock',
+            'Lock after inactivity. Locking before sleep stays enabled.' if native else 'Require your password after the screen locks.'))
         lock.append(self.preference_switch(self._interface, 'show-battery-percentage', 'Battery percentage', 'Show the remaining charge in the taskbar when a battery is present.'))
         page.append(lock)
         source = settings('org.gnome.shell.extensions.saffroncore')
@@ -699,10 +857,62 @@ class SaffronCore(Adw.Application):
         style.append(self.preference_choice(source, 'lock-glass-opacity', 'Glass opacity', 'Adjust the tint behind the frosted clock.', [(n, str(n) + '%') for n in (0, 7, 14, 25, 40, 60)]))
         style.append(self.preference_switch(source, 'lock-show-date', 'Show date', 'Display the date below the clock.'))
         style.append(self.preference_switch(source, 'lock-show-greeting', 'Personal greeting', 'Show Hello and your account name above the password field.'))
-        style.append(self.button('Preview by locking', lambda: self.launch(['loginctl', 'lock-session'])))
+        if native:
+            chosen = label('', 'subtitle', True)
+            def show_wallpaper(*_):
+                filename = source.get_string('lock-wallpaper')
+                chosen.set_label('Wallpaper: ' + (Path(filename).name if filename else 'SaffronCore Orbit'))
+            show_wallpaper()
+            self._setting_connections.append((source, source.connect('changed::lock-wallpaper', show_wallpaper)))
+            style.append(chosen)
+            style.append(self.button('Choose lock wallpaper', lambda: self.choose_lock_wallpaper(source)))
+            style.append(self.button('Use SaffronCore Orbit', lambda: source.reset('lock-wallpaper')))
+        style.append(self.button('Preview by locking', lambda: self.launch(
+            ['saffroncore-native-lock'] if native else ['loginctl', 'lock-session'])))
         page.append(style)
-        page.append(self.navigation_card('Per-app notifications', 'Choose which apps can send notifications', 'preferences-system-notifications-symbolic', lambda: self.launch(['gnome-control-center', 'notifications'])))
+        if native:
+            page.append(label('Per-app notification controls are still in development. Lock-screen changes apply the next time you lock.', 'subtitle', True))
+        else:
+            page.append(self.navigation_card('Per-app notifications', 'Choose which apps can send notifications', 'preferences-system-notifications-symbolic', lambda: self.launch(['gnome-control-center', 'notifications'])))
         return page
+
+    def choose_lock_wallpaper(self, source):
+        chooser = Gtk.FileDialog(title='Choose lock-screen wallpaper')
+        images = Gtk.FileFilter(name='PNG and JPEG images')
+        images.add_mime_type('image/png')
+        images.add_mime_type('image/jpeg')
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(images)
+        chooser.set_filters(filters)
+        chooser.set_default_filter(images)
+        def selected(dialog, result):
+            try:
+                filename = dialog.open_finish(result).get_path()
+            except GLib.Error:
+                return  # Cancellation leaves the existing preference untouched.
+            if not filename or len(os.fsencode(filename)) > 4096:
+                self.notify('Choose a local PNG or JPEG image.')
+                return
+            # Only bounded metadata/header checks run here. The locker validates
+            # again when it opens the file; it never follows a symlink or FIFO.
+            import stat
+            try:
+                fd = os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                try:
+                    info = os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or not 8 <= info.st_size <= 16*1024*1024:
+                        raise ValueError('Unsupported file')
+                    header = os.read(fd, 8)
+                finally:
+                    os.close(fd)
+                if not (header.startswith(b'\x89PNG\r\n\x1a\n') or header.startswith(b'\xff\xd8')):
+                    raise ValueError('Unsupported image')
+            except (OSError, ValueError):
+                self.notify('Choose a regular PNG or JPEG file up to 16 MB.')
+                return
+            source.set_string('lock-wallpaper', filename)
+            self.notify('Wallpaper saved for your next lock screen.')
+        chooser.open(self.window, None, selected)
 
     def widgets(self):
         page = self.heading('Desktop widgets', 'Choose what appears behind your windows. Remove any widget with its × button, or restore it here.')
@@ -796,7 +1006,7 @@ class SaffronCore(Adw.Application):
         pinned.append(label('Pinned apps', 'card-heading'))
         self._pinned_list = box(spacing=6)
         pinned.append(self._pinned_list)
-        self._pinned_settings = settings('org.gnome.shell')
+        self._pinned_settings = pinned_settings()
         ident = self._pinned_settings.connect('changed::favorite-apps', lambda *_: self.refresh_pinned())
         self._setting_connections.append((self._pinned_settings, ident))
         self.refresh_pinned()
@@ -823,7 +1033,7 @@ class SaffronCore(Adw.Application):
             self._pinned_list.remove(child)
         ids = self._pinned_settings.get_strv('favorite-apps')
         for index, app_id in enumerate(ids):
-            app = Gio.DesktopAppInfo.new(app_id)
+            app = desktop_app(app_id)
             row = box(False, 10)
             if app and app.get_icon():
                 icon = Gtk.Image.new_from_gicon(app.get_icon())
@@ -870,10 +1080,11 @@ class SaffronCore(Adw.Application):
         self.hardware_content.append(label('Reading your hardware…', 'subtitle'))
         actions = box(False, 12)
         actions.append(self.button('Refresh hardware', self.refresh_hardware))
-        actions.append(self.button('Power settings', lambda: self.launch(['gnome-control-center', 'power'])))
+        actions.append(self.button('Power settings', lambda: self.device_panel(('power',))))
         actions.append(self.button('System monitor', lambda: self.launch(['gnome-system-monitor'])))
         page.append(actions)
-        page.append(label('Built on Debian 13 and GNOME 48. SaffronCore provides the desktop, Home, Ask, Notes and update experience. Profiles depend on your firmware and drivers.', 'caption', True))
+        foundation = 'Built on Debian 13 with the SaffronCore native Wayland desktop.' if os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native' else 'Built on Debian 13 and GNOME 48.'
+        page.append(label(foundation+' SaffronCore provides the desktop, Home, Ask, Notes and update experience. Profiles depend on your firmware and drivers.', 'caption', True))
         self.refresh_hardware()
         return page
 
@@ -935,7 +1146,18 @@ class SaffronCore(Adw.Application):
         page = self.heading('Keyboard shortcuts', 'Open apps, switch desktops and control your workspace.')
         page.append(self.card('Meet Ask SaffronCore', 'Press Super + K to find apps, files and settings. Choose Web or press Alt + Enter to search Bing in your browser.', 'saffroncore-compass', 'Try Ask SaffronCore', lambda: self.shell_action('OpenCompass')))
         shortcuts = box(spacing=0, style='card')
-        for name, keys in [('Ask SaffronCore', 'Super + K'), ('Reveal Productivity Bar', 'Super + B'), ('Open Notes', 'Super + N'), ('App library', 'Super + A'), ('Find apps, files and settings', 'Super, then type'), ('Switch between applications', 'Alt + Tab'), ('Move between workspaces', 'Super + Alt + ← / →'), ('See your workspaces', 'Super'), ('Tile a window left or right', 'Super + ← / →'), ('Take a screenshot or recording', 'Print Screen'), ('Open a terminal', 'Ctrl + Alt + T'), ('Lock your desktop', 'Super + L'), ('Quick settings', 'Super + S')]:
+        native = os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native'
+        bindings = [('Ask SaffronCore', 'Super + K'), ('Reveal Productivity Bar', 'Super + B'), ('Open Notes', 'Super + N'), ('App library', 'Super + A'), ('Find apps, files and settings', 'Super, then type'), ('Switch between applications', 'Alt + Tab'), ('Move between workspaces', 'Super + Alt + ← / →'), ('See your workspaces', 'Super'), ('Tile a window left or right', 'Super + ← / →'), ('Take a screenshot or recording', 'Print Screen'), ('Open a terminal', 'Ctrl + Alt + T'), ('Lock your desktop', 'Super + L'), ('Quick settings', 'Super + S')]
+        if native:
+            bindings = [('Ask SaffronCore', 'Super + K'), ('Reveal Productivity Bar', 'Super + B'),
+                ('Open Home', 'Super + I'), ('Open Notes', 'Super + N'), ('App library', 'Super + A'),
+                ('Spaces', 'Super + E or Super + W'), ('Switch between applications', 'Alt + Tab'),
+                ('Move between workspaces', 'Ctrl + Super + ← / →'),
+                ('Move a window to another workspace', 'Ctrl + Shift + Super + ← / →'),
+                ('Tile a window left or right', 'Super + ← / →'), ('Maximize a window', 'Super + ↑'),
+                ('Restore a window', 'Super + ↓'), ('Open a terminal', 'Super + Enter'),
+                ('Lock your desktop', 'Super + L'), ('Control Center', 'Super + S')]
+        for name, keys in bindings:
             row = box(False, 14, 'fact')
             desc = label(name, None, True)
             desc.set_hexpand(True)
@@ -943,11 +1165,14 @@ class SaffronCore(Adw.Application):
             row.append(label(keys, 'keycap'))
             shortcuts.append(row)
         page.append(shortcuts)
-        page.append(label('Super is the Windows key on most PC keyboards. On a touchpad, swipe up with three fingers for the overview.', 'subtitle', True))
-        page.append(self.button('Customize keyboard shortcuts', lambda: self.launch(['gnome-control-center', 'keyboard'])))
+        page.append(label('Super is the Windows key on most PC keyboards. '+
+            ('Swipe horizontally with three fingers to switch workspaces; use two fingers to page the app library.' if native
+             else 'On a touchpad, swipe up with three fingers for the overview.'), 'subtitle', True))
+        if not native:
+            page.append(self.button('Customize keyboard shortcuts', lambda: self.launch(['gnome-control-center', 'keyboard'])))
         return page
 
 
 if __name__ == '__main__':
     app = SaffronCore()
-    app.run(sys.argv)
+    sys.exit(app.run(sys.argv))

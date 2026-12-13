@@ -49,7 +49,7 @@ def exercise():
         assert interface.get_string('font-name') == 'Inter 12'
         app.restore_fonts(interface)
         assert fonts[0].get_font_desc().to_string() == 'Inter 11'
-        print('PASS: all nine Home pages open and retain state; Focus timer stops off-page; font chooser binding and restore work')
+        print(f'PASS: all {len(app.rows)} Home pages open and retain state; Focus timer stops off-page; font chooser binding and restore work')
     except Exception as error:
         errors.append(error)
     finally:

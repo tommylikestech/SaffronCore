@@ -1,7 +1,10 @@
 {
   "saffroncore-core": {
-    "description": "SaffronCore shared artwork and application surfaces",
-    "depends": "python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1",
+    "description": "SaffronCore shared artwork, settings and application surfaces",
+    "depends": "python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gsettings-desktop-schemas, dconf-cli",
+    "breaks": "saffroncore-desktop (<< 2.0.0), saffroncore-shell (<< 2.2.0~alpha23)",
+    "replaces": "saffroncore-desktop (<< 2.0.0), saffroncore-shell (<< 2.2.0~alpha23)",
+    "scripts": "packages/component-scripts/core",
     "paths": [
       "usr/share/icons",
       "usr/share/backgrounds/saffroncore",
@@ -9,15 +12,16 @@
       "usr/share/saffroncore/interface.css",
       "usr/share/saffroncore/version",
       "usr/share/saffroncore/channel",
-      "usr/share/saffroncore/migration.py"
+      "usr/share/saffroncore/migration.py",
+      "usr/share/saffroncore/desktop_settings.py",
+      "usr/share/glib-2.0/schemas/org.gnome.shell.extensions.saffroncore.gschema.xml",
+      "usr/share/glib-2.0/schemas/org.saffroncore.desktop.gschema.xml"
     ]
   },
   "saffroncore-shell": {
-    "description": "SaffronCore workspace, control center, app library and Ask",
-    "depends": "saffroncore-core (= {version}), gnome-shell (>= 48), gnome-shell (<< 49), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0",
+    "description": "SaffronCore shared Ask search and media integration",
+    "depends": "saffroncore-core (= {version}), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0",
     "paths": [
-      "usr/share/gnome-shell/extensions/saffroncore@saffroncore.local",
-      "usr/share/glib-2.0/schemas/org.gnome.shell.extensions.saffroncore.gschema.xml",
       "usr/share/saffroncore/compass.py",
       "usr/share/saffroncore/search_core.py",
       "usr/share/saffroncore/ask.css",
@@ -31,7 +35,7 @@
   },
   "saffroncore-home": {
     "description": "SaffronCore desktop and device control hub",
-    "depends": "saffroncore-core (= {version}), saffroncore-recovery-update (>= 2.0.0), gir1.2-gdkpixbuf-2.0, gnome-control-center, power-profiles-daemon",
+    "depends": "saffroncore-core (= {version}), saffroncore-shell (= {version}), saffroncore-recovery-update (>= 2.0.0), gir1.2-gdkpixbuf-2.0, power-profiles-daemon",
     "paths": [
       "usr/share/saffroncore/welcome.py",
       "usr/share/saffroncore/welcome.css",
@@ -52,6 +56,23 @@
       "usr/share/saffroncore/notes.py",
       "usr/bin/saffroncore-notes",
       "usr/share/applications/org.saffroncore.Notes.desktop"
+    ]
+  },
+  "saffroncore-gnome-session": {
+    "description": "Optional GNOME session adapter for SaffronCore",
+    "section": "gnome",
+    "profile_only": true,
+    "depends": "saffroncore-desktop (= {version}), gdm3, gnome-session, gnome-shell (>= 48), gnome-shell (<< 49), gnome-control-center, gnome-shell-extension-dashtodock, gnome-shell-extension-blur-my-shell",
+    "breaks": "saffroncore-shell (<< 2.2.0~alpha23), saffroncore-desktop (<< 2.2.0~alpha23)",
+    "replaces": "saffroncore-shell (<< 2.2.0~alpha23), saffroncore-desktop (<< 2.2.0~alpha23)",
+    "scripts": "packages/component-scripts/gnome",
+    "paths": [
+      "usr/share/gnome-shell/extensions/saffroncore@saffroncore.local",
+      "usr/share/gdm/dconf/90-saffroncore",
+      "usr/share/saffroncore/session.py",
+      "etc/xdg/autostart/org.saffroncore.Session.desktop",
+      "etc/xdg/autostart/org.saffroncore.Welcome.desktop",
+      "etc/dconf/db/saffroncore.d/10-gnome"
     ]
   }
 }

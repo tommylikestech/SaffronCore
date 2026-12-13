@@ -112,7 +112,7 @@ def main():
                                            'but restart preparation failed. Open System Update to prepare it again. ' + result.stdout.strip())
                     atomic(STATE / 'online-sequence', meta['sequence'])
                     atomic(STATE / 'catalog-sequence', meta['catalog_sequence'])
-                    message += '\nSaffronCore is prepared. Save your work and restart to finish its desktop update.'
+                    message += '\n' + result.stdout.strip()
                 else:
                     message += '\nNo SaffronCore build was installed. Save your work and restart to use any updated kernel/services.'
                 print(message)

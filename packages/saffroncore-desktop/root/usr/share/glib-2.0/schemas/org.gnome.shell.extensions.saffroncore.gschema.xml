@@ -30,5 +30,6 @@
   <key name="lock-show-date" type="b"><default>true</default><summary>Show the date on the lock screen</summary></key>
   <key name="lock-show-greeting" type="b"><default>true</default><summary>Show a personal greeting above the password entry</summary></key>
   <key name="lock-glass-opacity" type="i"><range min="0" max="60"/><default>14</default><summary>Lock-screen clock glass opacity in percent</summary></key>
+  <key name="lock-wallpaper" type="s"><default>''</default><summary>Local PNG or JPEG wallpaper for the native lock screen; empty uses SaffronCore Orbit</summary></key>
  </schema>
 </schemalist>

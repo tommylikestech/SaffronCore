@@ -17,15 +17,15 @@ HELPER='/usr/libexec/saffroncore-offline-update'
 ONLINE='/usr/libexec/saffroncore-online-install'
 
 
-def run(arguments, privileged=False):
-    result=subprocess.run((['pkexec'] if privileged else [])+arguments,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+def run(arguments, privileged=False, timeout=None):
+    result=subprocess.run((['pkexec'] if privileged else [])+arguments,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout)
     if result.returncode==126:raise RuntimeError('Authentication was cancelled. Nothing further was scheduled.')
     if result.returncode:raise RuntimeError(result.stdout.strip() or 'The operation could not finish. View the update log.')
     return result.stdout.strip()
 
 
-def installed(name):
-    return run(['dpkg-query','-W','-f=${Version}',name])
+def installed(name, timeout=None):
+    return run(['dpkg-query','-W','-f=${Version}',name],timeout=timeout)
 
 
 def system_check(channel,token,url):
@@ -52,17 +52,14 @@ class UpdatePages:
     def __init__(self, window):
         self.window=window
         self.busy=False;self.candidate=None;self.package_count=0;self.controls=[]
+        self._status_generation=0;self._startup_pending=True
         self.settings_file=Path(GLib.get_user_config_dir())/'saffroncore-updates/settings.json'
-        try:state=json.loads(run([HELPER,'status']))
-        except Exception as error:state={'phase':'unknown','message':str(error)}
         try:saved=json.loads(self.settings_file.read_text());assert isinstance(saved,dict)
         except (OSError,ValueError,AssertionError):saved={}
         self.system=self.page('SaffronCore updates','A fresh chapter for your desktop.','saffroncore-release-update')
-        try:version=installed('saffroncore-desktop')
-        except Exception:version='Unknown'
-        self.label(self.system,'SaffronCore '+version+' is installed',style='update-version')
+        self.installed_label=self.label(self.system,'Reading installed version…',style='update-version')
         self.system_message=self.status_card(self.system,'Check when you’re ready',
-            state['message'] if state['phase'] in ('prepared','failed','complete') else 'Find the latest SaffronCore features and fixes. Your files and settings stay with you.')
+            'Find the latest SaffronCore features and fixes. Your files and settings stay with you.')
         self.system_status_title=self._status_title;self.system_status_icon=self._status_icon
         self.system_progress=self.progress(self.system)
         actions=Gtk.Box(spacing=10);self.system.append(actions)
@@ -110,8 +107,29 @@ class UpdatePages:
         self.package_more=self.button(details,'Show more packages',self.show_more_packages);self.package_more.set_visible(False)
         self._package_items=[];self._package_shown=0
         self.package_details.set_child(details);self.packages.append(self.package_details)
-        self.label(self.packages,'SaffronCore is based on Debian. These packages keep that foundation, your drivers and your apps up to date. SaffronCore releases have their own page. Flatpak apps are managed in Software.',style='dim-label')
+        self.label(self.packages,'SaffronCore is based on Debian. These packages keep that foundation, your drivers and your apps up to date. SaffronCore releases have their own page. Update Flatpak apps with flatpak update or your preferred app manager.',style='dim-label')
         self.label(self.packages,'Package holds and your configuration are respected. No packages are removed and no restart is automatic.',style='caption')
+        self.load_local_status()
+
+    def load_local_status(self):
+        """Read local metadata without blocking navigation or checking a feed."""
+        generation=self._status_generation
+        def collect():
+            try:version=installed('saffroncore-desktop',timeout=5)
+            except Exception:version='Unknown'
+            try:
+                state=json.loads(run([HELPER,'status'],timeout=5))
+                if not isinstance(state,dict):state={}
+            except Exception:state={}
+            GLib.idle_add(finish,version,state)
+        def finish(version,state):
+            self._startup_pending=False
+            self.installed_label.set_text('SaffronCore '+version+' is installed')
+            # A check, source edit or other action owns its newer status text.
+            if generation==self._status_generation and state.get('phase') in ('prepared','failed','complete'):
+                self.system_message.set_text(str(state.get('message','')))
+            return False
+        threading.Thread(target=collect,daemon=True).start()
 
     def save_login_check(self):
         try:
@@ -176,12 +194,14 @@ class UpdatePages:
         return button
 
     def invalidate(self):
+        self._status_generation+=1
         self.candidate=None;self.install_button.set_visible(False);self.cancel_button.set_visible(False)
         self.system_message.set_text('Source changed. Check for updates again.')
         self.status(False,'Ready for a new check','view-refresh-symbolic')
 
     def work(self,message,label,task,completed):
         if self.busy:return
+        self._status_generation+=1
         self.busy=True;label.set_text(message)
         packages=label is self.package_message
         progress=self.package_progress if packages else self.system_progress

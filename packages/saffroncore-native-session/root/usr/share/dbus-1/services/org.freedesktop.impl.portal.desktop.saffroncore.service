@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.saffroncore
+Exec=/usr/bin/python3 /usr/share/saffroncore/native/settings_portal.py
+SystemdService=xdg-desktop-portal-saffroncore.service

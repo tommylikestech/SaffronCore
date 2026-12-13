@@ -1,0 +1,63 @@
+#!/usr/bin/python3
+"""Start one PAM locker; return only after the compositor confirms locking."""
+import os
+import sys
+import subprocess
+import time
+
+if os.environ.get('XDG_SESSION_DESKTOP') != 'saffroncore-native':
+    sys.exit('SaffronCore native locking requires the native desktop session.')
+primary = 'saffroncore-native-lockscreen.service'
+fallback = 'saffroncore-native-lockscreen-fallback.service'
+if sys.argv[1:] not in (['--service'], ['--recovery']):
+    if len(sys.argv) != 1:
+        sys.exit('Usage: saffroncore-native-lock')
+    def active(unit):
+        return subprocess.run(['systemctl', '--user', 'is-active', '--quiet', unit],
+                              timeout=3).returncode == 0
+    unit = fallback if active(fallback) else primary
+    try:
+        result = subprocess.run(['systemctl', '--user', 'start', unit], timeout=20)
+    except subprocess.TimeoutExpired:
+        result = None
+    if result is not None and result.returncode == 0:
+        sys.exit(0)  # Type=notify: the compositor has acknowledged locking.
+    # Failed starts can still be undergoing a bounded restart/recovery. Never
+    # report success until a primary or fallback Type=notify unit is ready.
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if active(primary) or active(fallback):
+            sys.exit(0)
+        time.sleep(.25)
+    sys.exit('The lock screen could not start. See the user journal.')
+
+if sys.argv[1:] == ['--recovery']:
+    environment = os.environ.copy()
+    environment['SAFFRONCORE_LOCK_RECOVERY'] = '1'
+    os.execve('/usr/libexec/saffroncore-lockscreen',
+        ['saffroncore-lockscreen', '--config', '/dev/null', '--color', '111729',
+         '--indicator-idle-visible', '--indicator-radius', '88', '--font-size', '16',
+         '--ring-color', 'dfa97d', '--inside-color', '202941', '--text-color', 'fff4e6',
+         '--key-hl-color', 'ffce9f', '--line-color', '00000000', '--separator-color', '00000000'], environment)
+
+from gi.repository import Gio
+
+environment = os.environ.copy()
+environment.pop('SAFFRONCORE_LOCK_RECOVERY', None)
+schema = Gio.SettingsSchemaSource.get_default().lookup('org.gnome.shell.extensions.saffroncore', True)
+if schema:
+    preferences = Gio.Settings.new_full(schema, None, None)
+    for key, variable in (
+        ('lock-clock-size', 'CLOCK_SIZE'), ('lock-glass-opacity', 'OPACITY'),
+        ('lock-show-date', 'DATE'), ('lock-show-greeting', 'GREETING')):
+        value = preferences.get_value(key).unpack()
+        environment['SAFFRONCORE_LOCK_' + variable] = str(int(value))
+    environment['SAFFRONCORE_LOCK_GLASS'] = str(int(preferences.get_string('lock-clock-style') == 'glass'))
+    if schema.has_key('lock-wallpaper'):
+        environment['SAFFRONCORE_LOCK_BACKGROUND'] = preferences.get_string('lock-wallpaper')
+interface = Gio.Settings.new('org.gnome.desktop.interface')
+environment['SAFFRONCORE_LOCK_12H'] = str(int(interface.get_string('clock-format') == '12h'))
+# No user swaylock configuration is sourced; Home owns the branded presentation.
+# exec leaves no Python settings process resident and avoids forking after Pango.
+os.execve('/usr/libexec/saffroncore-lockscreen',
+          ['saffroncore-lockscreen', '--config', '/dev/null', '--color', '111729'], environment)

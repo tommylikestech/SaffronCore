@@ -2,6 +2,7 @@
 """Run real GTK control-hub navigation, search, responsive UI and settings bindings."""
 from pathlib import Path
 import sys
+import time
 assert Path('/sys/class/dmi/id/sys_vendor').read_text().strip()=='QEMU'
 sys.path.insert(0,'/usr/share/saffroncore')
 from welcome import SaffronCore
@@ -9,7 +10,12 @@ from preferences import matches
 from gi.repository import Gio,GLib,Gtk
 app=SaffronCore();app.set_application_id('org.saffroncore.Home20QA');app.register(None);app.activate()
 errors=[]
+preview_deadline=time.monotonic()+5
 def exercise():
+    # Cold live media may decode the asynchronous preview after 700 ms.
+    # Wait for the actual job with a bound instead of guessing its duration.
+    if app._preview_jobs and time.monotonic()<preview_deadline:
+        return True
     try:
         assert sum(scroll.get_child() is not None for scroll,_ in app._pages.values())==1
         def descendants(widget):
@@ -52,6 +58,6 @@ def exercise():
     except Exception as error: errors.append(error)
     finally: GLib.timeout_add(1000,lambda:(app.quit(),False)[1])
     return False
-GLib.timeout_add(700,exercise)
+GLib.timeout_add(100,exercise)
 app.run(['home-20-qa'])
 if errors:raise errors[0]

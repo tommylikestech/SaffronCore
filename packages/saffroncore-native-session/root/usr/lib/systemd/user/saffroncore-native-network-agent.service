@@ -1,0 +1,16 @@
+[Unit]
+Description=SaffronCore native network authentication
+PartOf=saffroncore-native-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.network-manager-applet
+ExecStart=/usr/bin/nm-applet --indicator
+Environment=GDK_BACKEND=wayland
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=10
+TimeoutStopSec=5
+Slice=session.slice

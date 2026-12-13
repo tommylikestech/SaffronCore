@@ -1,10 +1,52 @@
 # SaffronCore Productivity Bar · API 1
 
+## Native 2.2 Beta 1
+
+The native desktop now implements the same API below and standard MPRIS
+without GNOME Shell. Home's Ask, App Library, Control Center and Focus actions
+target `org.saffroncore.Shell` in this session. The separate 2.1 Stable desktop keeps its GNOME adapter.
+
+The native bar reuses the position, opacity, automatic hiding, artwork and off
+preferences. Media capability changes disable unavailable actions. App activity
+text is plain text and actions return only to their publishing connection. There
+are at most 16 media proxies, eight activities, two activities per connection and
+eight pending activity requests. Rendering is coalesced; media positions are not
+polled. One bounded artwork helper reuses the existing PNG/JPEG decoder and
+private eight-image runtime cache. Artwork is optional; the existing helper
+accepts approved local files or HTTPS and does not send browser credentials.
+
+Before accepting new activities, invoking actions or handling Home requests, the
+native adapter queries read-only compositor input-inhibition state. Unknown or
+unavailable state denies the request. The compositor's lock protocol and PAM
+remain the security boundary; the shell does not handle passwords or unlock.
+
+Focus shares the existing persisted deadline and banner preference with Home and
+the fallback. Its native adapter changes only its own mako quiet mode and restores
+the previous banner preference on expiry, unless an explicit user choice wins.
+The native Notifications menu reads active messages and recent history from
+mako on demand. It keeps no second database, caps displayed entries at 50 active
+and 50 historical messages, and releases its rows and subscriptions when closed.
+Each entry is bounded before Python decoding; messages above 32 KiB retain a
+compact explanation and dismissal without loading their body or actions.
+Active messages retain their app actions and Dismiss control; historical entries
+are read-only because mako's action API only addresses active notifications.
+Opening the menu and invoking actions require a fresh unlocked compositor state.
+
+The current adapter refreshes on opening, on dismissal and through its Refresh
+button. Mako 1.10 does not emit a new-message signal for this API, so the menu does
+not yet update immediately for arrivals or show a live unread counter. There is
+no idle polling. A paused/unavailable service times out rather than blocking GTK.
+The expanded bar temporarily suppresses overlapping banners without changing
+Focus, the user's banner preference or stored notifications. Normal presentation
+returns when it collapses, unless the user's quiet setting still applies.
+Animated native notification presentation remains future work. The descriptions
+below refer to the established GNOME session.
+
 The compact top bar shows the local clock, media controls, Focus, and activities from running applications. It stays visible on the desktop and hides over apps; hover at the top edge or press Super+B to reveal it. Click a media track to expand previous, pause/resume and next controls. Unsupported actions are disabled according to the player’s MPRIS capabilities. Tab navigates its controls and Escape dismisses it over an app. Home → Productivity Bar offers left/center/right positioning, automatic hiding and a full off switch. Use the three-dot button to cycle through simultaneous activities. It disappears while locked, in multitasking and in fullscreen applications. Hiding the UI does not disconnect activity publishers.
 
 Media players use the standard `org.mpris.MediaPlayer2.Player` D-Bus interface. No SaffronCore plugin is needed for a player that implements MPRIS. The bar follows title, artist and playback changes and honors the player's control capabilities. It does not download cover art or poll media players.
 
-## Notifications
+## Notifications in the GNOME fallback
 
 The **Notifications** row counts messages in the desktop notification store.
 Click it to open the native calendar and notification history. Scroll to older

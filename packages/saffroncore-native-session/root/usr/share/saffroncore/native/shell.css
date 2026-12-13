@@ -1,0 +1,35 @@
+/* Existing SaffronCore colors, Inter typography and quiet translucent surfaces. */
+window.native-surface { background: transparent; color: #f2f1ef; font-family: Inter, sans-serif; }
+.native-surface button { background: transparent; box-shadow: none; border: 0; border-radius: 10px; padding: 8px; }
+.native-surface button:hover { background: rgba(213,222,246,.13); }
+.native-surface button:focus-visible { outline: 2px solid #f0bb8c; outline-offset: -2px; }
+.native-shelf { background: rgba(24,30,51,.94); border-top: 1px solid rgba(222,229,246,.16); padding: 3px 10px; }
+.native-shelf.opaque { background: #181e33; }
+.native-shelf button { padding: 6px 9px; }
+.native-shelf .running { border-bottom: 2px solid #f0bb8c; }
+.native-shelf .active { background: rgba(213,222,246,.13); }
+.native-surface popover contents { background: #202941; color: #f2f1ef; border-radius: 18px; padding: 14px; }
+.native-surface .caption { color: #b6c1d7; font-size: 12px; }
+.native-surface .title { font-size: 24px; font-weight: 700; }
+.native-surface .library-backdrop { background: rgba(9,14,28,.64); border-radius: 0; }
+.native-surface .library-card { background: rgba(24,32,51,.98); border: 1px solid rgba(225,229,245,.16); border-radius: 26px; padding: 26px; }
+.native-surface .app-tile { padding: 14px 8px; border-radius: 18px; }
+.native-surface searchentry { background: #2c354c; color: #f2f1ef; border-radius: 14px; min-height: 40px; }
+.native-surface .orb { background: rgba(0,0,0,.90); border-radius: 22px; padding: 4px; }
+.native-surface .orb button { padding: 3px 9px; }
+.native-surface .orb-dot { min-width: 18px; min-height: 18px; font-size: 0; }
+.native-surface .native-status { padding: 0 8px; font-size: 12px; }
+.native-surface .calendar { border-radius: 14px; color: #f2f1ef; background: transparent; border-color: rgba(222,229,246,.2); }
+.native-surface .calendar > header > button { color: inherit; }
+.native-surface .calendar > grid > label.other-month { color: #a1adc5; }
+.native-surface .control-card { border-radius: 16px; background: rgba(218,226,248,.065); padding: 14px; }
+.native-surface .control-title { font-weight: 650; font-size: 14px; }
+.native-surface .error { color: #ffc3b4; font-size: 12px; }
+.native-surface .space-card { border-radius: 18px; border: 1px solid rgba(213,222,246,.15); padding: 12px; background: rgba(218,226,248,.045); }
+.native-surface .space-card.current { border-color: #f0bb8c; background: rgba(240,187,140,.07); }
+.native-surface .productivity-card { border-radius: 22px; padding: 12px; border: 1px solid rgba(225,229,245,.12); }
+.native-surface .productivity-orb { border-radius: 50%; min-width: 14px; min-height: 14px; padding: 8px; }
+.native-surface .productivity-card button { padding: 6px 9px; }
+.native-surface .notification-card { border-radius: 12px; background: rgba(218,226,248,.065); padding: 12px; }
+/* A nonempty render node keeps GTK's tiny edge surface mapped for input. */
+.native-surface button.productivity-edge, .native-surface button.productivity-edge:hover { background: rgba(0,0,0,.004); border-radius: 0; padding: 0; margin: 0; min-height: 0; min-width: 0; }

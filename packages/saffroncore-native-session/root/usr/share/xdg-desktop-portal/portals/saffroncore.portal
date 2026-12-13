@@ -1,0 +1,4 @@
+[portal]
+DBusName=org.freedesktop.impl.portal.desktop.saffroncore
+Interfaces=org.freedesktop.impl.portal.Settings;
+UseIn=SaffronCore;

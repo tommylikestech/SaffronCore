@@ -9,10 +9,17 @@ paths=['Documents/keep-this.txt','Pictures/keep-this.bin','.config/qa-editor/set
 user=['runuser','-u','pilot','--','env',f'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{account.pw_uid}/bus']
 preferences=[('org.gnome.shell','favorite-apps'),('org.gnome.desktop.background','picture-uri'),('org.gnome.desktop.interface','clock-format'),('org.gnome.desktop.interface','font-name'),('org.gnome.shell.extensions.saffroncore','show-desktop-cards')]
 def digest(data):return hashlib.sha256(data).hexdigest()
+def preference(schema,key):
+ if schema=='org.gnome.shell' and Path('/usr/share/wayland-sessions/saffroncore-native.desktop').exists():
+  legacy=subprocess.check_output(user+['dconf','read','/org/gnome/shell/favorite-apps'],text=True).strip()
+  pins=subprocess.check_output(user+['gsettings','get','org.saffroncore.desktop',key],text=True).strip()
+  assert ast.literal_eval(legacy)==ast.literal_eval(pins),(legacy,pins)
+  return legacy
+ return subprocess.check_output(user+['gsettings','get',schema,key],text=True).strip()
 def snapshot():
  shadow=next(line for line in Path('/etc/shadow').read_text().splitlines() if line.startswith('pilot:'))
  return {'files':{name:{'sha256':digest((home/name).read_bytes()),'mode':(home/name).stat().st_mode&0o777,'uid':(home/name).stat().st_uid} for name in paths},
-         'preferences':{schema+'/'+key:subprocess.check_output(user+['gsettings','get',schema,key],text=True).strip() for schema,key in preferences},
+         'preferences':{schema+'/'+key:preference(schema,key) for schema,key in preferences},
          'account':{'uid':account.pw_uid,'gid':account.pw_gid,'home':account.pw_dir,'password_record_hash':digest(shadow.encode())},
          'edited_config_hash':digest(Path('/etc/xdg/autostart/org.saffroncore.Welcome.desktop').read_bytes())}
 if sys.argv[1]=='setup':

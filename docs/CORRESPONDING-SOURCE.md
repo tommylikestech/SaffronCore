@@ -81,3 +81,16 @@ unchanged with 2.1.0. The release includes `binary-sources.json`, the exact
 package manifest, `source-coverage.json` and signed checksums. The six
 SaffronCore packages, editable artwork and build recipe correspond to
 [the original build source archive](https://github.com/tommylikestech/SaffronCore/releases/download/v2.1.0/saffroncore-2.1.0-source.tar.gz).
+
+## 2.2 Beta 1
+
+[The beta files](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1)
+include the complete SaffronCore source snapshot, its build scripts and patches,
+the 2.0.1 supplementary archive, and
+`SaffronCore-2.2.0-beta1-additional-sources.tar`. The latter contains 224 files
+for 38 additional source versions including Linux and GStreamer. Combine these
+with all four Debian source archives from [Version 1](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.0-first-release).
+Use `binary-sources.json` for the installed binary-to-source versions and
+`source-files.json` for individual file checksums in the new archive. The
+64 Debian migration packages match versions in the ISO mapping. Their original
+Debian copyright notices remain inside the individual packages.

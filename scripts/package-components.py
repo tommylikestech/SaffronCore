@@ -22,15 +22,26 @@ for name, component in components.items():
             shutil.move(str(incoming),destination)
         metadata=root/'DEBIAN'
         metadata.mkdir()
-        (metadata/'control').write_text(f'Package: {name}\nVersion: {version}\nSection: gnome\nPriority: optional\nArchitecture: all\nMaintainer: SaffronCore Project <maintainers@saffroncore.invalid>\nDepends: '+component['depends'].format(version=version)+'\nBreaks: saffroncore-desktop (<< 2.0.0)\nReplaces: saffroncore-desktop (<< 2.0.0)\nDescription: '+component['description']+'\n An independently packaged part of the SaffronCore desktop.\n')
+        section=component.get('section','x11')
+        breaks=component.get('breaks','saffroncore-desktop (<< 2.0.0)')
+        replaces=component.get('replaces','saffroncore-desktop (<< 2.0.0)')
+        (metadata/'control').write_text(f'Package: {name}\nVersion: {version}\nSection: {section}\nPriority: optional\nArchitecture: all\nMaintainer: SaffronCore Project <maintainers@saffroncore.invalid>\nDepends: '+component['depends'].format(version=version)+f'\nBreaks: {breaks}\nReplaces: {replaces}\nDescription: '+component['description']+'\n An independently packaged part of the SaffronCore desktop.\n')
+        if component.get('scripts'):
+            for script in (source/component['scripts']).iterdir():
+                assert script.name in ('preinst','postinst','prerm','postrm') and script.is_file()
+                shutil.copyfile(script,metadata/script.name)
+        conffiles=sorted('/'+p.relative_to(root).as_posix() for p in (root/'etc').rglob('*') if p.is_file()) if (root/'etc').exists() else []
+        if conffiles:(metadata/'conffiles').write_text('\n'.join(conffiles)+'\n')
         docs=root/'usr/share/doc'/name
         docs.mkdir(parents=True)
         shutil.copy(source/'LICENSE',docs/'copyright')
         for path in root.rglob('*'):
             if not path.is_symlink():
-                path.chmod(0o755 if path.is_dir() or 'usr/bin/' in path.as_posix() else 0o644)
+                executable=path.parent==metadata and path.name in ('preinst','postinst','prerm','postrm')
+                path.chmod(0o755 if path.is_dir() or 'usr/bin/' in path.as_posix() or executable else 0o644)
         subprocess.run(['dpkg-deb','--root-owner-group','--build',str(root),str(args.output/f'{name}_{version}_all.deb')],check=True)
 # Exact versions keep the desktop coherent across an offline update.
 text=control.read_text()
-text=text.replace('Depends: ', 'Depends: '+', '.join(f'{name} (= {version})' for name in components)+', ',1)
+text=text.replace('Depends: ', 'Depends: '+', '.join(f'{name} (= {version})' for name,component in components.items() if not component.get('profile_only'))+', ',1)
 control.write_text(text)
+(args.staging/'DEBIAN/conffiles').write_text(''.join('/'+p.relative_to(args.staging).as_posix()+'\n' for p in sorted((args.staging/'etc').rglob('*')) if p.is_file()))

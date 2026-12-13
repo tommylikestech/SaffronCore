@@ -1,0 +1,10 @@
+Package: saffroncore-greeter-theme
+Version: 2.2.0~beta1
+Architecture: all
+Provides: sddm-theme
+Maintainer: SaffronCore Project
+Depends: saffroncore-core, fonts-inter, sddm, qt6-wayland, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtqml-workerscript
+Suggests: weston
+Description: Original SaffronCore sign-in presentation for SDDM
+ Optional development theme using SDDM's existing authentication/session backend.
+ Installing this package does not switch the display manager or alter PAM.

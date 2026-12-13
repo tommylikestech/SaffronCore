@@ -42,3 +42,4 @@ window.saffroncore { background: #f5f6f8; color: #242a35; }
 .saffroncore.night .workspace-card { background: #2b3650; border-color: alpha(#fff,.08); }
 .saffroncore.night .subtitle, .saffroncore.night .caption, .saffroncore.night .footer, .saffroncore.night .nav-group { color: #abb5c9; }
 .saffroncore.night .eyebrow { color: #b5c2dd; }
+.saffroncore .native-device-settings .subtitle { color: inherit; opacity: 1; }

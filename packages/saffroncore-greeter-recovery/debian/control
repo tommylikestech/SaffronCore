@@ -1,0 +1,11 @@
+Package: saffroncore-greeter-recovery
+Version: 2.2.0~beta1
+Section: x11
+Priority: optional
+Architecture: amd64
+Maintainer: SaffronCore Developers
+Depends: sddm (= 0.21.0+git20250502.4fe234b-2), libc6 (>= 2.38), libgcc-s1, libstdc++6, libqt6core6t64 (>= 6.8.2), libsystemd0
+Description: Experimental SaffronCore Wayland greeter process recovery
+ Optional development-only correction for child process exit reporting.
+ Does not select a display manager, modify PAM or restart the login service.
+ The exact SDDM dependency requires review before backend upgrades.

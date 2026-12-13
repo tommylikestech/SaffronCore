@@ -32,7 +32,11 @@ verify)
     test ! -L /system-update
     test ! -L /etc/system-update
     test -z "$(dpkg --audit)"
-    systemctl is-active --quiet gdm.service
+    if [[ $(cat /etc/X11/default-display-manager) == /usr/bin/sddm ]]; then
+        systemctl is-active --quiet sddm.service
+    else
+        systemctl is-active --quiet gdm.service
+    fi
     python3 -c 'import json; s=json.load(open("/var/lib/saffroncore-offline-update/status.json")); assert s["phase"]=="complete"; print(s)'
     if "$helper" /tmp/ota >/tmp/ota-replay.log 2>&1; then exit 1; fi
     grep -q 'already been applied' /tmp/ota-replay.log

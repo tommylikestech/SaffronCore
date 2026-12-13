@@ -1,12 +1,11 @@
 # Public release review
 
-## Current release — 2.1.0 Stable
+## Current releases
 
-[2.1.0 Stable](VERSION-2.1.0.md) is the recommended release. [Verification and
-promotion details](VERIFICATION-2.1.0.md) distinguish the original media checks
-from the new update test. Leave the token blank for the signed public text feed.
-2.0.0 remains withdrawn for incomplete device settings. Older withdrawn ISO
-history is in the [firmware distribution record](FIRMWARE-DISTRIBUTION.md).
+[2.1.0 Stable](VERIFICATION-2.1.0.md) is the main release.
+[2.2 Beta 1](VERIFICATION-2.2.0-beta1.md) is a public prerelease offered only
+through Testing. Installing the beta replaces GNOME and GDM. The 2.0.0
+release remains withdrawn.
 
 ## Release acceptance
 

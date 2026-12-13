@@ -1,0 +1,14 @@
+[Unit]
+Description=SaffronCore native notifications
+PartOf=saffroncore-native-session.target
+Conflicts=mako.service
+Before=mako.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/mako --config /usr/share/saffroncore/native/mako.conf
+ExecStartPost=/usr/bin/python3 /usr/share/saffroncore/native/notification_ready.py
+ExecReload=/usr/bin/makoctl reload
+TimeoutStartSec=8
+TimeoutStopSec=5
+Slice=session.slice

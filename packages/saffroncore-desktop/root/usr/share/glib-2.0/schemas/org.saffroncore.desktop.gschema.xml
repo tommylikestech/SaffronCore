@@ -1,0 +1,9 @@
+<schemalist>
+ <schema id="org.saffroncore.desktop" path="/org/saffroncore/desktop/">
+  <key name="favorite-apps" type="as">
+   <default>['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop', 'firefox-esr.desktop', 'org.saffroncore.Notes.desktop']</default>
+   <summary>Pinned applications in the native Shelf</summary>
+  </key>
+  <key name="favorites-migrated" type="b"><default>false</default><summary>Native pins have been initialized without modifying the GNOME session</summary></key>
+ </schema>
+</schemalist>

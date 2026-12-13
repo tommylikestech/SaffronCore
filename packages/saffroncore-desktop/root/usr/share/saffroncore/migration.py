@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 from gi.repository import Gio, GLib
+from desktop_settings import pinned_settings
 
 
 def move_data():
@@ -37,11 +38,14 @@ def migrate():
     marker = Path(GLib.get_user_state_dir()) / 'saffroncore/name-migrated.json'
     if marker.exists():
         return
-    shell = Gio.Settings.new('org.gnome.shell')
+    schema = Gio.SettingsSchemaSource.get_default().lookup('org.gnome.shell', True)
     old_uuid, new_uuid = 'saffron@saffron.local', 'saffroncore@saffroncore.local'
-    for key in ('enabled-extensions', 'disabled-extensions'):
-        shell.set_strv(key, list(dict.fromkeys(new_uuid if item == old_uuid else item for item in shell.get_strv(key))))
-    shell.set_strv('favorite-apps', [item.replace('org.saffron.', 'org.saffroncore.') for item in shell.get_strv('favorite-apps')])
+    if schema:
+        shell = Gio.Settings.new_full(schema, None, None)
+        for key in ('enabled-extensions', 'disabled-extensions'):
+            shell.set_strv(key, list(dict.fromkeys(new_uuid if item == old_uuid else item for item in shell.get_strv(key))))
+    pins = pinned_settings()
+    pins.set_strv('favorite-apps', [item.replace('org.saffron.', 'org.saffroncore.') for item in pins.get_strv('favorite-apps')])
     interface = Gio.Settings.new('org.gnome.desktop.interface')
     if interface.get_string('icon-theme') == 'Saffron':
         interface.set_string('icon-theme', 'SaffronCore')

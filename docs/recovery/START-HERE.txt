@@ -1,34 +1,40 @@
-SAFFRONCORE 2.1.0 (STABLE) — IN-PLACE UPDATE
+SAFFRONCORE 2.2.0~beta1 (BETA 1) — IN-PLACE UPDATE
 
 Use at your own risk; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
 data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
 OTA updates may not work on every setup; USB/local updates are recommended.
 
-The original 2.1.0 Testing build has been promoted unchanged to Stable.
-About and the installed package's original guide can still say Testing.
-Choose Stable under Channel & update source to stay on the main release.
-If you already run 2.1.0, there is nothing to reinstall. Restoring your
-full backup is the way to return to a previous version.
+This is 2.2 Beta 1 for the opt-in Testing channel. Stable is 2.1.0.
+Keep a full backup before testing. Changing channels cannot undo an upgrade.
+Restore your full backup or VM snapshot to return to an earlier installation.
 
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the SaffronCore 2.1.0 desktop integration, core, shell, Home and
+needed. It includes the SaffronCore 2.2.0~beta1 desktop integration, core, shell, Home and
 Notes packages, plus Fastfetch and its required library for offline installation.
+IMPORTANT FOR 2.1 USERS: Installing this beta replaces GNOME and GDM with
+the native SaffronCore desktop and SDDM at restart. Back up first. The package
+includes the required Debian libraries for a standard 2.1 installation.
+If the removal plan would affect other software, preparation stops. Cancel
+before restarting to keep your desktop. After installation, switching to
+Stable does not restore GNOME. Use your pre-upgrade backup for rollback.
 You do not need to install component packages individually.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_2.1.0_all.deb in the laptop's Downloads folder.
-2. Open Terminal and install it:
+1. Extract the entire USB archive. Run bash INSTALL-USB.sh in that folder.
+   Alternatively, copy the included saffroncore-recovery-update_2.2.0~beta1_all.deb
+   to Downloads and follow step 2. If you downloaded the standalone .deb from
+   GitHub, rename the version segment from 2.2.0-beta1 to 2.2.0~beta1 first.
+2. For the manual method only, open Terminal and install the package.
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.1.0_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.2.0~beta1_all.deb
 
 3. Open "SaffronCore Updates" and choose Check for updates.
    On 2.0 and later this opens Home → SaffronCore updates; older desktops use a
-   standalone update window until Home has been upgraded. Internal Alpha 1
-   also uses that standalone window until this update completes.
+   standalone update window until Home has been upgraded.
    Choose Prepare update for the newer local payload and authenticate. An
    online check may fail without internet; the local payload still works.
 4. Save your work, connect the charger, then choose Restart & install.
@@ -47,8 +53,10 @@ See update log:            sudo saffroncore-system-update --log
 
 The update repairs SaffronCore desktop files, including missing configuration,
 and preserves existing configuration edits and personal settings. This kit
-expects an installed x86-64 SaffronCore or legacy Saffron 1.0/1.1, Debian 13 and GNOME 48 with its
-existing Debian dependencies. It is not a replacement for the whole OS.
+expects an installed x86-64 SaffronCore on Debian 13 with its existing Debian
+dependencies. This beta replaces the GNOME desktop with the SaffronCore
+Wayland session and selects SDDM. It keeps shared libraries, Keyring,
+hardware services and independent desktop applications.
 Usernames, account passwords, existing EFI directories, firmware boot labels
 and other operating systems' entries are preserved. An old firmware label
 can therefore still show the former name; it remains the working boot route.
@@ -84,9 +92,12 @@ installation is not an atomic filesystem rollback.
 
 OTA UPDATES — NO REINSTALL
 
-Open SaffronCore Updates, select Stable under Channel & update source,
+Open SaffronCore Updates, select Testing under Channel & update source,
 leave the token empty, and Check for updates. Download & prepare appears only
 if a newer release exists. Save work and choose Restart & install when ready.
+After updating from 2.1, your current desktop remains available. To try the
+native session, follow the separate Beta migration guide after reboot. It needs
+Debian package access. Never remove your login manager to select a session.
 The app reads signed releases.txt over HTTPS; it never uses GitHub's API.
 Testing is never promoted to Stable automatically. Private mirror tokens
 stay in memory. Ordinary hosting bandwidth/rate limits still apply.
@@ -97,7 +108,7 @@ only when upgrades are available. Holds and local configuration edits are
 preserved, removals are refused, and no automatic restart is scheduled.
 Some package changes may need a later manual restart.
 
-On the older updater, Online updates → Stable → Update SaffronCore & Debian
+On the older updater, Online updates → Testing → Update SaffronCore & Debian
 packages installs this release. That older combined action also updates
 Debian. Restart to finish, then use the separate update pages in Home.
 
@@ -108,7 +119,7 @@ Widgets, Productivity Bar, Ask & search, device and session settings. Super+K fi
 settings and explicitly requested web searches in your browser. Click a playing track
 in the Productivity Bar to expand playback controls.
 
-The product and all six packages use 2.1.0. Later patches increment the final
+The product and all bundled SaffronCore packages use 2.2.0~beta1. Later patches increment the final
 number. Historical version numbers are retained for upgrade compatibility.
 
 Opening a .deb in Files starts SaffronCore Package Installer. Review the
@@ -116,7 +127,7 @@ package, choose Install, and authenticate. Only install trusted packages.
 Home → Appearance → Typography lets you choose your fonts. Home → Security
 shows the firewall, Secure Boot, AppArmor and disk-encryption status.
 
-2.1 PASSWORDS AND DESKTOP CONTROLS
+PASSWORDS AND DESKTOP CONTROLS
 
 Home > Notifications & lock > Accounts & sign-in offers Change my password
 and Add standard account. Both require matching passwords of 4-256 characters.

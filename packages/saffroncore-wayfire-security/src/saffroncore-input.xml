@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<wayfire><plugin name="saffroncore-input">
+  <_short>SaffronCore input preferences</_short><category>Utility</category>
+  <option name="touchpad_hand" type="string"><default>mouse</default></option>
+  <option name="touchpad_events" type="string"><default>enabled</default></option>
+  <option name="tap_drag" type="bool"><default>true</default></option>
+  <option name="touchpad_middle" type="bool"><default>false</default></option>
+  <option name="tap_map" type="string"><default>default</default></option>
+</plugin></wayfire>
