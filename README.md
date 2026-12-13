@@ -15,6 +15,10 @@ Make a full restorable backup before opting in. Changing channels cannot undo
 the migration. [Upgrade and test results](docs/VERIFICATION-2.2.0-beta1.md)
 · [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.1)
 
+In a [matched VM test](docs/BENCHMARKS-2.2.0-beta1.md), 2.2 Beta 1 used
+**29.6% less RAM at idle** than 2.1.0. Home and Files reopened at about the
+same speed. The App Library took longer to appear.
+
 2.1 brings a compact Productivity Bar that expands on hover, optional media artwork
 and new clock, greeting and lock-screen controls. New accounts require a password
 of at least four characters. Longer unique passphrases give better protection.
@@ -37,6 +41,21 @@ A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs.
 ![SaffronCore 2.0.1 desktop with the compact Productivity Bar](docs/screenshots/2.0.1-desktop.png)
 
 Shown: **2.0.1 live desktop**. [View the screenshot gallery](docs/SCREENSHOTS.md) for Home, both update pages, the control center, Spaces, the app library and authentication.
+
+## 2.1 Stable and 2.2 Beta 1 performance
+
+| Measurement | 2.1.0 Stable | 2.2 Beta 1 |
+| --- | ---: | ---: |
+| Idle RAM after sign-in | 1,207 MiB | 850 MiB |
+| Idle RAM after opening and closing apps | 1,318.5 MiB | 976.3 MiB |
+| Home, repeat launch | 967 ms | 987 ms |
+| Files, quick reopen | 261 ms | 260 ms |
+| App Library, repeat opening | 91 ms | 264 ms |
+
+These medians came from two copies of the same installation with 4 virtual
+CPUs and 6 GiB of RAM each. One received the 2.2 update. Timing measures
+when the window or icons appeared. Physical hardware results can differ.
+[See first launches, individual samples and test methods](docs/BENCHMARKS-2.2.0-beta1.md).
 
 ## Minimum specs — 2.1.0
 
