@@ -6,18 +6,17 @@ Shelf, Spaces, App Library, Notes and signed system updater. Debian provides the
 package and hardware foundation; SaffronCore develops the desktop experience.
 APT and native .deb applications remain part of the operating system.
 
-> **Urgent: use 2.0.1 instead of 2.0.0.** This maintenance release fixes incomplete access to essential device settings and other usability gaps. Already on 2.0.0? Update in place; no reinstall is needed.
+**[Download SaffronCore 2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)** · [Update guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md)
 
-**[Download 2.0.1 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.0.1)** · [Release notes and in-place update instructions](docs/VERSION-2.0.1.md) · [Verification](docs/VERIFICATION-2.0.1.md).
+2.1 brings a compact Productivity Bar that expands on hover, optional media artwork
+and new clock, greeting and lock-screen controls. New accounts require a password
+of at least four characters. Longer unique passphrases give better protection.
 
-**Opt-in [2.1.0 Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0-testing)** adds the hover-expand orb, media artwork, lock-screen customization and required passwords with a four-character minimum. Select **Testing** in Home's SaffronCore update page to try it. [Testing guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md). Stable remains 2.0.1; switching channels back does not downgrade an installed 2.1.
-
-**In development: SaffronCore 2.2.** We are developing the existing SaffronCore
-shell into an independent Wayland desktop environment using an established
-compositor. The native session is an optional development prototype; the GNOME
-session remains available as a fallback. This work is not a public ISO or OTA
-release, and does not change **2.0.1 Stable** or **2.1.0 Testing**. The published
-versions described below use the existing GNOME-based SaffronCore desktop.
+Already using 2.1.0 Testing? You have the same build. In **Home → SaffronCore
+updates → Channel & update source**, choose **Stable** to stay on the main
+release. The original image and About page retain the Testing build label.
+Your saved channel controls future updates. The withdrawn 2.0.0 release should
+be skipped because of incomplete access to device settings.
 
 SaffronCore 2 brings a redesigned Home and control center, branded password
 prompts, integrated Spaces and app-library gestures, and separately maintained
@@ -32,7 +31,7 @@ A complete desktop built on Debian 13 and GNOME 48 for 64-bit Intel and AMD PCs.
 
 Shown: **2.0.1 live desktop**. [View the screenshot gallery](docs/SCREENSHOTS.md) for Home, both update pages, the control center, Spaces, the app library and authentication.
 
-## Minimum specs — 2.0.1
+## Minimum specs — 2.1.0
 
 | Component | Requirement |
 | --- | --- |
@@ -45,13 +44,13 @@ RAM and storage are the current installer thresholds, not a measured minimum
 for smooth everyday performance. The installer measures these in GiB.
 Reference VM testing used **4 virtual CPU cores and 6 GiB RAM**; physical
 hardware compatibility still needs testing. OTA and USB/local updates do not
-require a bootable installation USB. See [verification](docs/VERIFICATION-2.0.1.md).
+require a bootable installation USB. See [verification](docs/VERIFICATION-2.1.0.md).
 
 ## Install or update
 
-- **Existing SaffronCore:** [update over the air or with the complete USB bundle](docs/VERSION-2.0.1.md). Stable offers 2.0.1; opt-in Testing offers [2.1.0](docs/VERSION-2.1.0.md). Home has separate SaffronCore and Apps & system update pages. Your account and personal files stay in place.
-- **USB/local fallback — recommended:** download `SaffronCore-2.0.1-USB.zip`, extract every file and run `bash INSTALL-USB.sh`. Open SaffronCore Updates → Check for updates → Prepare update → Restart & install. In 2.0 this opens the update page inside Home. No ISO boot is needed. This also migrates older Saffron-branded installations. [Full instructions](docs/recovery/START-HERE.txt).
-- **Fresh installation:** download `saffroncore-2.0.1-amd64.iso` and verify `ISO-SHA256SUMS` from the [2.0.1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.0.1). [USB installation and boot instructions](docs/VERSION-2.0.1.md#fresh-installation-and-hardware). Live login: `saffroncore` / `live`. Existing users do not need to reinstall.
+- **Already running SaffronCore** — Back up your files. In Home → SaffronCore updates, choose Stable and check for updates. Prepare the offered update, save your work, then choose Restart & install.
+- **USB fallback** — Extract all of `SaffronCore-2.1.0-USB-Update.zip` and run `bash INSTALL-USB.sh`. Follow [the supplied instructions](docs/recovery/START-HERE.txt). No ISO boot is required.
+- **Fresh installation** — Verify `saffroncore-2.1.0-amd64.iso` using the signed checksums on the [release page](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0). The temporary live login is `saffroncore` / `live`. Review the partition plan before installing. [Boot policy](docs/BOOT-POLICY.md).
 - **Password rejected:** [local account recovery](docs/recovery/LOGIN-RECOVERY.txt). Updates never silently reset passwords.
 
 The generic x86-64 system supports Intel and AMD; 32-bit PCs are unsupported. [Name-migration compatibility](docs/NAME-MIGRATION.md) preserves old data and boot paths. Updates read an ordinary signed HTTPS text file and download ordinary files, with no GitHub API. Testing remains separate from Stable. [Hosting details](docs/PRIVATE-OTA.md).
@@ -90,11 +89,11 @@ Home → SaffronCore updates → USB update & recovery offers an explicit **Rest
 
 ## Build and verify
 
-Source for this release is tag `v2.0.1`. Set `VERSION` and `CHANNEL`, run `python3 scripts/sync-version.py`, and keep all component versions aligned. To build the five desktop packages and complete updater without creating an ISO:
+Source for this release is tag `v2.1.0`. Set `VERSION` and `CHANNEL`, run `python3 scripts/sync-version.py`, and keep all component versions aligned. To build the five desktop packages and complete updater without creating an ISO:
 
 ```sh
-sudo bash scripts/package.sh out/2.0.1/saffroncore-desktop_2.0.1_all.deb
-sudo python3 scripts/package-recovery.py out/2.0.1/saffroncore-desktop_2.0.1_all.deb out/2.0.1/saffroncore-recovery-update_2.0.1_all.deb
+sudo bash scripts/package.sh out/2.1.0/saffroncore-desktop_2.1.0_all.deb
+sudo python3 scripts/package-recovery.py out/2.1.0/saffroncore-desktop_2.1.0_all.deb out/2.1.0/saffroncore-recovery-update_2.1.0_all.deb
 ```
 
 Build as root on a Linux filesystem with Debian live-build, debootstrap/Trixie support, the Debian archive keyring, squashfs-tools, xorriso, isolinux, syslinux-common, grub-pc-bin, grub-efi-amd64-bin, mtools, dosfstools, rsync, librsvg2-bin, x11-apps (xcursorgen) and Python 3 installed.
@@ -103,13 +102,13 @@ Build as root on a Linux filesystem with Debian live-build, debootstrap/Trixie s
 sudo bash scripts/build.sh
 ```
 
-New recipe outputs are under `out/2.0.1/`: ISO, six Debian packages, SHA256SUMS, package manifest and build log. Set `SAFFRONCORE_BUILD_DIR` to a dedicated Linux directory and `SAFFRONCORE_OUTPUT_DIR` to change destinations. A reused live-build tree must be cleaned before rebuilding changed inputs. Debian's signed archives provide the base; this is a repeatable recipe, not a byte-identical reproducibility claim.
+New recipe outputs are under `out/2.1.0/`: ISO, six Debian packages, SHA256SUMS, package manifest and build log. Set `SAFFRONCORE_BUILD_DIR` to a dedicated Linux directory and `SAFFRONCORE_OUTPUT_DIR` to change destinations. A reused live-build tree must be cleaned before rebuilding changed inputs. Debian's signed archives provide the base; this is a repeatable recipe, not a byte-identical reproducibility claim.
 
 The recovery package contains the desktop integration plus Core, Shell, Home and Notes. [Package ownership and dependencies](docs/PACKAGES.md). `scripts/package-update-site.py` assembles `releases.txt` and every referenced package into a portable static hosting ZIP, checking the signature and hashes first. No server has to call GitHub on the client's behalf. OTA feeds are signed with an external Ed25519 private key; only the public key ships in the repository and OS. No credentials belong in source, images or update packages. See [update setup](docs/PRIVATE-OTA.md) and [signature-build verification](docs/VERIFICATION-SIGNATURE.md).
 
-For a package-only maintenance image, `scripts/refresh-live-image.py ORIGINAL.iso DESKTOP.deb UPDATER.deb OUTPUT.iso --workdir EMPTY-LINUX-DIRECTORY` refreshes the trusted existing ISO and replays its hybrid boot layout. It also installs the updater's verified bundled dependencies (Fastfetch and its library in 2.0.1). Use the full live-build recipe above for other Debian base, kernel or package-list changes. Both routes need fresh boot verification; the maintenance script retains its work directory for inspection.
+For a package-only maintenance image, `scripts/refresh-live-image.py ORIGINAL.iso DESKTOP.deb UPDATER.deb OUTPUT.iso --workdir EMPTY-LINUX-DIRECTORY` refreshes the trusted existing ISO and replays its hybrid boot layout. It also installs the updater's verified bundled dependencies (Fastfetch and its library in 2.1.0). Use the full live-build recipe above for other Debian base, kernel or package-list changes. Both routes need fresh boot verification; the maintenance script retains its work directory for inspection.
 
-See the [2.0.1 verification report](docs/VERIFICATION-2.0.1.md) for this release’s interaction, installation and OTA checks; earlier performance measurements remain in the [1.4.0 record](docs/VERIFICATION-1.4.0.md). The [Version 1 record](docs/VERIFICATION-SIGNATURE.md) remains available as history. Hardware-specific Wi-Fi, suspend, fingerprint and battery behavior require laptop testing.
+See the [2.1.0 verification report](docs/VERIFICATION-2.1.0.md) for this release’s interaction, installation and OTA checks; earlier performance measurements remain in the [1.4.0 record](docs/VERIFICATION-1.4.0.md). The [Version 1 record](docs/VERIFICATION-SIGNATURE.md) remains available as history. Hardware-specific Wi-Fi, suspend, fingerprint and battery behavior require laptop testing.
 
 Original SaffronCore code and artwork are GPL-3.0-or-later. Debian packages retain their respective licenses. See [LICENSE](LICENSE), [artwork review](docs/ARTWORK-AND-ICONS.md) and [third-party notes](docs/THIRD-PARTY.md). SaffronCore is independent of Debian, GNOME, Acer, Huawei and Apple.
 

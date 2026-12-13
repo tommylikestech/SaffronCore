@@ -13,6 +13,8 @@ from online import FIELDS, package_url, verify_catalog
 
 
 def main():
+    if '~alpha' in (Path(__file__).resolve().parents[1] / 'VERSION').read_text():
+        raise SystemExit('Internal alpha: public feed signing is disabled in this isolated tree.')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('package', type=Path, nargs='?')
     parser.add_argument('output', type=Path)

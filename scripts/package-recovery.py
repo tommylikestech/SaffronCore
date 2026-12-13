@@ -18,7 +18,7 @@ args = parser.parse_args()
 source = Path(__file__).resolve().parent.parent
 def field(name):
     return subprocess.check_output(['dpkg-deb', '-f', str(args.desktop), name], text=True).strip()
-if field('Package') != 'saffroncore-desktop' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', field('Version')) or field('Architecture') != 'all':
+if field('Package') != 'saffroncore-desktop' or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:~alpha[1-9][0-9]*)?', field('Version')) or field('Architecture') != 'all':
     parser.error('Expected a SaffronCore desktop MAJOR.MINOR.PATCH all-architecture package')
 with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     root = Path(temp)

@@ -1,27 +1,34 @@
-SAFFRONCORE 2.0.1 (STABLE) — IN-PLACE UPDATE
+SAFFRONCORE 2.1.0 (STABLE) — IN-PLACE UPDATE
 
 Use at your own risk; no warranty. Back up first.
 To the extent permitted by law, the authors are not responsible for
 data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
 OTA updates may not work on every setup; USB/local updates are recommended.
 
+The original 2.1.0 Testing build has been promoted unchanged to Stable.
+About and the installed package's original guide can still say Testing.
+Choose Stable under Channel & update source to stay on the main release.
+If you already run 2.1.0, there is nothing to reinstall. Restoring your
+full backup is the way to return to a previous version.
+
 This is a normal Debian package, not an ISO. Copy it onto any ordinary USB
 stick or directly onto the SaffronCore laptop. No bootable USB or BIOS change is
-needed. It includes the SaffronCore 2.0.1 desktop integration, core, shell, Home and
+needed. It includes the SaffronCore 2.1.0 desktop integration, core, shell, Home and
 Notes packages, plus Fastfetch and its required library for offline installation.
 You do not need to install component packages individually.
 It also migrates the earlier Saffron-branded installation to SaffronCore.
 Use this USB/local package once for the name change; the old online client
 cannot install the newly named packages. Future updates use the new text feed.
 
-1. Put saffroncore-recovery-update_2.0.1_all.deb in the laptop's Downloads folder.
+1. Put saffroncore-recovery-update_2.1.0_all.deb in the laptop's Downloads folder.
 2. Open Terminal and install it:
 
-   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.0.1_all.deb
+   sudo dpkg -i ~/Downloads/saffroncore-recovery-update_2.1.0_all.deb
 
 3. Open "SaffronCore Updates" and choose Check for updates.
-   On 2.0 this opens Home → SaffronCore updates; older desktops use a
-   standalone update window until Home has been upgraded.
+   On 2.0 and later this opens Home → SaffronCore updates; older desktops use a
+   standalone update window until Home has been upgraded. Internal Alpha 1
+   also uses that standalone window until this update completes.
    Choose Prepare update for the newer local payload and authenticate. An
    online check may fail without internet; the local payload still works.
 4. Save your work, connect the charger, then choose Restart & install.
@@ -90,7 +97,7 @@ only when upgrades are available. Holds and local configuration edits are
 preserved, removals are refused, and no automatic restart is scheduled.
 Some package changes may need a later manual restart.
 
-On the older updater, Online updates → Testing → Update SaffronCore & Debian
+On the older updater, Online updates → Stable → Update SaffronCore & Debian
 packages installs this release. That older combined action also updates
 Debian. Restart to finish, then use the separate update pages in Home.
 
@@ -101,10 +108,28 @@ Widgets, Productivity Bar, Ask & search, device and session settings. Super+K fi
 settings and explicitly requested web searches in your browser. Click a playing track
 in the Productivity Bar to expand playback controls.
 
-The product and all six packages use 2.0.1. Later patches increment the final
+The product and all six packages use 2.1.0. Later patches increment the final
 number. Historical version numbers are retained for upgrade compatibility.
 
 Opening a .deb in Files starts SaffronCore Package Installer. Review the
 package, choose Install, and authenticate. Only install trusted packages.
 Home → Appearance → Typography lets you choose your fonts. Home → Security
 shows the firewall, Secure Boot, AppArmor and disk-encryption status.
+
+2.1 PASSWORDS AND DESKTOP CONTROLS
+
+Home > Notifications & lock > Accounts & sign-in offers Change my password
+and Add standard account. Both require matching passwords of 4-256 characters.
+Empty and shorter passwords are rejected; administrator approval remains
+required for new accounts. Longer unique passphrases provide better protection.
+
+The password-free creation option from the private alpha has been removed.
+Existing accounts and credentials are preserved. If you created a password-free
+account in Alpha 1, use Change my password to choose one; the updater does not
+invent a password or silently lock you out. Existing keyrings are retained and
+may still request their previous password.
+
+The Productivity Bar rests as a compact orb, expands on hover or Super+B, and
+can show supported media artwork. Surface opacity and artwork are configurable.
+Lock-screen controls include Glass/Minimal, clock size, date and greeting.
+Native authentication, reduced motion and explicit desktop preferences remain.

@@ -1,4 +1,28 @@
-# SaffronCore 2.1.0 Testing verification
+# SaffronCore 2.1.0 Stable verification
+
+## December 13, 2026 promotion
+
+The existing six packages and ISO were promoted without rebuilding them. The
+original Ed25519 manifest and publication receipt verified. All 52 original
+GitHub asset digests and sizes matched the local files. The Stable USB guide
+was refreshed around the same updater. The original installer and About
+screen retain the build label Testing. The update preference is separate.
+
+A fresh disposable copy of an installed 2.0.1 machine downloaded 2.1.0 from
+a locally hosted signed Stable feed, prepared, cancelled, prepared again
+and performed a real offline restart. The saved user password opened the
+desktop. Five personal files including Notes and Tasks matched byte for byte,
+as did ownership, modes, account credentials, favorites, wallpaper, font,
+widget preference and edited configuration. The boot menu, EFI files and
+persistent boot variables matched. Secure Boot and integrity lockdown stayed
+enabled. Package checks, the running desktop and rejection of a replay passed.
+The first automated login timed out at the password prompt during startup.
+Entering the existing password when the prompt was ready succeeded.
+
+The following dated report covers the unchanged installation image, original
+Testing release and earlier workflow checks. Its channel labels are historical.
+
+## SaffronCore 2.1.0 Testing verification
 
 Current checks: 3 December 2026 local time (4 December UTC), disposable
 QEMU/KVM guests on an AMD host, four virtual CPU cores and 6 GiB RAM.

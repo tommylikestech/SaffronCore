@@ -23,5 +23,12 @@
   <key name="menu-effects" type="b"><default>true</default><summary>Use SaffronCore glass surfaces in quick settings and the calendar</summary></key>
   <key name="search-files" type="b"><default>true</default><summary>Search visible filenames in home folders</summary></key>
   <key name="search-web" type="b"><default>true</default><summary>Allow explicitly submitted browser web searches</summary></key>
+  <key name="productivity-opacity" type="i"><range min="0" max="100"/><default>90</default><summary>Orb and expanded surface opacity, in percent</summary></key>
+  <key name="productivity-artwork" type="b"><default>true</default><summary>Show cover artwork supplied by the media player</summary></key>
+  <key name="lock-clock-style" type="s"><choices><choice value="glass"/><choice value="minimal"/></choices><default>'glass'</default><summary>Lock-screen clock style</summary></key>
+  <key name="lock-clock-size" type="i"><range min="40" max="64"/><default>52</default><summary>Lock-screen clock size in points</summary></key>
+  <key name="lock-show-date" type="b"><default>true</default><summary>Show the date on the lock screen</summary></key>
+  <key name="lock-show-greeting" type="b"><default>true</default><summary>Show a personal greeting above the password entry</summary></key>
+  <key name="lock-glass-opacity" type="i"><range min="0" max="60"/><default>14</default><summary>Lock-screen clock glass opacity in percent</summary></key>
  </schema>
 </schemalist>

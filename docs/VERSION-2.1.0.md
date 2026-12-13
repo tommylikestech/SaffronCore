@@ -1,6 +1,9 @@
-# SaffronCore 2.1.0 Testing
+# SaffronCore 2.1.0 Stable
 
-2.1 is an opt-in Testing release. Stable remains 2.0.1.
+2.1.0 is the main release. The signed 2.1.0 packages and ISO are identical to
+the previously tested build. The installer and About may still say Testing.
+Users who opted into Testing should select **Stable** for future stable updates.
+No reinstall or second 2.1 update is needed.
 
 The Productivity Bar rests as a compact orb and expands on hover or Super+B.
 Opacity and media artwork are configurable. Lock-screen controls include Glass
@@ -20,7 +23,7 @@ Login keyrings retain their saved secrets and may ask for their old password.
 ## Update an existing installation
 
 Back up your files, then open Home > SaffronCore updates. Under Channel & update
-source, select **Testing**, leave the token empty, and choose **Check for updates**.
+source, select **Stable**, leave the token empty, and choose **Check for updates**.
 Choose **Download & prepare** only when the newer release is offered. Save your
 work, then explicitly choose **Restart & install**. Preparing can be cancelled.
 The updater reads a signed ordinary HTTPS text file; it does not use GitHub's API.

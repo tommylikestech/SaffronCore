@@ -14,7 +14,7 @@
   },
   "saffroncore-shell": {
     "description": "SaffronCore workspace, control center, app library and Ask",
-    "depends": "saffroncore-core (= {version}), gnome-shell (>= 48), gnome-shell (<< 49), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1",
+    "depends": "saffroncore-core (= {version}), gnome-shell (>= 48), gnome-shell (<< 49), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0",
     "paths": [
       "usr/share/gnome-shell/extensions/saffroncore@saffroncore.local",
       "usr/share/glib-2.0/schemas/org.gnome.shell.extensions.saffroncore.gschema.xml",
@@ -25,7 +25,8 @@
       "usr/bin/saffroncore-compass",
       "usr/bin/ask-saffroncore",
       "usr/share/applications/org.saffroncore.Compass.desktop",
-      "usr/share/applications/org.saffroncore.Ask.desktop"
+      "usr/share/applications/org.saffroncore.Ask.desktop",
+      "usr/share/saffroncore/media_artwork.py"
     ]
   },
   "saffroncore-home": {
@@ -40,7 +41,8 @@
       "usr/share/saffroncore/security_status.py",
       "usr/bin/saffroncore-welcome",
       "usr/share/applications/org.saffroncore.Welcome.desktop",
-      "usr/share/saffroncore/home-capabilities.json"
+      "usr/share/saffroncore/home-capabilities.json",
+      "usr/share/saffroncore/accounts.py"
     ]
   },
   "saffroncore-notes": {

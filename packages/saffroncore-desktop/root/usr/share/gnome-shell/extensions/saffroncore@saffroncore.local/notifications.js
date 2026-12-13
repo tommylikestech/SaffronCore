@@ -65,8 +65,8 @@ export class NotificationMotion {
         banner.set_style(`width: ${width}px;`);
         bin.set_pivot_point(pivot, 0);
         this._anchorY = 6 * scale;
-        this._collapsedX = Math.min(1, (Math.min(330, monitor.width / scale - 48) + 22) / width);
-        this._collapsedY = Math.min(0.6, 38 * scale / Math.max(64 * scale, banner.get_preferred_height(width * scale)[1]));
+        this._collapsedX = Math.min(1, 28 / width);
+        this._collapsedY = Math.min(0.6, 28 * scale / Math.max(64 * scale, banner.get_preferred_height(width * scale)[1]));
         this._bar.setNotificationActive(true);
     }
 

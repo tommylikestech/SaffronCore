@@ -1,20 +1,12 @@
 # Public release review
 
-## Current release: 2.0.1 Stable
+## Current release — 2.1.0 Stable
 
-**Urgent: do not install or upgrade to 2.0.0.** Its Settings integration was
-incomplete. Use 2.0.1; an existing 2.0.0 installation can update in place.
-The signed catalog retains 2.0.0 as withdrawn history and selects 2.0.1.
-
-Stable offers 2.0.1. The opt-in Testing channel offers 2.1.0; see the
-[2.1 Testing guide](VERSION-2.1.0.md) and its [verification record](VERIFICATION-2.1.0.md).
-Use [the 2.0.1 update guide](VERSION-2.0.1.md) for the separate System and
-Package update controls and the USB fallback. No token or GitHub API is
-needed for the public text feed. The [2.0.1 verification record](VERIFICATION-2.0.1.md)
-covers the final image, package/source checks and installation/update tests.
-Earlier ISO downloads were withdrawn following the documented
-[firmware distribution issue](FIRMWARE-DISTRIBUTION.md); their source archives
-remain available.
+[2.1.0 Stable](VERSION-2.1.0.md) is the recommended release. [Verification and
+promotion details](VERIFICATION-2.1.0.md) distinguish the original media checks
+from the new update test. Leave the token blank for the signed public text feed.
+2.0.0 remains withdrawn for incomplete device settings. Older withdrawn ISO
+history is in the [firmware distribution record](FIRMWARE-DISTRIBUTION.md).
 
 ## Release acceptance
 
