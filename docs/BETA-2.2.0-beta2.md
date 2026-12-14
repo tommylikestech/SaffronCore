@@ -45,6 +45,14 @@ cannot undo the migration. Use a full pre-upgrade backup for rollback.
   mirror URLs are ignored by Home and the sign-in notifier. Signed catalog and
   package checks remain in force. Debian package maintenance stays separate.
 
+## Install an app from Files
+
+The [Home installer update](BETA-2.2.0-beta2-installers.md) is a separate
+local package for the original Beta 2 ISO and USB build. Double-click a
+downloaded `.deb` or `.apk` to start the appropriate installer. Check the
+package identity and confirm before installing. A saved personal file
+association takes priority over the desktop default.
+
 ## Android apps are experimental
 
 The APK handler is included by default. Android stays off until an administrator

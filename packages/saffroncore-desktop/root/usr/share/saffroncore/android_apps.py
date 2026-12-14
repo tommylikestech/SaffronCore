@@ -4,13 +4,13 @@ import fcntl
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zipfile
 
 import gi
 gi.require_version('Gtk', '4.0')
@@ -63,97 +63,158 @@ def session():
     raise RuntimeError('Android did not become ready. Stop the session and check graphics support before trying again.')
 
 
-def install(path):
+def stage_apk(path, destination):
+    """Keep a private snapshot, so the reviewed file is the one handed to Android."""
     if path.suffix.lower() != '.apk' or not stat.S_ISREG(path.lstat().st_mode):
         raise RuntimeError('Choose a local, regular .apk file.')
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as src:
+        info = os.fstat(src.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 1024**3:
+            raise RuntimeError('Choose a nonempty, standalone APK up to 1 GiB.')
+        with destination.open('xb') as dst:
+            copied = 0
+            while chunk := src.read(1024 * 1024):
+                copied += len(chunk)
+                if copied > info.st_size:
+                    raise RuntimeError('The APK changed. Open it again.')
+                dst.write(chunk)
+            if copied != info.st_size:
+                raise RuntimeError('The APK changed. Open it again.')
+    # Reject obvious non-APKs even before opting into the runtime download.
+    if not zipfile.is_zipfile(destination):
+        raise RuntimeError('This file is not an Android package. Choose a standalone APK.')
+
+
+def inspect_apk(apk):
+    try:
+        data = command('/usr/bin/aapt', 'dump', 'badging', str(apk))
+    except RuntimeError:
+        raise RuntimeError('This file is not a readable Android app. Choose a standalone APK.')
+    package = re.search(r"^package: name='([a-zA-Z0-9_.]+)'", data)
+    if not package or " split='" in data.splitlines()[0]:
+        raise RuntimeError('Split APKs and app bundles are unsupported. Choose a standalone APK.')
+    abi = re.search(r'^native-code: (.+)$', data, re.M)
+    if abi and "'x86" not in abi[1]:
+        raise RuntimeError('This APK needs a different CPU. Choose the x86-64 or universal version.')
+    return package.group(1)
+
+
+def install(apk, package_id):
     if not enabled():
         raise RuntimeError('Enable Android before installing an APK.')
-    # Waydroid shares a single staging name per user. Serialize concurrent opens.
+    # Waydroid shares a single staging name per user. Serialize concurrent installs.
     with open(Path(GLib.get_user_runtime_dir())/'saffroncore-apk.lock', 'a') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('Another APK is being installed. Try again when it finishes.')
-        with tempfile.TemporaryDirectory(prefix='saffroncore-apk-') as tmp:
-            apk = Path(tmp)/'package.apk'
-            with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as src:
-                details = os.fstat(src.fileno())
-                if not stat.S_ISREG(details.st_mode) or not 0 < details.st_size <= 1024**3:
-                    raise RuntimeError('Choose a nonempty, standalone APK up to 1 GiB.')
-                with apk.open('xb') as dst:
-                    shutil.copyfileobj(src, dst)
-            try:
-                data = command('/usr/bin/aapt', 'dump', 'badging', str(apk))
-            except RuntimeError:
-                raise RuntimeError('This file is not a readable Android app. Choose a standalone APK.')
-            package = re.search(r"^package: name='([a-zA-Z0-9_.]+)'", data)
-            if not package or " split='" in data.splitlines()[0]:
-                raise RuntimeError('Split APKs and app bundles are unsupported. Choose a standalone APK.')
-            abi = re.search(r'^native-code: (.+)$', data, re.M)
-            if abi and "'x86" not in abi[1]:
-                raise RuntimeError('This APK needs a different CPU. Choose the x86-64 or universal version.')
-            session()
-            package_id = package.group(1)
-            existing = ('packageName: '+package_id) in command(WAYDROID, 'app', 'list').splitlines()
-            command(WAYDROID, 'app', 'install', str(apk), timeout=180)
-            # Waydroid sometimes exits zero on failure. Verify the launchable app list.
-            for _ in range(12):
-                if ('packageName: '+package_id) in command(WAYDROID, 'app', 'list').splitlines():
-                    if existing:
-                        return 'Android already lists '+package_id+'. Check the version in Android Settings.'
-                    return 'Installed '+package_id+'. Open it from your App Library or Android.'
-                time.sleep(1)
-            raise RuntimeError('Could not confirm installation. Check Android Settings for this app. It may be incompatible or have no launcher.')
+        session()
+        existing = ('packageName: '+package_id) in command(WAYDROID, 'app', 'list').splitlines()
+        command(WAYDROID, 'app', 'install', str(apk), timeout=180)
+        # Waydroid sometimes exits zero on failure. Verify the launchable app list.
+        for _ in range(12):
+            if ('packageName: '+package_id) in command(WAYDROID, 'app', 'list').splitlines():
+                if existing:
+                    return 'Android already lists '+package_id+'. Check the version in Android Settings.'
+                return 'Installed '+package_id+'. Open it from your App Library or Android.'
+            time.sleep(1)
+        raise RuntimeError('Could not confirm installation. Check Android Settings for this app. It may be incompatible or have no launcher.')
 
 
 class Android(Adw.Application):
     def __init__(self, path=None):
         super().__init__(application_id='org.saffroncore.Android', flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.path = path
+        self.opened_file = path is not None
+        self.temporary = self.staged = self.package_id = None
+        self.finished = False
+        self.connect('shutdown', self.cleanup)
         self.busy = False
 
     def do_activate(self):
-        self.window = Adw.ApplicationWindow(application=self, title='Android apps', default_width=478)
+        self.window = Adw.ApplicationWindow(application=self, title='Android apps',
+                                            default_width=478, default_height=484 if self.path else 570)
         self.window.connect('close-request', lambda *_: self.busy)
         bar = Adw.ToolbarView()
         self.window.set_content(bar)
         bar.add_top_bar(Adw.HeaderBar())
         clamp = Adw.Clamp(maximum_size=470)
         bar.set_content(clamp)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16,
-                      margin_start=26, margin_end=26, margin_top=12, margin_bottom=28)
-        clamp.set_child(box)
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        clamp.set_child(panel)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        panel.append(scroll)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
+                      margin_start=24, margin_end=24, margin_top=8, margin_bottom=12)
+        scroll.set_child(box)
         box.append(Gtk.Image(icon_name='phone-symbolic', pixel_size=44))
         self.title = Gtk.Label(css_classes=['title-1'], wrap=True)
         box.append(self.title)
         self.description = Gtk.Label(wrap=True, xalign=0)
         box.append(self.description)
-        box.append(Gtk.Label(wrap=True, xalign=0, css_classes=['dim-label'], label=(
-            'Only install apps you trust. Android shares the Linux kernel. Choose standalone x86-64 or universal APKs. '
-            'Apps requiring Google services or ARM hardware may not work.')))
+        self.notice = Gtk.Label(wrap=True, xalign=0, css_classes=['dim-label'], label=(
+            'Only install apps you trust. Choose standalone x86-64 or universal APKs. '
+            'Apps requiring Google services may not work.'))
+        box.append(self.notice)
         self.status = Gtk.Label(wrap=True, xalign=0, selectable=True)
         box.append(self.status)
         self.spinner = Gtk.Spinner(visible=False)
         box.append(self.spinner)
-        self.actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9)
-        box.append(self.actions)
-        self.refresh()
+        self.actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                               margin_start=24, margin_end=24, margin_top=8, margin_bottom=20)
+        panel.append(self.actions)
+        self.begin()
         self.window.present()
+
+    def cleanup(self, *_):
+        if self.temporary:
+            self.temporary.cleanup()
+        self.temporary = self.staged = self.package_id = None
+
+    def begin(self):
+        if not self.path:
+            self.refresh()
+            return
+        self.cleanup()
+        self.refresh()
+        self.start('Checking the APK…', self.review)
+
+    def review(self):
+        if not self.staged:
+            self.temporary = tempfile.TemporaryDirectory(prefix='saffroncore-apk-')
+            snapshot = Path(self.temporary.name) / 'package.apk'
+            stage_apk(self.path, snapshot)
+            self.staged = snapshot
+        if enabled():
+            self.package_id = inspect_apk(self.staged)
+        return ''
 
     def refresh(self, message=''):
         while self.actions.get_first_child():
             self.actions.remove(self.actions.get_first_child())
         self.status.set_text(message)
         self.status.set_visible(bool(message))
-        if not enabled():
-            self.title.set_text('Try Android · Experimental')
-            self.description.set_text('Enable Waydroid for this computer? This adds Debian Backports, installs the runtime and downloads the Vanilla Android image without Google services. Allow 5 GiB of free space. Administrator approval is required.' +
+        self.actions.set_orientation(Gtk.Orientation.HORIZONTAL if self.opened_file else Gtk.Orientation.VERTICAL)
+        self.actions.set_homogeneous(self.opened_file)
+        runtime = enabled()
+        if self.finished:
+            self.title.set_text('Installation complete' if message.startswith('Installed ') else 'Check the app version')
+            self.description.set_visible(False)
+            self.notice.set_visible(False)
+        elif self.path and (not self.staged or (runtime and not self.package_id)):
+            self.title.set_text('Check this APK' if message else 'Preparing installation')
+            self.description.set_text(self.path.name)
+        elif not runtime:
+            self.title.set_text('Enable Android apps?')
+            self.description.set_text((self.path.name+'\n\n' if self.path else '') +
+                'This experimental feature adds Debian Backports, installs Waydroid and downloads Android without Google services. You’ll need 5 GiB free and administrator approval.' +
                 (' You’ll confirm your APK separately.' if self.path else ''))
             self.action('Enable Android', 'Enabling Android… This can take several minutes.', self.enable, True)
         elif self.path:
             self.title.set_text('Install this APK?')
-            self.description.set_text(self.path.name+'\n\nThis starts Android and sends the package to your Android session. An existing app with the same ID may be updated.')
-            self.action('Install APK', 'Checking the APK and starting Android…', self.submit, True)
+            self.description.set_text(self.path.name+'\n'+self.package_id+
+                '\n\nThis starts Android and installs the app in your session. An existing app with the same ID may be updated.')
+            self.action('Install APK', 'Starting Android and installing the app…', self.submit, True)
         else:
             self.title.set_text('Android · Experimental')
             self.description.set_text('Vanilla Android is enabled. Open an APK in Files or choose one here. Stopping your session keeps your Android apps and data.')
@@ -208,7 +269,7 @@ class Android(Adw.Application):
                 path = dialog.open_finish(result).get_path()
                 if path:
                     self.path = Path(path)
-                    self.refresh()
+                    self.begin()
                 else:
                     self.refresh('Copy the APK to a local folder first.')
             except GLib.Error:
@@ -222,11 +283,15 @@ class Android(Adw.Application):
 
     def enable(self):
         command('pkexec', SETUP, 'enable', timeout=6000)
+        if self.path and enabled():
+            return self.review()
         return 'Android enabled.' if enabled() else 'Could not verify the Vanilla image.'
 
     def submit(self):
-        message = install(self.path)
+        message = install(self.staged, self.package_id)
+        self.cleanup()
         self.path = None
+        self.finished = self.opened_file
         return message
 
     def open_android(self):

@@ -1,2 +1,4 @@
 [Default Applications]
 application/vnd.android.package-archive=org.saffroncore.Android.desktop
+application/vnd.debian.binary-package=org.saffroncore.PackageInstaller.desktop
+application/x-deb=org.saffroncore.PackageInstaller.desktop

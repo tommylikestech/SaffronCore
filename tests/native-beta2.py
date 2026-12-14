@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
+import zipfile
 
 assert Path('/sys/class/dmi/id/sys_vendor').read_text().strip() == 'QEMU'
 assert os.geteuid() != 0 and os.environ['XDG_SESSION_DESKTOP'] == 'saffroncore-native'
@@ -28,6 +30,20 @@ assert not Path('/usr/bin/waydroid').exists()
 handler = Gio.AppInfo.get_default_for_type(android.MIME, False)
 assert handler and handler.get_id() == 'org.saffroncore.Android.desktop', handler
 print('Default APK handler', handler.get_id())
+for kind in ('application/vnd.debian.binary-package', 'application/x-deb'):
+    installer = Gio.AppInfo.get_default_for_type(kind, False)
+    assert installer and installer.get_id() == 'org.saffroncore.PackageInstaller.desktop', (kind, installer)
+    print('Default Debian installer', kind, installer.get_id())
+
+
+def finish_check(app):
+    deadline = time.monotonic() + 8
+    context = GLib.MainContext.default()
+    while app.busy and time.monotonic() < deadline:
+        if not context.iteration(False):
+            time.sleep(.001)
+    assert not app.busy
+
 with tempfile.TemporaryDirectory() as temp:
     root = Path(temp)
     assert panel(root) is None
@@ -42,7 +58,7 @@ with tempfile.TemporaryDirectory() as temp:
     apk = root/'no action.apk'
     apk.write_bytes(b'not an apk')
     try:
-        android.install(apk)
+        android.install(apk, 'org.saffroncore.test')
     except RuntimeError as error:
         assert 'Enable Android' in str(error)
     else:
@@ -50,10 +66,23 @@ with tempfile.TemporaryDirectory() as temp:
     app = android.Android(apk)
     app.register(None)
     app.activate()
+    finish_check(app)
+    assert not app.staged and 'not an Android package' in app.status.get_text()
+    assert app.actions.get_first_child().get_label() == 'Cancel'
+    with zipfile.ZipFile(apk, 'w') as archive:
+        archive.writestr('AndroidManifest.xml', 'test fixture')
+    contents = apk.read_bytes()
+    app.begin()
+    finish_check(app)
+    staged = app.staged
+    apk.write_bytes(b'replaced')
+    assert staged.read_bytes() == contents
     assert app.actions.get_first_child().get_label() == 'Enable Android'
     assert not android.enabled()
     app.window.close()
     app.quit()
+    app.cleanup()
+    assert not staged.exists()
 
 control = Brightness()
 assert control.get_visible() == bool(panel())
