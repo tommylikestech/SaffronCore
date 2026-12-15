@@ -94,3 +94,14 @@ Use `binary-sources.json` for the installed binary-to-source versions and
 `source-files.json` for individual file checksums in the new archive. The
 64 Debian migration packages match versions in the ISO mapping. Their original
 Debian copyright notices remain inside the individual packages.
+
+## 2.2 Beta 2
+
+The [Beta 2 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2)
+includes the SaffronCore source snapshot, build scripts, patches, package
+manifest, source mappings and third-party notices. The installed upstream
+package versions match Beta 1. The two supplementary archives from 2.0.1
+and Beta 1 are included byte for byte and retain their original names.
+Combine them with the four [Version 1 Debian source archives](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.0-first-release).
+The optional Waydroid runtime and Android images are downloaded separately
+only after an administrator opts in. They are absent from the ISO and updater.

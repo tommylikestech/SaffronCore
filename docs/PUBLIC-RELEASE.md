@@ -1,11 +1,16 @@
 # Public release review
 
-**[2.2 Beta 1 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1).**
-Installing this update **removes the GNOME desktop and GDM** and switches to
+**[2.2 Beta 2 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2).**
+Upgrading from 2.1 **removes the GNOME desktop and GDM** and switches to
 SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
 Make a full restorable backup before opting in. Changing channels cannot undo
-the migration. [Upgrade and test results](VERIFICATION-2.2.0-beta1.md)
-· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.1)
+the migration. [Upgrade and test results](VERIFICATION-2.2.0-beta2.md)
+· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.2)
+
+Beta 2 adds **Restart and Shut Down** to the Shelf power menu and Control
+Center (Super+S), laptop brightness controls, and double-click installers
+for .deb files and standalone APKs. Android support is optional.
+[Installation guide](BETA-2.2.0-beta2.md)
 
 ## Current release — 2.1.0 Stable
 
