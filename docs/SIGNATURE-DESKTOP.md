@@ -1,6 +1,6 @@
 # Using the SaffronCore 2.2 Beta 2 desktop
 
-The local Beta 2 update switches an installed 2.1.0 desktop from GNOME to the native
+The Beta 2 update switches an installed 2.1.0 desktop from GNOME to the native
 SaffronCore desktop. Back up first. Follow START-HERE.txt for the update steps
 and cancellation instructions. The main Stable release remains 2.1.0.
 
@@ -14,8 +14,17 @@ and cancellation instructions. The main Stable release remains 2.1.0.
 | Move between workspaces | Ctrl+Super+Left or Right |
 | Open Ask SaffronCore | Super+K |
 | Open Control Center | Super+S |
+| Restart or Shut Down | Power icon at the right end of the Shelf, or Super+S |
 | Expand the Productivity Bar | Super+B |
 | Lock the session | Super+L |
+
+Save your work before confirming a power action. Select Cancel to keep working.
+If you prepared an update, it runs at the next startup. You can cancel a
+scheduled update in Home before restarting.
+
+Double-click a trusted .deb or .apk in Files to open its installer.
+Review the package first. Debian packages require administrator approval.
+Android support is optional and needs a one-time download.
 
 Home is also available from the Shelf. Look under Device settings for display,
 input, network, Bluetooth, audio and power controls. The Shelf shows battery

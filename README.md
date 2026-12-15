@@ -6,25 +6,23 @@ Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
 APT, native .deb applications and the freedom to choose your applications remain
 part of the operating system.
 
-## Local development build
+## 2.2 Beta 2 on Testing
 
-[2.2 Beta 2](docs/BETA-2.2.0-beta2.md) is a private test build with an opt-in
-Android runtime, laptop brightness controls and a new top-edge reveal for the
-Productivity Bar. See the [local verification results](docs/VERIFICATION-2.2.0-beta2.md)
-for the exact files tested, migration checks and hardware limitations.
-The published downloads below are unchanged.
+[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2) · [Upgrade guide](docs/BETA-2.2.0-beta2.md) · [Test results](docs/VERIFICATION-2.2.0-beta2.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
 
-## 2.2 Beta 1 on Testing
+**Restart or Shut Down** from the power icon at the right end of the Shelf
+or press **Super+S** for Control Center. Both ask for confirmation. Beta 2
+also adds laptop brightness controls, an edge-revealed Productivity Bar and
+double-click installers for .deb files and standalone APKs. Optional Android
+support uses Waydroid with Vanilla Android and no Google Play services.
 
-[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.1) · [Upgrade and verification](docs/VERIFICATION-2.2.0-beta1.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
-
-**Installing 2.2 Beta 1 removes GNOME Shell, Settings, Software and GDM.**
+**Upgrading from 2.1 removes GNOME Shell, Settings, Software and GDM.**
 SaffronCore now runs its own Wayland desktop on Wayfire, with its own SDDM
 sign-in theme. This is a testing release for a spare machine or virtual machine.
 Use a full restorable backup. Returning to the Stable channel will not undo a
 desktop migration. Stay on 2.1.0 Stable if you want to keep GNOME.
 
-On 2.1.0, open Home → SaffronCore updates. Choose Testing, check, download
+On 2.1.0 or Beta 1, open Home → SaffronCore updates. Choose Testing, check, download
 and prepare. Save your work before selecting Restart & install. To cancel before
 the restart, use Home or run `sudo saffroncore-system-update --cancel`.
 For unreliable OTA connections, use the complete USB archive and its

@@ -8,7 +8,7 @@ from brightness import Brightness
 
 
 class ControlCenter:
-    def __init__(self, services, home, lock, logout, interface, network_settings=None):
+    def __init__(self, services, home, lock, logout, interface, network_settings=None, power_action=None):
         self.services = services
         self.interface = interface
         self.syncing = False
@@ -91,6 +91,13 @@ class ControlCenter:
         actions.append(lock_button)
         actions.append(logout_button)
         panel.append(actions)
+        if power_action:
+            buttons = Gtk.Box(spacing=8, homogeneous=True)
+            for action, label in (('reboot', 'Restart…'), ('poweroff', 'Shut Down…')):
+                item = Gtk.Button(label=label)
+                item.connect('clicked', lambda _, choice=action: (self.popover.popdown(), power_action(choice)))
+                buttons.append(item)
+            panel.append(buttons)
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
                                     max_content_height=620)
         scroll.set_child(panel)

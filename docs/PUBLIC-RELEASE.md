@@ -3,7 +3,7 @@
 ## Current releases
 
 [2.1.0 Stable](VERIFICATION-2.1.0.md) is the main release.
-[2.2 Beta 1](VERIFICATION-2.2.0-beta1.md) is a public prerelease offered only
+[2.2 Beta 2](VERIFICATION-2.2.0-beta2.md) is a public prerelease offered only
 through Testing. Installing the beta replaces GNOME and GDM. The 2.0.0
 release remains withdrawn.
 

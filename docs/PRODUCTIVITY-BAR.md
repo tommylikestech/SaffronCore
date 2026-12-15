@@ -1,6 +1,10 @@
 # SaffronCore Productivity Bar · API 1
 
-## Native 2.2 Beta 1
+## Native 2.2 Beta 2
+
+Move the pointer to the selected third of the top edge or press Super+B.
+Home → Productivity Bar lets you keep it visible by turning off Auto-hide.
+Use the media buttons directly. The power menu is on the Shelf.
 
 The native desktop now implements the same API below and standard MPRIS
 without GNOME Shell. Home's Ask, App Library, Control Center and Focus actions

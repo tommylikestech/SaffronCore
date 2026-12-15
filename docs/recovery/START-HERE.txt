@@ -5,7 +5,7 @@ To the extent permitted by law, the authors are not responsible for
 data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
 OTA updates may not work on every setup; USB/local updates are recommended.
 
-This is the local 2.2 Beta 2 test build. Stable is 2.1.0.
+This is 2.2 Beta 2 for Testing. Stable is 2.1.0.
 Keep a full backup before testing. Changing channels cannot undo an upgrade.
 Restore your full backup or VM snapshot to return to an earlier installation.
 
@@ -139,6 +139,9 @@ invent a password or silently lock you out. Existing keyrings are retained and
 may still request their previous password.
 
 Move the pointer to the selected third of the top edge or press Super+B.
+Click the power icon at the right end of the Shelf or press Super+S to
+choose Restart or Shut Down. Save your work before you confirm.
+Double-click a trusted .deb or .apk in Files to open its installer.
 In Home > Productivity Bar, turn off Auto-hide to keep the bar visible.
 Screen brightness is in Control Center and Home > Device settings > Power
 on laptops with a supported Linux backlight device.

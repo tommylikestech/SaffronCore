@@ -1,9 +1,10 @@
 # SaffronCore updates
 
-**USB/local updates are recommended if OTA is unavailable.** This local Beta 2
+**USB/local updates are recommended if OTA is unavailable.** This Beta 2
 package can upgrade a standard 2.1 or 2.2 Beta 1 installation. It replaces
 the legacy GNOME desktop with SaffronCore and SDDM. Back up first. Changing
-channels cannot undo a desktop migration. The public catalog is unchanged.
+channels cannot undo a desktop migration. Beta 2 is offered through Testing.
+Stable remains on 2.1.0.
 
 ## One text file, no GitHub API
 

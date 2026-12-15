@@ -79,6 +79,8 @@ class Desktop(Adw.Application):
         self.compositor = None
         self.services = None
         self.controls = []
+        self.power_dialog = None
+        self.power_request = None
         self.monitor_connections = []
         self.monitor_timer = 0
         self.spaces = Spaces(self)
@@ -326,10 +328,12 @@ class Desktop(Adw.Application):
         control = ControlCenter(self.services, lambda: command(['saffroncore-welcome']),
             lambda: command(['saffroncore-native-lock']), self.confirm_logout, self.interface,
             network_settings=lambda: command(['saffroncore-welcome', '--device-panel',
-                'wifi' if self.services.network()['wifi'] else 'network']))
+                'wifi' if self.services.network()['wifi'] else 'network']),
+            power_action=self.confirm_power)
         self.controls.append(control)
         end.append(control.button)
-        session = Gtk.MenuButton(icon_name='system-shutdown-symbolic', tooltip_text='Session')
+        session = Gtk.MenuButton(icon_name='system-shutdown-symbolic', tooltip_text='Power and session')
+        session.update_property([Gtk.AccessibleProperty.LABEL], ['Power and session'])
         menu = Gtk.Popover()
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         controls.append(Gtk.Label(label='SaffronCore 2.2 · Beta 2', css_classes=['caption']))
@@ -339,6 +343,11 @@ class Desktop(Adw.Application):
         logout = Gtk.Button(label='Log Out…')
         logout.connect('clicked', lambda *_: (menu.popdown(), self.confirm_logout()))
         controls.append(logout)
+        controls.append(Gtk.Separator())
+        for action, label in (('reboot', 'Restart…'), ('poweroff', 'Shut Down…')):
+            item = Gtk.Button(label=label)
+            item.connect('clicked', lambda _, choice=action: (menu.popdown(), self.confirm_power(choice)))
+            controls.append(item)
         menu.set_child(controls)
         session.set_popover(menu)
         end.append(session)
@@ -624,6 +633,59 @@ class Desktop(Adw.Application):
                 self.cached_library = self.library
             self.library = None
             self.layout_productivity()
+
+    def confirm_power(self, action):
+        labels = {'reboot': 'Restart', 'poweroff': 'Shut Down'}
+        if action not in labels or self.power_request:
+            return
+        if self.power_dialog:
+            self.power_dialog.present(None)
+            return
+        body = 'Save your work first. All open applications will close.'
+        if any(os.path.lexists(p) for p in ('/system-update', '/etc/system-update')):
+            body += ' A prepared system update will run at the next startup.'
+        dialog = Adw.AlertDialog(heading='Restart this computer?' if action == 'reboot'
+                                  else 'Shut down this computer?', body=body)
+        dialog.add_response('cancel', 'Cancel')
+        dialog.add_response(action, labels[action])
+        dialog.set_default_response('cancel')
+        dialog.set_close_response('cancel')
+        dialog.set_response_appearance(action, Adw.ResponseAppearance.DESTRUCTIVE)
+        self.power_dialog = dialog
+
+        def failed(message):
+            self.power_request = None
+            error = Adw.AlertDialog(heading=labels[action] + ' was blocked',
+                body=message[:480] or 'Close any apps preventing this action and try again.')
+            error.add_response('close', 'Close')
+            error.present(None)
+
+        def finished(process, result):
+            try:
+                _, _, detail = process.communicate_utf8_finish(result)
+                if not process.get_successful():
+                    failed((detail or '').strip())
+                    return
+            except GLib.Error as exc:
+                failed(exc.message)
+                return
+            self.power_request = None
+
+        def respond(_dialog, response):
+            self.power_dialog = None
+            if response != action or self.power_request:
+                return
+            try:
+                # Run as the desktop user. Respect logind policy and app inhibitors.
+                self.power_request = Gio.Subprocess.new(
+                    ['/usr/bin/systemctl', '--check-inhibitors=yes', action],
+                    Gio.SubprocessFlags.STDERR_PIPE)
+                self.power_request.communicate_utf8_async(None, None, finished)
+            except GLib.Error as exc:
+                failed(exc.message)
+
+        dialog.connect('response', respond)
+        dialog.present(None)
 
     def confirm_logout(self):
         dialog = Adw.AlertDialog(heading='Log out of SaffronCore?',

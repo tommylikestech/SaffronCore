@@ -1,117 +1,94 @@
 # SaffronCore 2.2 Beta 2 verification
 
-13 December 2026 · Private x86-64 development build · `2.2.0~beta2`
+14 December 2026 · Testing · x86-64 · Debian 13 · `2.2.0~beta2`
 
-These results cover the local files below. GitHub, the signed catalogs
-and the public downloads remain unchanged. These local SHA-256 values identify
-the tested copies. They do not authenticate a download from an unknown source.
+[Download the prerelease](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2) · [Upgrade guide](BETA-2.2.0-beta2.md) · [Corresponding sources](CORRESPONDING-SOURCE.md)
+
+**Back up first.** This beta replaces the GNOME desktop and GDM on 2.1.0.
+Stay on [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
+to keep that session. Returning to the Stable channel cannot roll back the migration.
+
+## Tested files
 
 | File | SHA-256 |
 | --- | --- |
-| SaffronCore-2.2.0-beta2-USB.zip | `2418772be8d48f0d4ccb91483af92f3004a8fd1532efa11865aa5f99f7aa1984` |
-| saffroncore-recovery-update_2.2.0~beta2_all.deb | `f324922288b2c8102dc519b35eb38b92bf1d56726af61b8cb35ac67e32ce44c0` |
-| SaffronCore-2.2.0-beta2-x86_64.iso | `b65ba9fdfe17b38d0e4b9c4b228b756983eea92b4d44ac5b48f8ae4511ed27b5` |
+| SaffronCore-2.2.0-beta2-x86_64.iso | `bb067fe78c41dbc55f4e071bfda30122c39ecb7a36f0c1cafd0c01d2bab8baa9` |
+| SaffronCore-2.2.0-beta2-USB.zip | `32d3c44f3d71434f42e6eb55f4010dc3d0aff36fcfcf2460da1a2986113beee1` |
+| saffroncore-recovery-update_2.2.0-beta2_all.deb | `7a4eac358b5f414a38897e166715b9b5fef538038dd5dba4da8a9cd39b12aa4c` |
 
-## Desktop and laptop controls
+## Power controls
 
-- Moved the pointer across the top of a 1280 × 800 desktop. Each selected
-  third revealed the bar and leaving hid it. Checked the idle desktop, pinned
-  mode, Super+B, Escape, notification menu and repeated App Library opens.
-  Switched the Shelf alignment, search label, icon size and desktop cards.
-  Restoring the preferences restored the prior layout.
-- Clicked Previous, Pause, Next and Play in the running bar. A test MPRIS
-  player received one previous, one next and two play/pause calls. The title
-  and play button changed in the UI. Verified activity ownership and limits,
-  notification actions and dismissal, and restoration of banner settings
-  after Focus. These checks used the real session bus.
-- A disposable QEMU guest booted with both ACPI test tables and a one-boot
-  `acpi_backlight=video` option. Neither the test tables nor that boot option
-  ships in the image. Clicking Control Center moved the kernel's
-  `actual_brightness` from 10/20 to 16/20. Injected Linux brightness key
-  events raised it to 17/20 and lowered it to 16/20.
-  `tests/native-panel-backlight.py` then exercised the unprivileged Home and
-  Control Center sliders and Shell actions through logind, checked both
-  readouts against the kernel, and restored the original value. The battery
-  fixture reported 55% with the icon present even when the percentage was off.
-  The virtual desktop without a battery or backlight omitted those controls.
-- Opened all 13 Home pages and 12 native device dialogs. Changed and restored
-  text scaling, reduced motion, cursor blinking and the default JPEG handler.
-  Exercised display scale preview and rollback, keyboard repeat settings,
-  light/dark appearance and portal changes. Verified a virtual Ethernet
-  disconnect/reconnect and tested audio volume, mute, channel balance, output switch
-  and service recovery using the guest's NetworkManager and PipeWire.
-  Opening a dialog alone does not validate every hardware operation.
+- Opened the rightmost Shelf power menu and Control Center with Super+S.
+  Both offer Restart and Shut Down. Dismissing the confirmation left the
+  desktop running. A regression check covered Cancel as the default and close
+  response, a pending-update warning, unknown actions and duplicate requests.
+- On an upgraded VM, a test application held a real logind shutdown inhibitor.
+  Confirming Restart showed the blocking application's reason and the boot ID
+  stayed the same. After releasing the inhibitor, a confirmed Shelf restart
+  reached sign-in with a new boot ID. Signed back in, confirmed Shut Down in
+  Control Center and verified that the guest exited. The live legacy BIOS VM
+  also powered off after the live-media prompt.
 
-## Installation and migration
+## Upgrades and desktop
 
-- Checked versions, package file ownership, damage rejection, every ZIP entry
-  and every inner checksum. Compared the archived package byte for byte with
-  the tested recovery package and inspected the installer and guides inside
-  the archive. The strict image audit covered 1,412 packages and 879
-  configuration files. All upstream versions matched the supplied source
-  mapping. The scan found no matching credential patterns. This is a bounded
-  content check, not a security or license certification.
-- Booted the final ISO using QEMU and OVMF Secure Boot. Verified the embedded
-  checksums. Used Calamares on a blank 40 GiB virtual disk. The installer
-  rejected three characters and accepted four. After reboot the greeter
-  rejected a wrong password and accepted the correct one. The live session
-  and installed system passed all 12 package identity checks, runtime file
-  hash comparisons, native session checks and Flatpak checks. The installation
-  preserved the recorded boot variables and unrelated EFI files. Secure Boot
-  remained enabled. No failed system units were listed.
-- Ran separate in-place upgrades from 2.1.0 and 2.2 Beta 1. For each, installed
-  the local Debian recovery package, prepared, cancelled, prepared again and
-  rebooted. Both offline transactions completed. Verified package state,
-  unchanged recorded boot state, password login and data preservation. All
-  five tracked files retained contents, ownership and modes. The checks also
-  covered Notes and tasks, wallpaper, pinned apps, widget preferences, account
-  and password state, and locally modified configuration.
-- Checked removal of the retired GNOME desktop with the native package tests.
-  Standalone applications, Keyring, shared libraries, settings schemas and
-  some residual package configuration remain intentionally. The recovery
-  archive retains transition support for older installations.
-- Home's online check used the signed catalog despite a saved invalid mirror.
-  It correctly offered no install or restart on the current build. Checked
-  Stable/Beta channel selection and notifier behavior. Simulated update
-  responses covered error states. No remote Beta 2 OTA was published or
-  tested end to end.
-- On a third, independent Beta 1 clone, extracted the exact ZIP above,
-  ran `bash INSTALL-USB.sh` as administrator, and opened the installed Home.
-  Checked for updates, prepared Beta 2, cancelled and confirmed the offline
-  state was cancelled. Repeated the check and preparation. Chose **Restart &
-  install** and authenticated. After the offline installation, logged in and
-  confirmed Home reported Beta 2 installed. APT passed its consistency check.
-  Secure Boot remained enabled and hashes of GRUB menu, EFI files and
-  persistent boot variables were unchanged.
+- The installed updaters on separate 2.1.0 and Beta 1 QEMU systems downloaded
+  the signed Testing catalog (sequence 2026121401) and recovery package from a
+  disposable HTTPS server. Both completed prepare, cancel, prepare again and
+  offline restart. A deliberately unavailable Debian source did not prevent
+  system-only preparation. A replay was rejected. The simulated next updater
+  changed only the updater package.
+- Both migrations passed password sign-in, APT checks, GRUB menu and EFI file
+  comparisons and persistent boot-variable comparisons. Secure Boot stayed
+  enabled. All five sample files retained their bytes, ownership and modes.
+  The checks included Notes and tasks, wallpaper, pins, widget preferences,
+  account and password state and edited configuration.
+- In another 2.1 VM, extracted the final USB ZIP, ran its installer, opened
+  Home, checked for updates, prepared, cancelled and prepared again. Chose
+  Restart & install, authenticated, waited for the offline update and signed
+  in. The boot comparisons and APT checks passed. Inspected the enclosed guides
+  and verified the eight checksums inside the ZIP against the files.
+- Home showed its 13 pages at 700 pixels wide. Navigation, search, empty
+  results and 12 native device dialogs passed. Exercised app defaults,
+  accessibility settings, keyboard preferences, display preview and rollback,
+  volume, mute and audio service recovery, wired disconnect/reconnect and
+  appearance. Confirmed default APK and Debian handlers and rejection of
+  invalid APK data without enabling Android.
+- Tested Focus, activity validation, notification ownership, bounded decoding,
+  two notification actions and dismissal. Home's read-only online check
+  offered no install or restart for the current version. Controlled tests
+  covered slow and failed checks, updater states and notification actions.
 
-## Optional Android test
+## Installation and image review
 
-- Confirmed the default APK association with Android disabled and no Waydroid
-  installed. Opened a locally built test APK via GIO. Approved setup in the
-  polkit dialog and then confirmed APK installation separately. The setup used
-  Debian Backports, Waydroid and the x86-64 Vanilla and MAINLINE images.
-- Confirmed the test app's package path, generated desktop entry and running
-  Android activity after launch. Checked 153 package IDs for Google Play
-  services, Google Services Framework and Play Store. None of those three
-  packages were present. No Google account or Google add-on package was used.
-  The test covered one sample APK and the upstream image fetched that day.
-- Disabled the managed runtime through the UI with administrator authentication.
-  The container service stopped and was disabled. Test data and the downloaded
-  images remained. The ISO contains no Android images.
+The rebuilt ISO booted into the native desktop under both legacy BIOS and
+UEFI Secure Boot. Each guest checked the embedded media checksums. Installed
+with Calamares on a blank 40 GiB virtual disk using UEFI Secure Boot. The
+installer rejected three characters and accepted four. Booted the installed
+disk without the ISO. An incorrect password failed and the correct password
+opened the desktop. The installer records matched for persistent boot variables
+and unrelated EFI files. The 12 installed package identities, native runtime
+hashes, native-only package checks, Flatpak remote, kernel lockdown and package
+database passed. No failed system units were reported on the fresh installation.
 
-## Limits and follow-up
+The strict image audit mapped all upstream versions in the 1,412-package image
+and scanned 879 configuration files without finding matching credential
+patterns. Compared the package manifest against Beta 1. The upstream versions
+were unchanged. Verified the hashes of the supplementary source archives
+against the prior signed manifest. These checks provide limited evidence,
+not comprehensive security certification.
 
-- The Acer Aspire 14 AI's physical panel, hotkeys, firmware, Wi-Fi, Bluetooth,
-  physical GPUs, external monitors, sleep and battery life need device tests.
-  The VM results measure backlight requests and readback, not panel luminance.
-  There is no performance comparison or battery-life claim. Dual-boot and
-  encrypted installations were outside this run.
-- The native settings inventory still omits some old GNOME features, including
-  Night Light and a dedicated printer panel. External DDC/CI brightness is
-  outside this build. Android apps requiring Google services or ARM-only
-  libraries may fail. The APK result window had little lower clearance above
-  the Shelf at 1280 × 800.
-- The image build reported POSIX ACL attribute warnings during SquashFS
-  generation. Some virtual GPU tests reported EGL fallback warnings. Fresh
-  installation, session startup and the workflows above completed despite
-  these warnings. No physical hardware or public-release certification is implied.
+## Limits
+
+The 13 December private builds used the same version number but different
+bytes. Their emulated panel and battery tests and full Android provisioning,
+APK launch and .deb double-click tests are historical. This release did not
+repeat all of those hardware and runtime tests. The optional Android images
+are separate downloads. PCs running a private Beta 2 already have this
+version number and will not receive it as a newer OTA.
+
+Physical Acer firmware and brightness keys, dual boot, encrypted installs,
+real batteries, Wi-Fi, Bluetooth pairing, multi-monitor configurations and
+suspend remain unverified on these files. A dedicated printer panel, Night
+Light and external monitor DDC/CI brightness are absent. Some virtual GPU
+runs reported EGL fallback warnings. The test harness also saw GTK label
+measurement warnings. No performance improvement is claimed.

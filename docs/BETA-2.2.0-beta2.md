@@ -1,11 +1,21 @@
 # SaffronCore 2.2 Beta 2
 
-This is a local test build for x86-64 Intel and AMD PCs. The published Stable
-and Testing channels have not been changed by this build.
+This x86-64 prerelease for Intel and AMD PCs is on Testing. Stable remains
+on 2.1.0. [Download Beta 2](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2)
+or read the [verification record](VERIFICATION-2.2.0-beta2.md).
+
+**Restart or Shut Down** using the power icon at the right end of the Shelf,
+or open Control Center with Super+S. Save your work and confirm. Escape or
+Cancel leaves the computer running. A scheduled update runs on the next boot.
 
 ## Try it without reinstalling
 
-Back up the system first. Extract the complete USB ZIP on a running SaffronCore
+Back up the system first. In Home → SaffronCore updates, choose Testing
+(called Beta on newer builds), check for updates and choose **Download &
+prepare**. Keep the charger connected. Choosing Stable later cannot roll back
+the installed desktop.
+
+For a local upgrade, extract the complete USB ZIP on a running SaffronCore
 2.1.0 or 2.2 Beta 1 installation. From the extracted folder, run
 `bash INSTALL-USB.sh`. In Home → SaffronCore updates, choose **Check for updates**
 and **Prepare update**. Save your work before **Restart & install**. You can
@@ -47,8 +57,7 @@ cannot undo the migration. Use a full pre-upgrade backup for rollback.
 
 ## Install an app from Files
 
-The [Home installer update](BETA-2.2.0-beta2-installers.md) is a separate
-local package for the original Beta 2 ISO and USB build. Double-click a
+The public Beta 2 ISO and update include both installers. Double-click a
 downloaded `.deb` or `.apk` to start the appropriate installer. Check the
 package identity and confirm before installing. A saved personal file
 association takes priority over the desktop default.
