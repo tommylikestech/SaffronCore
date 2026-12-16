@@ -1,9 +1,10 @@
 # SaffronCore updates
 
-**Beta 3 is a local development build.** Use the complete Beta 3 USB archive
-on a backed-up Beta 2 test system. Follow START-HERE.txt to prepare the
-local update. Testing still offers Beta 2 online. Stable remains on 2.1.0.
-Changing channels cannot undo the desktop migration.
+**2.2 Beta 3 is on Testing.** Stable remains on 2.1.0. Back up first.
+For an in-place upgrade, choose Beta (Testing on older builds) in Home
+or use the complete Beta 3 USB archive and follow START-HERE.txt.
+Upgrading from 2.1 removes the GNOME desktop and GDM. Changing channels
+cannot undo the desktop migration.
 
 ## One text file, no GitHub API
 

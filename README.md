@@ -6,15 +6,14 @@ Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
 APT, native .deb applications and the freedom to choose your applications remain
 part of the operating system.
 
-## 2.2 Beta 3 in development
+## 2.2 Beta 3 on Testing
 
-This branch contains the final planned beta in the 2.2 series. [Security
-and Android notes](docs/SECURITY.md) cover File Check, Vault, APK verification
-and compatibility graphics. The date of the stable release is open.
+**[2.2 Beta 3 is the final beta on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3).**
+Home adds optional File Check for new downloads and Vault for encrypted
+folders. Both start off. Android support includes APK signature checks
+and a repair option for startup problems.
 
-## 2.2 Beta 2 on Testing
-
-[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2) · [Upgrade guide](docs/BETA-2.2.0-beta2.md) · [Test results](docs/VERIFICATION-2.2.0-beta2.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
+[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3) · [Upgrade guide](docs/BETA-2.2.0-beta3.md) · [Test results](docs/VERIFICATION-2.2.0-beta3.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
 
 **Restart or Shut Down** from the power icon at the right end of the Shelf
 or press **Super+S** for Control Center. Both ask for confirmation. Beta 2

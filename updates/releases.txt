@@ -1,6 +1,6 @@
 SAFFRONCORE-RELEASES 2
-sequence	2026121401
-expires	2027-03-15T00:26:23.299603+00:00
+sequence	2026121502
+expires	2027-03-16T02:53:50.733881+00:00
 # release	channel	sequence	version	architecture	size	sha256	url	status
 release	testing	2026113008	1.2.10-1	all	520996	e6cd9fc90c327a0fb565503a11e7e030526a8781d980953905865883a2624ee7	packages/saffroncore-recovery-update_1.2.10-1_all.deb	active
 release	testing	2026113009	1.2.11-1	all	525872	11292aaeea6bc3c4d48e80bf140b9226987484b249107c11e2bbbc695e710269	packages/saffroncore-recovery-update_1.2.11-1_all.deb	withdrawn
@@ -18,4 +18,5 @@ release	testing	2026120301	2.1.0	all	1302994	213ebe107dba059bc7a1f64480fb805248b
 release	stable	2026121301	2.1.0	all	1302994	213ebe107dba059bc7a1f64480fb805248b3fa94c3f1ce81f16738b5c3367eef	packages/saffroncore-recovery-update_2.1.0_all.deb	active
 release	testing	2026121302	2.2.0~beta1	all	26250052	a72a81d04a8200624dd78b0e13d720bb89d30e67bccd44319483464d229147e8	packages/saffroncore-recovery-update_2.2.0-beta1_all.deb	active
 release	testing	2026121401	2.2.0~beta2	all	26257946	7a4eac358b5f414a38897e166715b9b5fef538038dd5dba4da8a9cd39b12aa4c	packages/saffroncore-recovery-update_2.2.0-beta2_all.deb	active
-signature	4tNcDFRIbd6sKy4F/eSD85KzbmqzL4yyWHOdhIEoFTHHNABfUuWu5Z+GHxF/A+GpDToZ9jddYTvAhcDav/DzAw==
+release	testing	2026121502	2.2.0~beta3	all	26286022	642d0e7ebc62a474aafb25456e92d59b71bf5cf7524c906b3cb36072f6e7f00a	packages/saffroncore-recovery-update_2.2.0-beta3_all.deb	active
+signature	Z3R/PPOsOiewgPvt9QDq7vl2HE6ePTeFc1ybzCdqhBxgSxn5VcZ+fyu9pj48Jps0a5+AfsP7Pgm3ZTx1tZtDDg==

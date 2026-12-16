@@ -1,46 +1,86 @@
-# SaffronCore 2.2 Beta 3 development check
+# SaffronCore 2.2 Beta 3 verification
 
-15 December 2026 · x86-64 · Debian 13 · `2.2.0~beta3`
+15 December 2026 · Testing · x86-64 · Debian 13 · `2.2.0~beta3`
 
-This is a local in-place test kit for Beta 2. Stable remains 2.1.0 and the
-published Testing channel remains Beta 2. Read the [security guide](SECURITY.md)
-before opting in. Back up and use a disposable VM or a restorable test PC.
-Extract the entire ZIP, read START-HERE.txt and run `bash INSTALL-USB.sh`.
-In Home → SaffronCore updates, check, prepare, save work and choose Restart
-& install. A separate ISO boot is unnecessary.
+[Final beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3) · [Upgrade guide](BETA-2.2.0-beta3.md) · [Corresponding sources](CORRESPONDING-SOURCE.md)
+
+**Make a full restorable backup first.** Moving from 2.1.0 replaces GNOME
+Shell and GDM. Changing channels cannot reverse that migration. Stable
+remains 2.1.0. The earlier private Beta 3 kit had the same version number
+and different checksums. It will not receive an automatic same-version update.
 
 | Tested file | SHA-256 |
 | --- | --- |
-| SaffronCore-2.2.0-beta3-USB.zip | `6591d918445aa97942445de509c1b75eb2fa9f90c4ec7b4c20bbac5391729666` |
-| saffroncore-recovery-update_2.2.0~beta3_all.deb | `8d5a72d236fe9a7f798cb2d506ac40c09ac365d059f72b18aeb3308cf4e2c88b` |
+| SaffronCore-2.2.0-beta3-x86_64.iso | `ab7bc3b08b61d016a41517f3037cae022872f1b1842d1e60460b7c6401f89746` |
+| SaffronCore-2.2.0-beta3-USB.zip | `5ec27c28f36d1c348743b9539002009742f2e472b22b93642b1d45788a1ece47` |
+| saffroncore-recovery-update_2.2.0-beta3_all.deb | `642d0e7ebc62a474aafb25456e92d59b71bf5cf7524c906b3cb36072f6e7f00a` |
 | saffroncore-home_2.2.0~beta3_all.deb | `9f33623116e90152e80cc2c8cd3da1e270e46f054606dd24393a74fecef60b6d` |
 
-## Final kit
+## Upgrade paths with the release payload
 
-- Verified all eight checksums and guides inside the nine-file ZIP, signed the
-  outer checksum and verified the signature using the existing public key.
-  Reused the unchanged Beta 2 compiled Wayfire, lock screen and greeter recovery
-  binaries, checked their source directories and repackaged them for Beta 3.
-  The other components were built from source. Package ownership, identity
-  and rejection of unsafe or damaged payloads passed.
-- A second QEMU Secure Boot guest upgraded from the public Beta 2 with the
-  final kit. Ran the USB installer, prepare, cancel and prepare again,
-  restarted through the offline update, signed in and inspected Home.
-  Compared five files including Notes and tasks, owner, permissions, pins,
-  wallpaper, settings, account and password state, edited configuration,
-  EFI file hashes, GRUB menu and persistent boot variables. All matched.
-  APT, dpkg and the 12 installed SaffronCore package versions passed.
-  No failed system units. File Check was disabled and inactive and all three
-  optional runtimes were absent. Native power, MIME handlers, search and
-  backlight selection tests passed. The VM logged EGL fallback and GTK label
-  measurement warnings.
-- Wayfire and SDDM were active. GNOME Shell, Mutter, GNOME Settings, GDM,
-  and the GNOME session were absent as installed packages. Archived 20
-  unmodified configuration files from retired components. Some dpkg records,
-  local configuration, Keyring, applications and libraries remain. The GNOME
-  desktop environment has been removed.
+- In a Secure Boot QEMU guest upgraded from 2.1.0 to public Beta 2,
+  used the installed client against an isolated HTTPS copy of signed
+  Testing sequence 2026121502. Prepared with the Debian index unavailable,
+  cancelled, prepared again, restarted and signed in after offline installation.
+  Replay was rejected. The simulated next updater changed only the updater.
+- On a separate 2.1.0 system, ran the USB installer from the final ZIP.
+  Used Home to check, prepare, cancel, check again, prepare and explicitly
+  restart with administrator authentication. Signed in on the native desktop.
+  Checked all nine ZIP entries, internal hashes and bundled instructions.
+- Both paths passed APT checks with zero failed system units. Compared five
+  personal files byte for byte, ownership, modes, Notes and tasks, wallpaper,
+  favorites, widget settings, account and password state and edited configuration.
+  GRUB menu, EFI file hashes and persistent Boot variables matched their
+  baselines. Secure Boot remained enabled.
 
-## Optional tools on the first guest
+## Native desktop
+
+An initial candidate missed the native login check. Its notification actions
+could be lost after the original process exited. The shell now owns the
+buttons while a bounded worker checks for updates once. After a new login
+with refreshed package lists, the worker found 60 package updates and exited.
+Clicking the notification opened Home on Apps & system packages. No update
+was scheduled. The release tests cover opt-out, channel changes, empty
+results, the lock guard, duplicate requests, Later and review-only actions.
+
+The current-version check presented no install or restart option. Tests
+covered failed and slow checks, responsive navigation, search, all 12
+native device dialogs, app defaults, keyboard, accessibility, display
+rollback, audio changes and service recovery, Ethernet disconnect and
+reconnect, appearance, Focus, power confirmation and APK routing.
+The VM logged EGL software rendering warnings.
+
+## Image and installation
+
+The audit matched upstream source versions for the 1,412-package image.
+It checked 879 configuration files and reported no credential pattern
+matches. Verified the supplementary source hashes against the signed
+Beta 2 manifest. Component ownership, package identity, rejection of
+corrupt payloads and retention of equal or newer dependencies passed.
+
+A premature VM boot during the local copy of the ISO stopped in initramfs.
+Discarded that guest. After the copy finished, matched the SHA-256 above
+and booted separate clean guests under UEFI Secure Boot and legacy BIOS.
+Both reached the native desktop and verified every embedded media checksum.
+Calamares installed to a blank 40 GiB UEFI disk. The installer rejected
+three characters and accepted four. After removing the ISO, an incorrect
+password failed and the correct password started the desktop. The installer's
+records matched for persistent boot variables and unrelated EFI files.
+
+Verified all 12 installed package identities, native runtime and Home hashes,
+the dpkg database, native-only session checks, kernel lockdown, Flathub and
+zero failed system units. The desktop tests covered 13 Home pages, search
+and empty results, App Library, Control Center, recent history and two
+notification actions plus dismissal. In the upgraded native session,
+GIO selected the SaffronCore handlers for APK and Debian packages.
+GNOME Shell and GDM had residual configuration records only.
+
+## Earlier tests of optional tools
+
+The [development record](https://github.com/tommylikestech/SaffronCore/blob/1cc8204/docs/VERIFICATION-2.2.0-beta3.md)
+covers the earlier local kit. Its Home package is byte-identical to the
+one listed above. The following are those focused results. The final
+release changed the native notification path and the USB guide.
 
 The first QEMU guest tested an earlier kit, then installed the exact final
 Home package for focused retests. The first installation of FreshClam exposed
@@ -70,9 +110,10 @@ the daily timer, no resident updater, real signatures and no failed units.
 
 ## Coverage limits
 
-No new ISO, fresh installation, public OTA or public release was attempted.
-The current USB tests used the updater commands for prepare and cancel.
-The recovery script, rollout acceptance suite and full graphical flow must
-be rechecked before distribution. The checks cannot certify a physical Acer,
-dual boot, every browser download behavior, every APK or every GPU.
-No live malware was used. No independent security review has been performed.
+These are virtual-machine and controlled regression tests. They cannot
+certify a physical Acer, dual boot, encrypted installs, suspend, brightness
+keys, battery behavior, every browser download, every APK or every GPU.
+No live malware was used. File Check can miss threats and briefly exposes
+a download before capture. No independent security review was performed.
+The desktop migration keeps shared applications, Keyring and libraries.
+No performance improvement or universal compatibility is claimed.

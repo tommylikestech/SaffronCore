@@ -5,9 +5,10 @@ To the extent permitted by law, the authors are not responsible for
 data loss, boot failure or a bricked device. See RISK-NOTICE.txt.
 OTA updates may not work on every setup; USB/local updates are recommended.
 
-This is the local build of 2.2 Beta 3, the final planned 2.2 beta.
-Use a disposable test system or a restorable snapshot of Beta 2.
-Stable is 2.1.0. The public Testing feed still offers Beta 2.
+This is 2.2 Beta 3, the final planned 2.2 beta on Testing.
+Use a test system or a restorable backup of 2.1.0, Beta 1 or Beta 2.
+Stable remains on 2.1.0. Previously installed local Beta 3 builds already
+use this version number. They will not receive a newer OTA for this build.
 Keep a full backup before testing. Changing channels cannot undo an upgrade.
 Restore your full backup or VM snapshot to return to an earlier installation.
 
@@ -96,7 +97,7 @@ OTA UPDATES — NO REINSTALL
 In Home → SaffronCore updates, choose Stable or Beta and check for updates.
 The update source is built in. Beta uses the signed testing channel. On older
 builds this channel is called Testing. Changing channels cannot downgrade an
-installed version. This local build can be installed directly by USB.
+installed version. This update can be installed directly by USB.
 An upgrade from 2.1 replaces GNOME and GDM. An upgrade from 2.2 Beta 1
 also removes obsolete desktop components. Back up your files before testing.
 The app reads signed releases.txt over HTTPS. It never uses GitHub's API.

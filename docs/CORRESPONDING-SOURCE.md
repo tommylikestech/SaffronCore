@@ -105,3 +105,14 @@ and Beta 1 are included byte for byte and retain their original names.
 Combine them with the four [Version 1 Debian source archives](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.0-first-release).
 The optional Waydroid runtime and Android images are downloaded separately
 only after an administrator opts in. They are absent from the ISO and updater.
+
+## 2.2 Beta 3
+
+The [final beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3)
+includes the SaffronCore source snapshot, build scripts and patches, package
+manifest, binary and source mappings, migration list and third-party notices.
+Upstream versions match Beta 2. Use both supplementary archives included
+under their original 2.0.1 and Beta 1 names along with the four
+[Version 1 Debian source archives](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.0-first-release).
+ClamAV and its definitions, gocryptfs, Waydroid and the Vanilla Android
+images are separate opt-in downloads.

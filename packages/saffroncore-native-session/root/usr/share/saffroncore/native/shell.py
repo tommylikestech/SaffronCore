@@ -32,6 +32,7 @@ from focus import Focus
 from artwork import Artwork
 from shell_api import ShellAPI
 from clock_watch import TimezoneWatch
+from login_updates import LoginUpdates
 
 BASE = Path(__file__).resolve().parent
 DEFAULT_APPS = ['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop',
@@ -147,6 +148,7 @@ class Desktop(Adw.Application):
         self.schedule_views()
         self.timezone_watch = TimezoneWatch(self.update_clock)
         self.clock_timer = GLib.timeout_add_seconds(15, self.update_clock)
+        self.login_updates = LoginUpdates(self, self.productivity.unlocked, command)
 
     def interface_changed(self, *_):
         self.gtk_settings.set_property('gtk-icon-theme-name', self.interface.get_string('icon-theme'))
@@ -705,6 +707,8 @@ class Desktop(Adw.Application):
         dialog.present(self.surfaces[0]['window'])
 
     def do_shutdown(self):
+        if getattr(self, 'login_updates', None):
+            self.login_updates.close()
         self.wallpapers.close()
         if self.timezone_watch:self.timezone_watch.close();self.timezone_watch=None
         if self.ready:
