@@ -1,16 +1,17 @@
 # SaffronCore updates
 
-**[2.2 Beta 3 is the final beta on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3).**
-Home adds optional File Check for new downloads and Vault for encrypted
-folders. Both start off. Android support includes APK signature checks
-and a repair option for startup problems.
+**[2.2 Beta 4 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.4).**
+Double-click a trusted Android APK, review it and choose **Install & open**.
+Open the same file again to launch the installed copy. **Get F-Droid** is an
+optional download in Android Apps. Right-click an app in App Library or on
+the Shelf to pin it, then drag the icon to change its position.
 
 Upgrading from 2.1 **removes the GNOME desktop and GDM** and switches to
 SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
 Make a full restorable backup before opting in. Changing channels cannot undo
-the migration. [Upgrade and test results](VERIFICATION-2.2.0-beta3.md)
-· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.3)
-· [Installation guide](BETA-2.2.0-beta3.md)
+the migration. [Upgrade and test results](VERIFICATION-2.2.0-beta4.md)
+· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.4)
+· [Installation guide](BETA-2.2.0-beta4.md)
 
 **USB/local updates are recommended if OTA is unavailable.** The source repository and GitHub releases are public. Leave the token field empty for the configured feed. Version 1.4.0 was the first Stable release; Stable offers 2.1.0. Testing is for opt-in prereleases. Existing channel preferences are retained. Install the USB/local package once to migrate a legacy Saffron installation to SaffronCore. The old client cannot install the new package identities or read the renamed catalog format. Future checks use the ordinary text-file endpoint. The old signed feed and package bytes remain under `updates/legacy/` solely as historical compatibility evidence; they are not offered by the new feed.
 
