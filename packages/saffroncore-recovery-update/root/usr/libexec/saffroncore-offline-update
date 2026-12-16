@@ -275,6 +275,40 @@ def switch_desktop(backup, env):
     retire_autostarts(backup)
 
 
+def archive_retired_desktop(backup):
+    """Archive stock configuration for removed desktop packages. Keep dpkg's records."""
+    if not installed_package('saffroncore-native-desktop'):
+        return
+    names = ('gdm3', 'gnome-browser-connector', 'gnome-session-common',
+             'gnome-settings-daemon', 'gnome-software', 'saffroncore-gnome-session')
+    allowed = ('/etc/gdm3/', '/etc/pam.d/gdm-', '/etc/xdg/autostart/org.gnome.',
+               '/etc/xdg/autostart/org.saffroncore.', '/etc/chromium/native-messaging-hosts/org.gnome.')
+    exact = {'/etc/init.d/gdm3', '/etc/insserv.conf.d/gdm3', '/etc/dconf/db/saffroncore.d/10-gnome',
+             '/etc/xdg/Xwayland-session.d/00-xrdb', '/etc/X11/Xsession.d/55gnome-session_gnomerc',
+             '/etc/profile.d/gnome-session_gnomerc.sh'}
+    for name in names:
+        data = command(['dpkg-query', '-W', '-f=${db:Status-Status}\n${Conffiles}', name], check=False)
+        lines = data.splitlines()
+        if not lines or lines[0] != 'config-files':
+            continue
+        for line in lines[1:]:
+            parts = line.split()
+            if len(parts) != 2 or not (parts[0] in exact or parts[0].startswith(allowed)):
+                continue
+            path = Path(parts[0])
+            if (path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1 or
+                    hashlib.md5(path.read_bytes(), usedforsecurity=False).hexdigest() != parts[1]):
+                continue
+            owners = command(['dpkg-query', '-S', str(path)], check=False).splitlines()
+            if owners != [name + ': ' + str(path)]:
+                continue
+            target = backup/'retired-desktop'/path.relative_to('/')
+            target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            shutil.copy2(path, target)
+            path.unlink()
+    command(['dconf', 'update'])
+
+
 def payload_paths(package, meta):
     dependencies = []
     for part in meta['dependencies']:
@@ -467,6 +501,8 @@ def offline():
             if transition:
                 announce('Switching to the SaffronCore desktop and removing GNOME.')
                 switch_desktop(backup, env)
+            if 'saffroncore-native-session' in selected:
+                archive_retired_desktop(backup)
             release = Path('/etc/saffroncore-release')
             lines = release.read_text().splitlines() if release.exists() else []
             lines = [line for line in lines if not line.startswith('SAFFRONCORE_VERSION=')]

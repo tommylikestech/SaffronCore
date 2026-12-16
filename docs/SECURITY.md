@@ -1,5 +1,53 @@
 # SaffronCore security
 
+## 2.2 Beta 3 · Optional file protection
+
+Home → Security offers two independent choices. Both start off. Installing
+tools asks an administrator to refresh APT and install Debian packages.
+Tools and signature updates remain installed when monitoring is off.
+
+**File Check** uses ClamAV with Bubblewrap. Choose Install tools, then Turn on.
+While signed in, new completed, nonempty, single-link files created or moved
+directly into the configured local Downloads folder are moved into a private
+holding area. Small batches share a scanner process with read-only sample
+files and no network. No samples are uploaded. Scans can use about 1 GiB of
+RAM. Files return without execute permission if the scan finds no threat.
+If the original name is now in use, another name is chosen.
+
+Open Home → Security to review detections or incomplete checks. Keep anyway
+returns the file without opening it. Delete permanently unlinks the held copy
+without using Trash. Cancel keeps it isolated. Turning off monitoring leaves
+held files available for review. Files over 100 MiB, unavailable definitions,
+scan failures and supported encrypted-archive warnings require review.
+
+This is a post-save check. A file can be accessible briefly before capture.
+Turn off automatic opening in the browser. The watcher skips existing files,
+subfolders, common partial download names, symlinks and hard links. It needs
+Downloads and the holding area on the same filesystem. The private directory
+under ~/.local/share/saffroncore/file-check is accessible to the signed-in
+account. This cannot block another process running as that user, detect every
+threat, or guarantee forensic erasure. FreshClam fetches signatures separately.
+
+**Vault** creates a gocryptfs encrypted folder. Use a separate passphrase of
+at least 12 characters. Open folder shows the unlocked view. Only files you
+put there are protected. Plaintext originals, application caches and backups
+elsewhere remain. Close open files and click Lock before leaving your device.
+An idle mount tries to lock after 15 minutes. Open files can keep it unlocked.
+Screen lock and Vault lock are separate. Other apps running as you can access
+unlocked contents. Back up the entire locked ~/.local/share/saffroncore/vault
+directory including gocryptfs.conf and hidden files (under XDG_DATA_HOME if
+set). Keep the passphrase separately. There is no passphrase reset.
+
+**Android apps** uses the Vanilla Waydroid image. APK inspection runs in
+isolation. Verify the signer fingerprint with the publisher independently.
+Even a correctly signed app can be harmful. Existing Android users may be
+prompted to install Debian's apksigner and Java runtime on first use.
+If startup stalls, close Android apps and choose Repair Android. Compatibility
+graphics uses software rendering. Repair affects all Android sessions and
+requires administrator approval. The default firewall only allows DHCP and
+DNS to the local Waydroid service on its private bridge. Custom firewall rules
+are preserved and may need separate review.
+
 Home → Security reports the state of the current machine. SaffronCore 2.0.1 retains Debian 13's maintained kernel, signed package repositories, AppArmor support, Wayland desktop and firmware security mitigations. These measures reduce specific risks; they do not make every application trustworthy or guarantee that a computer cannot be compromised.
 
 ## Updates

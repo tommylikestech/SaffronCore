@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <vendor>SaffronCore</vendor>
+  <action id="org.saffroncore.protection.setup">
+    <description>Install optional SaffronCore security tools</description>
+    <message>Administrator authentication is required to refresh package lists and install the requested encryption or download scanning tools.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/saffroncore-protection-setup</annotate>
+  </action>
+</policyconfig>

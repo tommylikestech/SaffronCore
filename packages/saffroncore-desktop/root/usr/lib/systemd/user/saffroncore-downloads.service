@@ -1,0 +1,22 @@
+[Unit]
+Description=SaffronCore File Check for new downloads
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=dbus
+BusName=org.saffroncore.FileCheck
+ExecStart=/usr/bin/python3 -Es /usr/share/saffroncore/download_watch.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=5
+UMask=0077
+NoNewPrivileges=yes
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=2G
+TasksMax=48
+LimitCORE=0
+
+[Install]
+WantedBy=graphical-session.target

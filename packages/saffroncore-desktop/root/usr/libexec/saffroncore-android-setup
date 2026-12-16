@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 os.environ.clear()
 os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', HOME='/root', LANG='C.UTF-8',
@@ -61,7 +62,8 @@ def enable():
         if SOURCE.read_text() != REPO:
             sys.exit('The dedicated Debian source was changed. Review it before trying again.')
         run('apt-get', '-o', 'APT::Update::Error-Mode=any', 'update')
-        packages = ['--no-install-recommends', '--no-remove', 'install', 'waydroid/trixie-backports', 'aapt']
+        packages = ['--no-install-recommends', '--no-remove', 'install', 'waydroid/trixie-backports',
+                    'aapt', 'apksigner', 'bubblewrap']
         plan = subprocess.check_output(['apt-get', '--simulate', *packages], text=True, timeout=90)
         if any(line.startswith(('Remv ', 'Purg ')) or
                (line.startswith('Inst ') and (' [' in line.split(' (')[0] or
@@ -89,9 +91,51 @@ def enable():
     (MANAGED/'enabled').touch(mode=0o644)
 
 
+def replace_config(path, data):
+    with tempfile.NamedTemporaryFile(dir=STATE, delete=False) as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+        os.fchmod(stream.fileno(), path.stat().st_mode & 0o644)
+    os.replace(stream.name, path)
+
+
+def repair(software):
+    if not (MANAGED/'enabled').is_file() or not ensure_vanilla():
+        sys.exit('Repair requires the managed Vanilla images. Enable Android first.')
+    path = STATE/'waydroid.cfg'
+    original = path.read_bytes()
+    cfg = configparser.ConfigParser(interpolation=None)
+    cfg.read_string(original.decode())
+    if 'properties' not in cfg:
+        cfg.add_section('properties')
+    values = cfg['properties']
+    for key, value in [('ro.hardware.gralloc', 'default'), ('ro.hardware.egl', 'swiftshader')]:
+        if values.get(key) not in (None, value):
+            sys.exit('Custom Android graphics settings found. They were left unchanged.')
+        if software:
+            values[key] = value
+        else:
+            values.pop(key, None)
+    import io
+    data = io.StringIO()
+    cfg.write(data)
+    run('systemctl', 'stop', SERVICE, timeout=60)
+    try:
+        replace_config(path, data.getvalue().encode())
+        run(RUNTIME, 'upgrade', '-o', timeout=90)
+        run('systemctl', 'start', SERVICE, timeout=60)
+        run('systemctl', 'is-active', '--quiet', SERVICE, timeout=10)
+    except Exception:
+        replace_config(path, original)
+        subprocess.run([RUNTIME, 'upgrade', '-o'], timeout=60)
+        run('systemctl', 'start', SERVICE, timeout=60)
+        raise
+
+
 if __name__ == '__main__':
-    if os.geteuid() or sys.argv[1:] not in (['enable'], ['disable']):
-        sys.exit('Administrator authorization is required for enable or disable.')
+    if os.geteuid() or len(sys.argv) != 2 or sys.argv[1] not in ('enable', 'disable', 'verify-tools', 'repair', 'repair-software'):
+        sys.exit('Administrator authorization is required to manage Android.')
     os.chdir('/')
     with open('/run/saffroncore-android.lock', 'a') as lock:
         try:
@@ -100,6 +144,13 @@ if __name__ == '__main__':
             sys.exit('Another Android setup is running.')
         if sys.argv[1] == 'enable':
             enable()
+        elif sys.argv[1] == 'verify-tools':
+            if not (MANAGED/'enabled').is_file() or not ensure_vanilla():
+                sys.exit('Enable Vanilla Android first.')
+            run('apt-get', '--error-on=any', 'update')
+            run('apt-get', '-y', '--no-install-recommends', '--no-remove', 'install', 'apksigner', 'aapt', 'bubblewrap')
+        elif sys.argv[1].startswith('repair'):
+            repair(sys.argv[1] == 'repair-software')
         elif (MANAGED/'enabled').is_file():
             run('systemctl', 'disable', '--now', SERVICE, timeout=90)
             (MANAGED/'enabled').unlink()

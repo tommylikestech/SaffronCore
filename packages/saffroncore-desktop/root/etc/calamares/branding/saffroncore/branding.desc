@@ -8,10 +8,10 @@ windowPlacement: center
 strings:
   productName: SaffronCore
   shortProductName: SaffronCore
-  version: "2.2.0~beta2"
-  shortVersion: "2.2.0~beta2"
-  versionedName: "SaffronCore 2.2.0~beta2 (Beta 2)"
-  shortVersionedName: "SaffronCore 2.2.0~beta2 (Beta 2)"
+  version: "2.2.0~beta3"
+  shortVersion: "2.2.0~beta3"
+  versionedName: "SaffronCore 2.2.0~beta3 (Beta 3)"
+  shortVersionedName: "SaffronCore 2.2.0~beta3 (Beta 3)"
   bootloaderEntryName: SaffronCore
   productUrl: https://github.com/tommylikestech/SaffronCore
   supportUrl: https://github.com/tommylikestech/SaffronCore/issues

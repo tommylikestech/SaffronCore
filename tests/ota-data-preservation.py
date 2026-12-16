@@ -39,6 +39,9 @@ if sys.argv[1]=='setup':
   ('org.gnome.desktop.interface','clock-format','24h'),
   ('org.gnome.desktop.interface','font-name','Inter 12'),
   ('org.gnome.shell.extensions.saffroncore','show-desktop-cards','false')]:
+  if schema=='org.gnome.shell' and Path('/usr/share/wayland-sessions/saffroncore-native.desktop').exists():
+   subprocess.run(user+['dconf','write','/org/gnome/shell/favorite-apps',value],check=True)
+   schema='org.saffroncore.desktop'
   subprocess.run(user+['gsettings','set',schema,key,value],check=True)
  with Path('/etc/xdg/autostart/org.saffroncore.Welcome.desktop').open('a') as f:f.write('\n# Preserve my local configuration\n')
  record.write_text(json.dumps(snapshot(),indent=2));record.chmod(0o600)

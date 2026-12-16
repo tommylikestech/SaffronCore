@@ -104,6 +104,8 @@ class SaffronCore(Adw.Application):
         return 0
 
     def cleanup(self, *_):
+        if getattr(self, 'protection', None):
+            self.protection.cleanup()
         for panel in self._native_panels.values():
             panel.cleanup()
         self._preview_closed = True
@@ -950,7 +952,10 @@ class SaffronCore(Adw.Application):
         return page
 
     def security(self):
-        page = self.heading('Security', 'Protection status from this computer. Keep Debian packages and SaffronCore up to date.')
+        from protection_page import Protection
+        page = self.heading('Security', 'Choose how to protect your downloads and private files.')
+        self.protection = Protection(self, page)
+        page.append(label('Device security', 'card-heading'))
         self.security_content = box(spacing=16, style='card')
         self.security_content.append(label('Reading security status…', 'subtitle'))
         page.append(self.security_content)

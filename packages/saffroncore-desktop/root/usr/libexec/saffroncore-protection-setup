@@ -1,0 +1,30 @@
+#!/usr/bin/python3 -I
+"""Install only the requested optional tool from configured, authenticated APT sources."""
+import os
+import subprocess
+import sys
+
+PACKAGES = {
+    'vault': ('gocryptfs', 'fuse3'),
+    'downloads': ('clamav', 'clamav-freshclam', 'bubblewrap'),
+}
+if os.geteuid() != 0 or len(sys.argv) != 2 or sys.argv[1] not in PACKAGES:
+    sys.exit(2)
+os.chdir('/')
+os.environ.clear()
+os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', HOME='/root', LANG='C.UTF-8',
+                  DEBIAN_FRONTEND='noninteractive')
+new_updater = (sys.argv[1] == 'downloads' and not os.path.exists('/usr/bin/freshclam')
+               and not os.path.exists('/etc/clamav/freshclam.conf'))
+for args in (['update', '--error-on=any'],
+             ['install', '--no-remove', '--no-install-recommends', '-y', *PACKAGES[sys.argv[1]]]):
+    result = subprocess.run(['/usr/bin/apt-get', '-o', 'Acquire::Retries=1',
+                             '-o', 'Acquire::https::Timeout=30', *args], stdin=subprocess.DEVNULL)
+    if result.returncode:
+        sys.exit(1)
+if new_updater:
+    # On a new Debian install both modes can start and contend for the same log.
+    # Keep the daily timer, with no permanent updater or scanning daemon.
+    subprocess.run(['/usr/bin/systemctl', 'enable', '--now', 'clamav-freshclam-once.timer'], check=True)
+    subprocess.run(['/usr/bin/systemctl', 'disable', '--now', 'clamav-freshclam.service'], check=True)
+    subprocess.run(['/usr/bin/systemctl', 'start', '--no-block', 'clamav-freshclam-once.service'], check=True)

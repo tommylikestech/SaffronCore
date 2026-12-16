@@ -6,6 +6,12 @@ Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
 APT, native .deb applications and the freedom to choose your applications remain
 part of the operating system.
 
+## 2.2 Beta 3 in development
+
+This branch contains the final planned beta in the 2.2 series. [Security
+and Android notes](docs/SECURITY.md) cover File Check, Vault, APK verification
+and compatibility graphics. The date of the stable release is open.
+
 ## 2.2 Beta 2 on Testing
 
 [Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2) · [Upgrade guide](docs/BETA-2.2.0-beta2.md) · [Test results](docs/VERIFICATION-2.2.0-beta2.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)

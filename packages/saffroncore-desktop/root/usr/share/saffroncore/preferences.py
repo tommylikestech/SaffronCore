@@ -11,7 +11,7 @@ PAGES = [
     ('search', 'Ask & search', 'system-search-symbolic', 'Your desktop', 'files privacy browser web bing search'),
     ('devices', 'Device settings', 'preferences-system-symbolic', 'Your device', 'all settings wifi wi-fi monitor tap click ' + SEARCH_TERMS),
     ('session', 'Notifications & lock', 'preferences-system-notifications-symbolic', 'Your device', 'notification banner privacy screen lock timeout idle session battery percentage clock greeting glass opacity wallpaper password'),
-    ('security', 'Security', 'security-high-symbolic', 'Your device', 'firewall apparmor secure boot encryption protection'),
+    ('security', 'Security', 'security-high-symbolic', 'Your device', 'firewall apparmor secure boot encryption protection vault file check downloads antivirus malware quarantine clamav'),
     ('hardware', 'About this device', 'computer-symbolic', 'Your device', 'about version processor cpu intel amd memory ram storage power performance'),
     ('shortcuts', 'Keyboard shortcuts', 'preferences-desktop-keyboard-shortcuts-symbolic', 'Your device', 'keys hotkeys super multitasking spaces'),
     ('updates', 'SaffronCore updates', 'saffroncore-release-update', 'Updates', 'release version upgrade ota usb update download restart stable beta testing'),
