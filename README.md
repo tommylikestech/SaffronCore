@@ -8,6 +8,11 @@ APT and native .deb applications remain part of the operating system.
 
 **[Download SaffronCore 2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)** · [Update guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md)
 
+**2.2 Beta 3 will be the final beta in the 2.2 series.** It is in development.
+Work focuses on opt-in download checks and encrypted storage in Home,
+Android app reliability and desktop performance. Beta 3 is not yet on the
+Testing channel.
+
 **[2.2 Beta 2 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2).**
 Upgrading from 2.1 **removes the GNOME desktop and GDM** and switches to
 SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
