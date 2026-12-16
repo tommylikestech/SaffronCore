@@ -23,6 +23,10 @@ FLAG = Path('/var/lib/saffroncore-android/enabled')
 WAYDROID = '/usr/bin/waydroid'
 CONFIG = Path('/var/lib/waydroid/waydroid.cfg')
 MIME = 'application/vnd.android.package-archive'
+FDROID_ID = 'org.fdroid.fdroid'
+FDROID_URL = 'https://f-droid.org/F-Droid.apk'
+# https://f-droid.org/docs/Release_Channels_and_Signing_Keys/
+FDROID_SIGNER = '43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab'
 
 
 def enabled():
@@ -161,6 +165,8 @@ def inspect_apk(apk):
     fingerprint = re.search(r'^Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]{64})$', signature, re.M)
     if not fingerprint:
         raise RuntimeError('No verified APK signer found.')
+    if re.search(r'^Signer #2 certificate SHA-256 digest:', signature, re.M):
+        raise RuntimeError('Multiple APK signers cannot be reviewed in this installer.')
     try:
         data = command(*sandbox, '/usr/bin/aapt', 'dump', 'badging', '/sample.apk')
     except RuntimeError:
@@ -173,7 +179,109 @@ def inspect_apk(apk):
     if abi and not ({"'x86'", "'x86_64'"} & set(abi[1].split())):
         raise RuntimeError('This APK needs a different CPU. Choose the x86-64 or universal version.')
     sdk = re.search(r"^sdkVersion:'(\d+)'", data, re.M)
-    return package.group(1), fingerprint[1], int(sdk[1]) if sdk else 1
+    return package.group(1), fingerprint[1].lower(), int(sdk[1]) if sdk else 1
+
+
+def download_fdroid(destination):
+    """Optional download into the private review directory. Never install here."""
+    import urllib.request
+    limit = 64 * 1024 * 1024
+    deadline = time.monotonic() + 120
+    with urllib.request.urlopen(FDROID_URL, timeout=20) as response, destination.open('xb') as out:
+        if response.geturl() != FDROID_URL or response.status != 200:
+            raise RuntimeError('Unexpected F-Droid download address. Try again later.')
+        while chunk := response.read1(256 * 1024):
+            if time.monotonic() > deadline or out.tell() + len(chunk) > limit:
+                raise RuntimeError('F-Droid download timed out or exceeded 64 MiB.')
+            out.write(chunk)
+
+
+def launcher_stamp(package):
+    # This entry can also be written during Android's user-unlock scan,
+    # before an install started on cold boot is actually ready.
+    path = Path(GLib.get_user_data_dir())/'applications'/('waydroid.'+package+'.desktop')
+    try:
+        info = path.lstat()
+        if stat.S_ISREG(info.st_mode) and info.st_size:
+            return info.st_ino, info.st_ctime_ns
+    except OSError:
+        pass
+    return None
+
+
+def installed_copy(package, digest, size):
+    """Only skip installation for the same bytes in this user's managed runtime."""
+    folder = Path(GLib.get_user_data_dir())/'waydroid/data/app'
+    try:
+        for entry in folder.glob('~~*/'+package+'-*/base.apk'):
+            if entry.parent.parent.is_symlink() or entry.parent.is_symlink():
+                continue
+            info = entry.lstat()
+            if stat.S_ISREG(info.st_mode) and info.st_size == size and apk_digest(entry) == digest:
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def installer_busy():
+    """Observe the managed user's Android installer without root or ADB."""
+    # Android can advertise a frozen app before ART finishes compiling it.
+    # The active system installer session outlives that freeze. Android 13
+    # stores this as binary XML. Also handle the text XML representation.
+    path = Path(GLib.get_user_data_dir())/'waydroid/data/system/install_sessions.xml'
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                return None
+            data = stream.read(256 * 1024)
+    except OSError:
+        return None
+    if b'sessions' not in data:
+        return None
+    return (b'installerPackageName\x00\x07android' in data or
+            b'installerPackageName="android"' in data)
+
+
+def wait_for_launcher(package, previous, deadline):
+    # Do not issue repeated installs or start the app while dex compilation
+    # is in progress. A successful CLI exit alone does not prove installation.
+    observed = None
+    since = time.monotonic()
+    while (left := deadline - time.monotonic()) > 0:
+        current = launcher_stamp(package)
+        if current != observed:
+            observed, since = current, time.monotonic()
+        if current and current != previous:
+            busy = installer_busy()
+            # If a future runtime hides the session file, allow the launcher
+            # to settle instead of racing the first package-list result.
+            if busy or time.monotonic() - since < (5 if busy is None else .6):
+                time.sleep(min(.4, left))
+                continue
+            try:
+                apps = command(WAYDROID, 'app', 'list', timeout=min(10, left)).splitlines()
+                if 'packageName: '+package in apps and launcher_stamp(package) == current and not installer_busy():
+                    return
+            except (RuntimeError, subprocess.TimeoutExpired):
+                pass
+        time.sleep(min(.4, left))
+    raise RuntimeError('Android did not confirm a new launcher. Check Android Settings for an incompatible version, missing launcher or different signer. No automatic retry was made.')
+
+
+def launch(package, progress, ready=False):
+    if not ready and 'packageName: '+package not in session(progress):
+        return False
+    progress('Opening '+package+'…')
+    try:
+        command(WAYDROID, 'app', 'launch', package, timeout=25)
+        # Single-app mode can hide Android's installer and permission prompts.
+        if command(WAYDROID, 'prop', 'get', 'persist.waydroid.multi_windows', timeout=8).strip().lower() not in ('1', 'true'):
+            command(WAYDROID, 'show-full-ui', timeout=25)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('The app did not open in time. Try Open Android or Repair Android.')
+    return True
 
 
 def install(apk, package_id, progress=lambda _: None, digest=None, min_sdk=1):
@@ -193,40 +301,35 @@ def install(apk, package_id, progress=lambda _: None, digest=None, min_sdk=1):
             raise RuntimeError(f'This APK needs Android API {min_sdk}. The installed image provides API {sdk}.')
         if apk_digest(apk) != digest:
             raise RuntimeError('The reviewed APK changed. Reopen it to check the signature again.')
+        if existing and installed_copy(package_id, digest, apk.stat().st_size):
+            return 'This version is already installed.'
+        before = launcher_stamp(package_id)
         progress('Installing the reviewed APK…')
         try:
             command(WAYDROID, 'app', 'install', str(apk), timeout=180)
         except subprocess.TimeoutExpired:
             raise RuntimeError('Android did not confirm installation. Check the app in Android before retrying.')
-        # Waydroid sometimes exits zero on failure. Verify the launchable app list.
-        progress('Checking the Android app list…')
-        deadline = time.monotonic() + 45
-        while (left := deadline - time.monotonic()) > 0:
-            try:
-                apps = command(WAYDROID, 'app', 'list', timeout=min(10, left)).splitlines()
-            except (RuntimeError, subprocess.TimeoutExpired):
-                apps = []
-            if ('packageName: '+package_id) in apps:
-                if existing:
-                    return 'Android already lists '+package_id+'. Check the version in Android Settings.'
-                return 'Installed '+package_id+'. Open it from your App Library or Android.'
-            time.sleep(1)
-        raise RuntimeError('Could not confirm installation. Check Android Settings for this app. It may be incompatible or have no launcher.')
+        progress('Waiting for Android to finish preparing the app…')
+        wait_for_launcher(package_id, before, time.monotonic() + 90)
+        return 'Android registered '+package_id+'.'
 
 
 class Android(Adw.Application):
-    def __init__(self, path=None):
+    def __init__(self, path=None, package=None):
         super().__init__(application_id='org.saffroncore.Android', flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.path = path
+        self.requested_package = package
         self.opened_file = path is not None
         self.temporary = self.staged = self.package_id = None
         self.finished = False
+        self.fdroid = False
+        self.launched = False
         self.connect('shutdown', self.cleanup)
         self.busy = False
 
     def do_activate(self):
         self.window = Adw.ApplicationWindow(application=self, title='Android apps',
-                                            default_width=478, default_height=484 if self.path else 648)
+                                            default_width=478, default_height=570 if self.path else 678)
         self.window.connect('close-request', lambda *_: self.busy)
         bar = Adw.ToolbarView()
         self.window.set_content(bar)
@@ -271,8 +374,11 @@ class Android(Adw.Application):
     def begin(self):
         if not self.path:
             self.refresh()
+            if self.requested_package and enabled():
+                self.start('Starting Android…', self.open_requested)
             return
         self.cleanup()
+        self.finished = self.launched = self.fdroid = False
         self.refresh()
         self.start('Checking the APK…', self.review)
 
@@ -284,21 +390,40 @@ class Android(Adw.Application):
             self.staged = snapshot
         if enabled() and verifier_ready():
             self.digest = apk_digest(self.staged)
-            self.package_id, self.signer, self.min_sdk = inspect_apk(self.staged)
+            package, signer, sdk = inspect_apk(self.staged)
+            if self.fdroid and (package != FDROID_ID or signer != FDROID_SIGNER):
+                raise RuntimeError('The package does not match the official F-Droid signing certificate.')
+            self.package_id, self.signer, self.min_sdk = package, signer, sdk
+            if installed_copy(package, self.digest, self.staged.stat().st_size) and launch(package, self.progress):
+                self.finished = self.launched = True
+                return 'Asked Android to open '+package+'.'
         return ''
+
+    def get_fdroid(self):
+        self.cleanup()
+        self.temporary = tempfile.TemporaryDirectory(prefix='saffroncore-apk-')
+        snapshot = Path(self.temporary.name) / 'F-Droid.apk'
+        download_fdroid(snapshot)
+        self.fdroid = True
+        self.path = Path('F-Droid.apk')
+        self.staged = snapshot
+        return self.review()
 
     def refresh(self, message=''):
         while self.actions.get_first_child():
             self.actions.remove(self.actions.get_first_child())
         self.status.set_text(message)
         self.status.set_visible(bool(message))
-        self.actions.set_orientation(Gtk.Orientation.HORIZONTAL if self.opened_file else Gtk.Orientation.VERTICAL)
-        self.actions.set_homogeneous(self.opened_file)
+        horizontal = self.opened_file and not self.finished
+        self.actions.set_orientation(Gtk.Orientation.HORIZONTAL if horizontal else Gtk.Orientation.VERTICAL)
+        self.actions.set_homogeneous(horizontal)
         runtime = enabled()
         if self.finished:
-            self.title.set_text('Installation complete' if message.startswith('Installed ') else 'Check the app version')
+            self.title.set_text('Android apps' if self.launched else 'Try opening the app again')
             self.description.set_visible(False)
             self.notice.set_visible(False)
+            self.action('Open app', 'Opening the app…', self.reopen, True)
+            self.action('Open Android', 'Starting Android…', self.open_android)
         elif self.path and self.staged and runtime and not verifier_ready():
             self.title.set_text('Set up APK verification')
             self.description.set_text('Install Debian’s APK signature checker, Java runtime and sandbox tools. '
@@ -314,17 +439,18 @@ class Android(Adw.Application):
                 (' You’ll confirm your APK separately.' if self.path else ''))
             self.action('Enable Android', 'Enabling Android… This can take several minutes.', self.enable, True)
         elif self.path:
-            self.title.set_text('Install this APK?')
+            self.title.set_text('Install and open this app?')
             self.description.set_text(self.path.name+'\n'+self.package_id+'\n\nSigner SHA-256\n'+
                 '\n'.join(self.signer[i:i+32] for i in (0, 32))+
-                '\n\nThis starts Android and installs the app in your session. An existing app with the same ID may be updated.')
-            self.action('Install APK', 'Starting Android and installing the app…', self.submit, True)
+                '\n\nThis installs and opens the app. An existing version may be updated. Opening the same APK again will start the installed app.')
+            self.action('Install & open', 'Starting Android and installing the app…', self.submit, True)
         else:
             self.title.set_text('Android · Experimental')
-            self.description.set_text('Vanilla Android is enabled. Open an APK in Files or choose one here. Stopping your session keeps your Android apps and data.')
+            self.description.set_text('Open an APK in Files or get F-Droid from f-droid.org. To install apps from F-Droid, Android will ask whether to allow that source.')
             choose = Gtk.Button(label='Choose APK…', css_classes=['suggested-action', 'pill'])
             choose.connect('clicked', self.choose)
             self.actions.append(choose)
+            self.action('Get F-Droid', 'Downloading and verifying F-Droid…', self.get_fdroid)
             self.action('Open Android', 'Starting Android…', self.open_android)
             self.action('Stop my session', 'Stopping Android…', self.stop)
             repair = Gtk.Button(label='Repair Android…', css_classes=['pill'])
@@ -333,7 +459,12 @@ class Android(Adw.Application):
             disable = Gtk.Button(label='Disable on this device…', css_classes=['pill'])
             disable.connect('clicked', self.confirm_disable)
             self.actions.append(disable)
-        close = Gtk.Button(label='Cancel' if self.path else 'Close', css_classes=['flat'])
+        if runtime and self.path and message and not self.busy and not self.launched:
+            repair = Gtk.Button(label='Repair Android…', css_classes=['pill'])
+            repair.connect('clicked', self.repair)
+            self.actions.append(repair)
+            self.actions.set_orientation(Gtk.Orientation.VERTICAL)
+        close = Gtk.Button(label='Cancel' if self.path and not self.finished else 'Close', css_classes=['flat'])
         close.connect('clicked', lambda *_: self.window.close())
         self.actions.append(close)
 
@@ -360,8 +491,8 @@ class Android(Adw.Application):
                 result = task()
             except subprocess.TimeoutExpired:
                 result = 'This operation timed out. Check your network and Android session.'
-            except (OSError, RuntimeError, ValueError) as error:
-                result = str(error)
+            except Exception as error:
+                result = str(error) or 'Android did not respond. Try Repair Android.'
             GLib.idle_add(self.complete, result)
 
         threading.Thread(target=work, daemon=True).start()
@@ -371,6 +502,9 @@ class Android(Adw.Application):
         self.actions.set_sensitive(True)
         self.spinner.stop()
         self.spinner.set_visible(False)
+        if self.launched:
+            self.window.close()
+            return
         self.refresh(result)
 
     def choose(self, *_):
@@ -395,7 +529,13 @@ class Android(Adw.Application):
         command('pkexec', SETUP, 'enable', timeout=6000)
         if self.path and enabled():
             return self.review()
+        if self.requested_package and enabled():
+            return self.open_requested()
         return 'Android enabled.' if enabled() else 'Could not verify the Vanilla image.'
+
+    def open_requested(self):
+        self.launched = launch(self.requested_package, self.progress)
+        return '' if self.launched else 'Android could not find this app. Choose its APK to reinstall it.'
 
     def verify_tools(self):
         command('pkexec', SETUP, 'verify-tools', timeout=1900)
@@ -403,10 +543,18 @@ class Android(Adw.Application):
 
     def submit(self):
         message = install(self.staged, self.package_id, self.progress, self.digest, self.min_sdk)
-        self.cleanup()
-        self.path = None
-        self.finished = self.opened_file
-        return message
+        self.finished = True
+        self.launched = launch(self.package_id, self.progress, ready=True)
+        return message+' Asked Android to open the app.'
+
+    def reopen(self):
+        self.launched = launch(self.package_id, self.progress)
+        if not self.launched:
+            self.finished = False
+            self.description.set_visible(True)
+            self.notice.set_visible(True)
+            return 'The app is no longer installed. Review the APK to install it again.'
+        return 'Asked Android to open '+self.package_id+'.'
 
     def open_android(self):
         session(self.progress)
@@ -467,6 +615,11 @@ class Android(Adw.Application):
 
 
 if __name__ == '__main__':
-    if os.geteuid() == 0 or len(sys.argv) > 2:
+    if os.geteuid() == 0:
+        sys.exit('Open Android apps as a desktop user.')
+    if (len(sys.argv) == 3 and sys.argv[1] == '--launch' and len(sys.argv[2]) <= 255
+            and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+', sys.argv[2])):
+        sys.exit(Android(package=sys.argv[2]).run([sys.argv[0]]))
+    if len(sys.argv) > 2:
         sys.exit('Open Android apps as a desktop user with at most one APK.')
     sys.exit(Android(Path(sys.argv[1]) if len(sys.argv) == 2 else None).run([sys.argv[0]]))

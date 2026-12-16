@@ -33,6 +33,7 @@ from artwork import Artwork
 from shell_api import ShellAPI
 from clock_watch import TimezoneWatch
 from login_updates import LoginUpdates
+from shelf_pins import ShelfDrag, context_menu
 
 BASE = Path(__file__).resolve().parent
 DEFAULT_APPS = ['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop',
@@ -316,6 +317,7 @@ class Desktop(Adw.Application):
         start.append(button('view-dual-symbolic','Spaces · Super E',self.spaces.toggle))
         box.set_start_widget(start)
         apps = Gtk.Box(spacing=2)
+        ShelfDrag(apps, self.favorites)
         box.set_center_widget(apps)
         end = Gtk.Box(spacing=2)
         clock = Gtk.MenuButton()
@@ -482,6 +484,8 @@ class Desktop(Adw.Application):
             box.append(button('saffroncore-library', 'Your apps · Super A', self.toggle_library, size))
             for app in pins[:capacity]:
                 tile = Gtk.Button(child=image(app.get_icon(), size), tooltip_text=app.get_display_name())
+                tile.shelf_id = app.get_id()
+                context_menu(tile, tile.shelf_id, self.favorites)
                 tile.connect('clicked', lambda _b, item=app: self.launch(item))
                 name = app.get_id().removesuffix('.desktop').casefold()
                 if name in running:
@@ -601,6 +605,7 @@ class Desktop(Adw.Application):
                 tile.set_child(content)
                 tile.set_size_request(126, 110)
                 tile.set_tooltip_text(app.get_display_name())
+                context_menu(tile, app.get_id(), self.favorites)
                 tile.connect('clicked', lambda _b, item=app: self.launch(item))
                 grid.attach(tile, index%self.library_columns, index//self.library_columns,1,1)
             self.carousel.append(grid)

@@ -1,5 +1,5 @@
 Package: saffroncore-greeter-recovery
-Version: 2.2.0~beta3
+Version: 2.2.0~beta4
 Section: x11
 Priority: optional
 Architecture: amd64

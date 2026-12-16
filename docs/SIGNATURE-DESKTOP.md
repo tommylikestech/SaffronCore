@@ -31,7 +31,20 @@ input, network, Bluetooth, audio and power controls. The Shelf shows battery
 status when a battery is present. The Productivity Bar offers media controls
 and a notification list. Actions depend on the sending application.
 
-## New in Beta 2
+## Beta 4
+
+Right-click a running app on the Shelf or an app in App Library and select
+**Pin to Shelf**. Drag a pinned icon over another to save its new position.
+Use **Move left**, **Move right** or **Unpin from Shelf** in the same menu.
+
+Double-click a trusted standalone APK. Check its signer, then choose
+**Install & open**. Reopening identical installed APKs skips installation.
+Home → Device settings → Android apps → **Get F-Droid** downloads the
+optional client from f-droid.org for review. On the first app installation,
+Android may ask whether to allow F-Droid as a source. To proceed if you trust
+it, choose Settings, allow that source, go back and confirm the app.
+
+## Desktop controls
 
 Move the pointer to the chosen third of the top edge. The edge stays clear
 when idle. Turn off Auto-hide in Home → Productivity Bar to keep it open.

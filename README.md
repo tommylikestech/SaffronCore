@@ -6,14 +6,15 @@ Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
 APT, native .deb applications and the freedom to choose your applications remain
 part of the operating system.
 
-## 2.2 Beta 3 on Testing
+## 2.2 Beta 4 on Testing
 
-**[2.2 Beta 3 is the final beta on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3).**
-Home adds optional File Check for new downloads and Vault for encrypted
-folders. Both start off. Android support includes APK signature checks
-and a repair option for startup problems.
+**[2.2 Beta 4 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.4).**
+Double-click a trusted Android APK, review it and choose **Install & open**.
+Open the same file again to launch the installed copy. **Get F-Droid** is an
+optional download in Android Apps. Right-click an app in App Library or on
+the Shelf to pin it, then drag the icon to change its position.
 
-[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3) · [Upgrade guide](docs/BETA-2.2.0-beta3.md) · [Test results](docs/VERIFICATION-2.2.0-beta3.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
+[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.4) · [Upgrade guide](docs/BETA-2.2.0-beta4.md) · [Test results](docs/VERIFICATION-2.2.0-beta4.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
 
 **Restart or Shut Down** from the power icon at the right end of the Shelf
 or press **Super+S** for Control Center. Both ask for confirmation. Beta 2

@@ -8,6 +8,9 @@ window.native-surface { background: transparent; color: #f2f1ef; font-family: In
 .native-shelf button { padding: 6px 9px; }
 .native-shelf .running { border-bottom: 2px solid #f0bb8c; }
 .native-shelf .active { background: rgba(213,222,246,.13); }
+.native-shelf .pin-moving { opacity: .55; }
+.native-shelf .pin-before { box-shadow: inset 3px 0 #ffbd8e; }
+.native-shelf .pin-after { box-shadow: inset -3px 0 #ffbd8e; }
 .native-surface popover contents { background: #181e33; color: #f2f1ef; border-radius: 18px; padding: 14px; }
 .native-surface .caption { color: #b6c1d7; font-size: 12px; }
 .native-surface .title { font-size: 24px; font-weight: 700; }

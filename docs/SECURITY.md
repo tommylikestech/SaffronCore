@@ -1,6 +1,6 @@
 # SaffronCore security
 
-## 2.2 Beta 3 · Optional file protection
+## 2.2 Beta 4 · Optional file protection
 
 Home → Security offers two independent choices. Both start off. Installing
 tools asks an administrator to refresh APT and install Debian packages.
@@ -40,6 +40,10 @@ set). Keep the passphrase separately. There is no passphrase reset.
 
 **Android apps** uses the Vanilla Waydroid image. APK inspection runs in
 isolation. Verify the signer fingerprint with the publisher independently.
+Get F-Droid is optional and checks the downloaded client against the
+[published signing certificate](https://f-droid.org/docs/Release_Channels_and_Signing_Keys/).
+Android manages app permissions and installation sources separately.
+The desktop does not automatically grant these permissions.
 Even a correctly signed app can be harmful. Existing Android users may be
 prompted to install Debian's apksigner and Java runtime on first use.
 If startup stalls, close Android apps and choose Repair Android. Compatibility
