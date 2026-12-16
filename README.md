@@ -8,22 +8,17 @@ APT and native .deb applications remain part of the operating system.
 
 **[Download SaffronCore 2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)** · [Update guide](docs/VERSION-2.1.0.md) · [Verification](docs/VERIFICATION-2.1.0.md)
 
-**2.2 Beta 3 will be the final beta in the 2.2 series.** It is in development.
-Work focuses on opt-in download checks and encrypted storage in Home,
-Android app reliability and desktop performance. Beta 3 is not yet on the
-Testing channel.
+**[2.2 Beta 3 is the final beta on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.3).**
+Home adds optional File Check for new downloads and Vault for encrypted
+folders. Both start off. Android support includes APK signature checks
+and a repair option for startup problems.
 
-**[2.2 Beta 2 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.2).**
 Upgrading from 2.1 **removes the GNOME desktop and GDM** and switches to
 SaffronCore's native Wayland desktop and SDDM. Stay on Stable to keep GNOME.
 Make a full restorable backup before opting in. Changing channels cannot undo
-the migration. [Upgrade and test results](docs/VERIFICATION-2.2.0-beta2.md)
-· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.2)
-
-Beta 2 adds **Restart and Shut Down** to the Shelf power menu and Control
-Center (Super+S), laptop brightness controls, and double-click installers
-for .deb files and standalone APKs. Android support is optional.
-[Installation guide](docs/BETA-2.2.0-beta2.md)
+the migration. [Upgrade and test results](docs/VERIFICATION-2.2.0-beta3.md)
+· [Native desktop source](https://github.com/tommylikestech/SaffronCore/tree/v2.2.0-beta.3)
+· [Installation guide](docs/BETA-2.2.0-beta3.md)
 
 In a [matched VM test](docs/BENCHMARKS-2.2.0-beta1.md), 2.2 Beta 1 used
 **29.6% less RAM at idle** than 2.1.0. Home and Files reopened at about the
