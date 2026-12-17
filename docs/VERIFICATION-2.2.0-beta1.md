@@ -129,4 +129,10 @@ pairing, gesture quality and multi-monitor hardware remain unverified.
 Earlier tests found inconsistent Qt appearance changes and a virtual GPU
 resume failure. Some advanced device and accessibility controls still lack
 native equivalents. GNOME extensions cannot run in the native desktop.
-No performance improvement or universal hardware compatibility is claimed.
+
+### Follow-up performance test
+
+After publication, a [matched VM comparison](BENCHMARKS-2.2.0-beta1.md)
+measured 29.6% lower idle RAM use on the upgraded system. Home and Files
+reopened at similar speeds, while the App Library took longer to appear.
+These results apply to the tested virtual machines.
