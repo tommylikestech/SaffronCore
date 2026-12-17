@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore Vault
+Comment=Unlock and open your encrypted folder in Files
+Exec=/usr/bin/saffroncore-welcome --page vault
+Icon=folder-locked-symbolic
+Terminal=false
+Categories=Utility;Security;
+Keywords=Vault;Encrypted;Private;Security;Folder;

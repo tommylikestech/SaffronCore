@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as temp:
     app.activate()
     finish_check(app)
     assert not app.staged and 'not an Android package' in app.status.get_text()
-    assert app.actions.get_first_child().get_label() == 'Cancel'
+    assert [child.get_label() for child in app.actions] == ['Choose APK…', 'Cancel']
     with zipfile.ZipFile(apk, 'w') as archive:
         archive.writestr('AndroidManifest.xml', 'test fixture')
     contents = apk.read_bytes()

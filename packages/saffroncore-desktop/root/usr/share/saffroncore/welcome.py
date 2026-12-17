@@ -98,7 +98,16 @@ class SaffronCore(Adw.Application):
             command.printerr_literal('Unknown device panel\n')
             return 2
         self.requested_page = 'devices' if target else page.unpack() if page else 'home'
+        vault = self.requested_page == 'vault'
+        if vault:
+            self.requested_page = 'security'
         self.activate()
+        if self.requested_page == 'security':
+            if self.split.get_collapsed():
+                self.split.set_show_sidebar(False)
+            self._pages['security'][0].get_vadjustment().set_value(0)
+            self.protection.vault_requested = vault
+            self.protection.refresh()
         if target:
             self.device_panel(target)
         return 0
@@ -597,8 +606,8 @@ class SaffronCore(Adw.Application):
         themes = [('SaffronCore-Cursor', 'SaffronCore'), ('Adwaita', 'Adwaita')]
         current = interface.get_string('cursor-theme')
         if current not in dict(themes): themes.append((current, current))
-        pointer.append(self.preference_choice(interface, 'cursor-theme', 'Cursor theme', 'A warm outline with clear pointer, typing, resize and busy states.', themes))
-        pointer.append(self.preference_choice(interface, 'cursor-size', 'Cursor size', 'Choose a comfortable size for your display.', [(n, str(n) + ' px') for n in (24,32,48,64)]))
+        pointer.append(self.preference_choice(interface, 'cursor-theme', 'Cursor theme', 'SaffronCore uses an ink pointer with a gold accent and a bright edge.', themes))
+        pointer.append(self.preference_choice(interface, 'cursor-size', 'Cursor size', 'One size across the desktop. Reopen apps that still show the previous size.', [(n, str(n) + ' px') for n in (24,32,48,64)]))
         page.append(pointer)
         detail = box(spacing=18, style='card')
         detail.append(self.preference_choice(interface, 'accent-color', 'Accent color', 'Used by supported apps and SaffronCore controls.', [(v, v.title()) for v in ['blue','teal','green','yellow','orange','red','pink','purple','slate']]))
@@ -1072,7 +1081,8 @@ class SaffronCore(Adw.Application):
         actions = box(False, 12)
         actions.append(self.button('Refresh hardware', self.refresh_hardware))
         actions.append(self.button('Power settings', lambda: self.device_panel(('power',))))
-        actions.append(self.button('System monitor', lambda: self.launch(['gnome-system-monitor'])))
+        actions.append(self.button('System monitor', lambda: self.launch(
+            ['/usr/bin/python3', '-I', '/usr/share/saffroncore/monitor.py'])))
         page.append(actions)
         foundation = 'Built on Debian 13 with the SaffronCore native Wayland desktop.' if os.environ.get('XDG_SESSION_DESKTOP') == 'saffroncore-native' else 'Built on Debian 13 and GNOME 48.'
         page.append(label(foundation+' SaffronCore provides the desktop, Home, Ask, Notes and update experience. Profiles depend on your firmware and drivers.', 'caption', True))

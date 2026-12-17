@@ -172,19 +172,31 @@ class NotificationMenu:
                 seen.add(identifier)
                 count += 1
                 card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=['notification-card'])
-                card.append(Gtk.Label(label=clean(item.get('app-name'), 64) or 'Application',
+                review = item.get('desktop-entry') == 'org.saffroncore.FileCheck'
+                body_box = card
+                if review:
+                    # Only a fixed local destination. Never replay a stale action,
+                    # run a supplied command or trust a filename in history.
+                    body_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+                    link = Gtk.Button(child=body_box, css_classes=['flat'], tooltip_text='Review in Security')
+                    link.connect('clicked', self.review_file)
+                    card.append(link)
+                name = 'File Check' if review else clean(item.get('app-name'), 64) or 'Application'
+                body_box.append(Gtk.Label(label=name,
                     xalign=0, max_width_chars=32, ellipsize=Pango.EllipsizeMode.END, css_classes=['caption']))
-                card.append(Gtk.Label(label=clean(item.get('summary'), 160) or 'Notification',
+                body_box.append(Gtk.Label(label=clean(item.get('summary'), 160) or 'Notification',
                     xalign=0, wrap=True, lines=2, max_width_chars=32, ellipsize=Pango.EllipsizeMode.END,
                     css_classes=['control-title']))
                 body = clean(item.get('body'), 500)
                 if body:
-                    card.append(Gtk.Label(label=body, xalign=0, wrap=True, lines=3,
+                    body_box.append(Gtk.Label(label=body, xalign=0, wrap=True, lines=3,
                         max_width_chars=36, ellipsize=Pango.EllipsizeMode.END))
+                if review:
+                    body_box.append(Gtk.Label(label='Review in Security  →', xalign=0, css_classes=['accent']))
                 if kind == 'active':
                     controls = Gtk.Box(spacing=4)
                     actions = item.get('actions', {})
-                    if isinstance(actions, dict):
+                    if not review and isinstance(actions, dict):
                         for action, title in islice(actions.items(), 2):
                             if not isinstance(action, str) or not 0 < len(action) <= 128:
                                 continue
@@ -205,6 +217,18 @@ class NotificationMenu:
                     card.append(controls)
                 self.rows.append(card)
         self.status.set_label('Refresh to check for new notifications.' if count else 'All caught up. Refresh to check for new notifications.')
+
+    def review_file(self, *_):
+        generation = self.generation
+        def open_home():
+            if self.active(generation):
+                try:
+                    Gio.Subprocess.new(['/usr/bin/saffroncore-welcome', '--page', 'security'],
+                                       Gio.SubprocessFlags.NONE)
+                    self.view.hide()
+                except GLib.Error:
+                    self.status.set_label('Could not open Home. Try Security from the App Library.')
+        self.guard(open_home, lambda: self.denied(generation))
 
     def perform(self, method, args):
         if self.busy or not self.popover.get_mapped() or self.closed:

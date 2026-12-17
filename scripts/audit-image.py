@@ -36,6 +36,10 @@ components=json.loads((source/'packages/components.json').read_text())
 owned = {*components, *(path.parent.parent.name for path in (source/'packages').glob('*/debian/control'))}
 required={'saffroncore-desktop','saffroncore-recovery-update', *(name for name, meta in components.items() if not meta.get('profile_only'))}
 if 'saffroncore-native-desktop' in packages:
+    import runpy
+    apps = runpy.run_path(str(source/'scripts/native-apps.py'))
+    assert not set(apps['LEGACY']) & packages.keys(), 'Legacy GUI application in native image'
+    assert set(apps['REPLACEMENTS']) <= packages.keys(), 'Missing native application dependency'
     required.update(('saffroncore-native-desktop','saffroncore-native-session','saffroncore-greeter-theme','saffroncore-greeter-recovery','saffroncore-lockscreen','saffroncore-wayfire-security'))
     assert not {'gnome-shell','gnome-session','gnome-control-center','gdm3','gnome-software','saffroncore-gnome-session',
                 'plasma-desktop','plasma-workspace','plasma-discover','xfce4-session','mate-session-manager'} & packages.keys()

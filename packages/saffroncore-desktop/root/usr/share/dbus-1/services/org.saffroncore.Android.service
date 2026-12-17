@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.saffroncore.Android
+Exec=/usr/bin/saffroncore-android-apps --gapplication-service

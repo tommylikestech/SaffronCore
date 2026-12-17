@@ -13,7 +13,12 @@ def preference(schema,key):
  if schema=='org.gnome.shell' and Path('/usr/share/wayland-sessions/saffroncore-native.desktop').exists():
   legacy=subprocess.check_output(user+['dconf','read','/org/gnome/shell/favorite-apps'],text=True).strip()
   pins=subprocess.check_output(user+['gsettings','get','org.saffroncore.desktop',key],text=True).strip()
-  assert ast.literal_eval(legacy)==ast.literal_eval(pins),(legacy,pins)
+  expected=ast.literal_eval(legacy)
+  if '--native-apps' in sys.argv and sys.argv[1]=='verify':
+   assert not Path('/usr/share/applications/org.gnome.Nautilus.desktop').exists()
+   assert Path('/usr/share/applications/thunar.desktop').exists()
+   expected=['thunar.desktop' if p=='org.gnome.Nautilus.desktop' else p for p in expected]
+  assert expected==ast.literal_eval(pins),(expected,pins)
   return legacy
  return subprocess.check_output(user+['gsettings','get',schema,key],text=True).strip()
 def snapshot():

@@ -30,16 +30,16 @@ FDROID_SIGNER = '43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9cca
 
 
 def enabled():
-    if not FLAG.is_file() or not Path(WAYDROID).is_file():
-        return False
     config = configparser.ConfigParser(interpolation=None)
     try:
+        if not FLAG.is_file() or not Path(WAYDROID).is_file():
+            return False
         config.read(CONFIG)
         info = config['waydroid']
         return (info.get('system_ota') == 'https://ota.waydro.id/system/lineage/waydroid_x86_64/VANILLA.json'
                 and info.get('vendor_ota') == 'https://ota.waydro.id/vendor/waydroid_x86_64/MAINLINE.json'
                 and info.get('images_path') == '/var/lib/waydroid/images')
-    except (OSError, KeyError, configparser.Error):
+    except (OSError, KeyError, UnicodeError, configparser.Error):
         return False
 
 
@@ -316,7 +316,12 @@ def install(apk, package_id, progress=lambda _: None, digest=None, min_sdk=1):
 
 class Android(Adw.Application):
     def __init__(self, path=None, package=None):
-        super().__init__(application_id='org.saffroncore.Android', flags=Gio.ApplicationFlags.NON_UNIQUE)
+        # Keep package shortcuts separate from the file review window. A
+        # shortcut must never inherit the installer's pending APK.
+        flags = Gio.ApplicationFlags.NON_UNIQUE if package else Gio.ApplicationFlags.HANDLES_OPEN
+        super().__init__(application_id='org.saffroncore.Android', flags=flags)
+        self.window = None
+        self.connect('open', self.open_files)
         self.path = path
         self.requested_package = package
         self.opened_file = path is not None
@@ -328,8 +333,39 @@ class Android(Adw.Application):
         self.busy = False
 
     def do_activate(self):
-        self.window = Adw.ApplicationWindow(application=self, title='Android apps',
-                                            default_width=478, default_height=570 if self.path else 678)
+        if self.window:
+            self.window.present()
+            return
+        self.show_window()
+        self.begin()
+
+    def open_files(self, _app, files, count, _hint):
+        # Handle both org.freedesktop.Application.Open and command-line
+        # activation. Gio decodes file:// URIs and portal paths exactly once.
+        if self.busy:
+            self.window.present()
+            self.status.set_text('Android Apps is busy. Open the new APK again when this step finishes.')
+            return
+        self.cleanup()
+        self.opened_file = True
+        self.launched = self.finished = self.fdroid = False
+        self.path = None
+        self.show_window()
+        path = files[0].get_path() if count == 1 and files[0].is_native() else None
+        if not path:
+            self.refresh('Save one APK in Downloads, then open it from Files.')
+            return
+        self.path = Path(path)
+        self.begin()
+
+    def show_window(self):
+        if self.window:
+            self.window.set_title('SaffronCore APK Installer')
+            self.window.present()
+            return
+        title = 'SaffronCore APK Installer' if self.opened_file else 'Android Apps'
+        self.window = Adw.ApplicationWindow(application=self, title=title,
+                                            default_width=500, default_height=570 if self.opened_file else 678)
         self.window.connect('close-request', lambda *_: self.busy)
         bar = Adw.ToolbarView()
         self.window.set_content(bar)
@@ -362,7 +398,7 @@ class Android(Adw.Application):
         self.actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                                margin_start=24, margin_end=24, margin_top=8, margin_bottom=20)
         panel.append(self.actions)
-        self.begin()
+        # Map the window before reading any configuration or APK bytes.
         self.window.present()
 
     def cleanup(self, *_):
@@ -379,6 +415,7 @@ class Android(Adw.Application):
             return
         self.cleanup()
         self.finished = self.launched = self.fdroid = False
+        self.window.set_title('SaffronCore APK Installer')
         self.refresh()
         self.start('Checking the APK…', self.review)
 
@@ -414,12 +451,18 @@ class Android(Adw.Application):
             self.actions.remove(self.actions.get_first_child())
         self.status.set_text(message)
         self.status.set_visible(bool(message))
+        self.description.set_visible(True)
+        self.notice.set_visible(True)
+        name = os.fsencode(self.path.name).decode('utf-8', 'replace') if self.path else ''
         horizontal = self.opened_file and not self.finished
         self.actions.set_orientation(Gtk.Orientation.HORIZONTAL if horizontal else Gtk.Orientation.VERTICAL)
         self.actions.set_homogeneous(horizontal)
         runtime = enabled()
-        if self.finished:
-            self.title.set_text('Android apps' if self.launched else 'Try opening the app again')
+        if self.opened_file and not self.path:
+            self.title.set_text('Choose one Android package')
+            self.description.set_text('The installer needs one local .apk file.')
+        elif self.finished:
+            self.title.set_text('Open requested' if self.launched else 'Try opening the app again')
             self.description.set_visible(False)
             self.notice.set_visible(False)
             self.action('Open app', 'Opening the app…', self.reopen, True)
@@ -431,16 +474,16 @@ class Android(Adw.Application):
             self.action('Set up', 'Installing verification tools…', self.verify_tools, True)
         elif self.path and (not self.staged or (runtime and not self.package_id)):
             self.title.set_text('Check this APK' if message else 'Preparing installation')
-            self.description.set_text(self.path.name)
+            self.description.set_text(name)
         elif not runtime:
             self.title.set_text('Enable Android apps?')
-            self.description.set_text((self.path.name+'\n\n' if self.path else '') +
+            self.description.set_text((name+'\n\n' if self.path else '') +
                 'This experimental feature adds Debian Backports, installs Waydroid and downloads Android without Google services. You’ll need 5 GiB free and administrator approval.' +
                 (' You’ll confirm your APK separately.' if self.path else ''))
             self.action('Enable Android', 'Enabling Android… This can take several minutes.', self.enable, True)
         elif self.path:
             self.title.set_text('Install and open this app?')
-            self.description.set_text(self.path.name+'\n'+self.package_id+'\n\nSigner SHA-256\n'+
+            self.description.set_text(name+'\n'+self.package_id+'\n\nSigner SHA-256\n'+
                 '\n'.join(self.signer[i:i+32] for i in (0, 32))+
                 '\n\nThis installs and opens the app. An existing version may be updated. Opening the same APK again will start the installed app.')
             self.action('Install & open', 'Starting Android and installing the app…', self.submit, True)
@@ -459,7 +502,11 @@ class Android(Adw.Application):
             disable = Gtk.Button(label='Disable on this device…', css_classes=['pill'])
             disable.connect('clicked', self.confirm_disable)
             self.actions.append(disable)
-        if runtime and self.path and message and not self.busy and not self.launched:
+        if self.opened_file and (not self.path or (message and not self.package_id)):
+            choose = Gtk.Button(label='Choose APK…', css_classes=['pill'])
+            choose.connect('clicked', self.choose)
+            self.actions.append(choose)
+        if runtime and self.path and message and not self.busy and not self.launched and self.package_id:
             repair = Gtk.Button(label='Repair Android…', css_classes=['pill'])
             repair.connect('clicked', self.repair)
             self.actions.append(repair)
@@ -502,7 +549,7 @@ class Android(Adw.Application):
         self.actions.set_sensitive(True)
         self.spinner.stop()
         self.spinner.set_visible(False)
-        if self.launched:
+        if self.launched and not self.opened_file:
             self.window.close()
             return
         self.refresh(result)
@@ -512,6 +559,7 @@ class Android(Adw.Application):
             try:
                 path = dialog.open_finish(result).get_path()
                 if path:
+                    self.opened_file = True
                     self.path = Path(path)
                     self.begin()
                 else:
@@ -548,6 +596,7 @@ class Android(Adw.Application):
         return message+' Asked Android to open the app.'
 
     def reopen(self):
+        self.launched = False
         self.launched = launch(self.package_id, self.progress)
         if not self.launched:
             self.finished = False
@@ -620,6 +669,4 @@ if __name__ == '__main__':
     if (len(sys.argv) == 3 and sys.argv[1] == '--launch' and len(sys.argv[2]) <= 255
             and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+', sys.argv[2])):
         sys.exit(Android(package=sys.argv[2]).run([sys.argv[0]]))
-    if len(sys.argv) > 2:
-        sys.exit('Open Android apps as a desktop user with at most one APK.')
-    sys.exit(Android(Path(sys.argv[1]) if len(sys.argv) == 2 else None).run([sys.argv[0]]))
+    sys.exit(Android().run(sys.argv))

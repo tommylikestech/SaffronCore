@@ -46,13 +46,13 @@ def status(limit):
     enabled = unit('is-enabled')
     held = list(islice(files.items(), limit + 1))
     return (active, enabled, files.available('downloads'), files.definitions_ready(), held,
-            files.available('vault'), (files.VAULT/'gocryptfs.conf').is_file(), files.PLAIN.is_mount())
+            files.available('vault'), (files.VAULT/'gocryptfs.conf').is_file(), files.vault_mounted())
 
 
 REASONS = {
     'flagged': 'Possible malware detected. Keeping this file could harm your computer.',
     'database': 'Unchecked. Definitions are missing or more than seven days old.',
-    'large': 'Unchecked. This file exceeds the 100 MiB scan limit.',
+    'large': 'Unchecked. This file exceeds the 1 GiB local scan limit.',
     'limited': 'Incomplete scan. The file is encrypted or exceeds a scanner limit.',
     'error': 'Unchecked. A scan or a move failed. Check your security tools and free space.',
     'changed': 'This file changed during review. It remains isolated.',
@@ -67,10 +67,13 @@ class Protection:
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         page.append(self.box)
         self.busy = self.pending = self.closed = False
+        self.queued_action = None
         self.limit = 6
         self.monitors = []
         self.timer = 0
         self.message = ''
+        self.open_requested = False
+        self.vault_requested = False
         self.box.append(self.text('Checking File Check and Vault…'))
         self.page.connect('map', lambda *_: self.refresh())
 
@@ -135,6 +138,9 @@ class Protection:
         if self.closed:
             return
         if self.busy:
+            if task and self.queued_action is None:
+                self.queued_action = task
+                self.box.set_sensitive(False)
             self.pending = True
             return
         self.busy = True
@@ -150,7 +156,7 @@ class Protection:
                     result = task()
                 except ValueError as exc:
                     error = str(exc)
-                except (OSError, subprocess.SubprocessError):
+                except (OSError, subprocess.SubprocessError, GLib.Error):
                     error = 'The operation failed. Check the file, permissions and available space.'
             try:
                 facts = status(self.limit)
@@ -181,7 +187,20 @@ class Protection:
         self.watch()
         if self.pending:
             self.pending = False
-            self.refresh()
+            action, self.queued_action = self.queued_action, None
+            self.refresh(action)
+        elif facts and self.vault_requested and self.page.get_mapped():
+            self.vault_requested = False
+            if facts[-1]:
+                self.open_folder()
+            elif facts[-3]:
+                self.password(facts[-2])
+            else:
+                self.home.notify('Install the Vault tools in Security to get started.')
+        if acted and self.open_requested:
+            self.open_requested = False
+            if not error and facts and facts[-1]:
+                self.open_folder()
         return False
 
     def show(self, active, enabled, tools, ready, held, vault_tools, created, unlocked):
@@ -192,7 +211,8 @@ class Protection:
                       if ready else 'Waiting for current ClamAV definitions. New files will be held as unchecked.')
         elif enabled:
             detail = 'File Check stopped. Try turning it on again or turn it off to cancel automatic startup.'
-        card = self.card('security-high-symbolic', 'File Check  ·  ' + state, detail)
+        card = self.card('security-high-symbolic', 'File Check  ·  ' + state,
+                         detail + ' Files up to 1 GiB are scanned locally. No files are uploaded.')
         if not tools:
             self.actions(card, ('Install tools…', lambda: self.install('downloads')))
         if tools and not active:
@@ -202,24 +222,25 @@ class Protection:
         if tools:
             card.append(self.text('ClamAV definitions available' if ready else
                                   'Definitions unavailable or stale. Check your internet connection and FreshClam.'))
-        if held:
-            card.append(Gtk.Separator())
-            card.append(self.text('Held for review', 'card-heading'))
-            for key, record in held[:self.limit]:
-                self.item(card, key, record, active)
-            if len(held) > self.limit:
-                self.actions(card, ('Show more', self.more))
         name = 'Unlocked' if unlocked else 'Locked' if created else 'Not set up'
         vault = self.card('folder-locked-symbolic', 'Vault  ·  ' + name,
-            'Open files can delay automatic locking after 15 idle minutes. Lock before leaving this computer.'
-            if unlocked else 'An encrypted folder for files you put inside. Keep your passphrase and a separate backup.')
+            'Open SaffronCore Vault in Files. Close open files before locking. Idle lock runs after 15 minutes.'
+            if unlocked else 'Unlock to open your encrypted folder in Files. You can also find Vault in App Library.'
+            if created else 'Create an encrypted folder. Keep your passphrase and a separate backup.')
         if unlocked:
-            self.actions(vault, ('Open folder', self.open_folder),
+            self.actions(vault, ('Open Vault folder', self.open_folder),
                          ('Lock', lambda: self.refresh(self.lock)))
         elif not vault_tools:
             self.actions(vault, ('Install tools…', lambda: self.install('vault')))
         else:
-            self.actions(vault, ('Unlock…' if created else 'Create Vault…', lambda: self.password(created)))
+            self.actions(vault, ('Unlock & open…' if created else 'Create Vault…', lambda: self.password(created)))
+        if held:
+            review = self.card('folder-download-symbolic', 'Held for review',
+                               'Check a file before returning it to Downloads.')
+            for key, record in held[:self.limit]:
+                self.item(review, key, record, active)
+            if len(held) > self.limit:
+                self.actions(review, ('Show more', self.more))
 
     def more(self):
         self.limit += 6
@@ -230,6 +251,10 @@ class Protection:
         state = record['state']
         card.append(self.text(name, 'card-heading'))
         reason = REASONS.get(state, REASONS['error'])
+        identity = record.get('identity') or []
+        eligible = len(identity) == 5 and isinstance(identity[2], int) and 0 < identity[2] <= files.MAX_SIZE
+        if eligible and state == 'large':
+            reason = 'This file was over the previous size limit. Turn on File Check to scan it.' if not active else 'This file can now be scanned locally.'
         if state == 'waiting' and not active:
             reason = 'Scan paused. Turn on File Check to resume.'
         card.append(self.text(reason))
@@ -247,10 +272,26 @@ class Protection:
 
             self.confirm(action + '?', name + '\n\n' + reason + '\n\n' + description, action, confirm, True)
 
+        if eligible and active and state in files.RETRYABLE:
+            self.actions(card, ('Scan now', lambda: self.refresh(lambda: self.rescan(key, record['token']))))
         options = [('Delete…', lambda: ask(False))]
         if state != 'changed':
             options.append(('Keep anyway…', lambda: ask(True)))
         self.actions(card, *options)
+
+    @staticmethod
+    def rescan(key, token):
+        # Address only the already running opt-in service. Never start it
+        # implicitly or scan in the UI process.
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        try:
+            bus.call_sync('org.saffroncore.FileCheck', '/org/saffroncore/FileCheck',
+                          'org.gtk.Actions', 'Activate',
+                          GLib.Variant('(sava{sv})', ('rescan', [GLib.Variant('(ss)', (key, token))], {})),
+                          None, Gio.DBusCallFlags.NO_AUTO_START, 4000, None)
+        except GLib.Error as exc:
+            raise ValueError('Could not queue the scan. Restart File Check and try again.') from exc
+        return 'Scan requested. Files with no detections return to Downloads.'
 
     def confirm(self, title, body, action, task, danger=False):
         dialog = Adw.AlertDialog(heading=title, body=body, body_use_markup=False)
@@ -274,7 +315,7 @@ class Protection:
     def opt_in(self):
         self.confirm('Turn on File Check?',
             'While signed in, move new Downloads into private storage for a local scan. Files with no detections return automatically. You decide what to do with flagged or unchecked files.\n\n'
-            'Checking starts after a file is saved. Avoid opening downloads before review. Files over 100 MiB need manual review. Active scans can use about 1 GiB of RAM.',
+            'Checking starts after a file is saved. Avoid opening downloads before review. Files over 1 GiB need manual review. Files stay on this device. Large scans can use extra memory and take several minutes.',
             'Turn on', lambda: toggle(True))
 
     def password(self, created):
@@ -310,8 +351,9 @@ class Protection:
                 if not created:
                     files.vault('create', secret)
                 files.vault('unlock', secret)
-                return 'Vault unlocked. Use Open folder to add your files.'
+                return 'Vault unlocked. Files placed in the Vault folder are encrypted.'
 
+            self.open_requested = True
             self.refresh(open_vault)
 
         for field in (first, second):
@@ -321,10 +363,17 @@ class Protection:
         dialog.present(self.home.window)
         first.grab_focus()
 
-    @staticmethod
-    def open_folder():
-        if files.PLAIN.is_mount():
-            Gio.AppInfo.launch_default_for_uri(files.PLAIN.as_uri(), None)
+    def open_folder(self):
+        if not files.vault_mounted():
+            self.home.notify('Vault is locked. Unlock it to open the folder.')
+            self.refresh()
+            return
+        def opened(_source, result):
+            try:
+                Gio.AppInfo.launch_default_for_uri_finish(result)
+            except GLib.Error:
+                self.home.notify('Could not open Vault. Check your default file manager and try again.')
+        Gio.AppInfo.launch_default_for_uri_async(files.PLAIN.as_uri(), None, None, opened)
 
     @staticmethod
     def lock():

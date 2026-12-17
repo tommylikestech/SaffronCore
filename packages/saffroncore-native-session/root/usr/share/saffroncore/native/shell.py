@@ -16,6 +16,7 @@ from gi.repository import Gtk4LayerShell as Layer
 from datetime import datetime
 import logging
 import os
+import re
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -36,9 +37,6 @@ from login_updates import LoginUpdates
 from shelf_pins import ShelfDrag, context_menu
 
 BASE = Path(__file__).resolve().parent
-DEFAULT_APPS = ['org.saffroncore.Welcome.desktop', 'org.gnome.Nautilus.desktop',
-                'firefox-esr.desktop', 'org.saffroncore.Notes.desktop']
-
 def command(argv):
     try:
         Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE)
@@ -152,6 +150,26 @@ class Desktop(Adw.Application):
         self.login_updates = LoginUpdates(self, self.productivity.unlocked, command)
 
     def interface_changed(self, *_):
+        theme = self.interface.get_string('cursor-theme')
+        size = self.interface.get_int('cursor-size')
+        if getattr(self, '_cursor', None) != (theme, size):
+            self._cursor = (theme, size)
+            self.gtk_settings.set_property('gtk-cursor-theme-name', theme)
+            self.gtk_settings.set_property('gtk-cursor-theme-size', size)
+            # Both shell launches and bus-activated applications need the
+            # updated session environment. Keep XWayland resources in sync.
+            os.environ.update(XCURSOR_THEME=theme, XCURSOR_SIZE=str(size))
+            try:
+                Gio.Subprocess.new(['/usr/bin/dbus-update-activation-environment', '--systemd',
+                                    'XCURSOR_THEME', 'XCURSOR_SIZE'], Gio.SubprocessFlags.NONE)
+                if (os.environ.get('DISPLAY') and os.access('/usr/bin/xrdb', os.X_OK)
+                        and re.fullmatch(r'[\w .+-]{1,160}', theme)):
+                    xrdb = Gio.Subprocess.new(['/usr/bin/xrdb', '-merge', '-nocpp'],
+                                              Gio.SubprocessFlags.STDIN_PIPE)
+                    xrdb.communicate_utf8_async(f'Xcursor.theme: {theme}\nXcursor.size: {size}\n',
+                                                None, self.cursor_resources)
+            except GLib.Error as exc:
+                logging.warning('Cursor sync failed: %s', exc)
         self.gtk_settings.set_property('gtk-icon-theme-name', self.interface.get_string('icon-theme'))
         self.gtk_settings.set_property('gtk-font-name', self.interface.get_string('font-name'))
         self.gtk_settings.set_property('gtk-enable-animations', self.interface.get_boolean('enable-animations'))
@@ -163,6 +181,15 @@ class Desktop(Adw.Application):
         if self.surfaces:
             self.render_backgrounds()
             self.layout_productivity()
+
+    @staticmethod
+    def cursor_resources(process, result):
+        try:
+            process.communicate_utf8_finish(result)
+            if not process.get_successful():
+                logging.warning('XWayland did not accept cursor preferences')
+        except GLib.Error as exc:
+            logging.warning('XWayland cursor sync failed: %s', exc)
 
     def preference_changed(self, _settings, key):
         if key.startswith('taskbar-'):
@@ -245,8 +272,11 @@ class Desktop(Adw.Application):
             left = self.preferences.get_string('widget-position') == 'left'
             group.set_halign(Gtk.Align.START if left else Gtk.Align.END)
             for name, icon, activate in (
-                    ('clock','preferences-system-time-symbolic',lambda:command(['gnome-clocks'])),
-                    ('calendar','x-office-calendar-symbolic',lambda:command(['gnome-calendar'])),
+                    ('clock','preferences-system-time-symbolic',lambda:command(
+                        ['/usr/bin/python3','-I','/usr/share/saffroncore/clock.py'])),
+                    ('calendar','x-office-calendar-symbolic',lambda:command(
+                        ['orage'] if os.access('/usr/bin/orage',os.X_OK) else
+                        ['/usr/bin/python3','-I','/usr/share/saffroncore/clock.py','--calendar'])),
                     ('focus','saffroncore-focus-symbolic',lambda:self.productivity.unlocked(self.focus.toggle))):
                 key = 'show-'+name+'-widget'
                 if not self.preferences.get_boolean(key):

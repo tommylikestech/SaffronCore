@@ -1,0 +1,11 @@
+#!/bin/sh
+# Support both desktop activation and launchers that only understand Exec.
+# Never execute an APK or pass an untrusted filename to a shell.
+if /usr/bin/python3 -I /usr/share/saffroncore/android_apps.py "$@"; then
+    exit 0
+fi
+if [ -x /usr/bin/zenity ]; then
+    /usr/bin/zenity --error --title='Android Apps' \
+        --text='Android Apps could not start. Open Home and check for a SaffronCore update, then try again.'
+fi
+exit 1

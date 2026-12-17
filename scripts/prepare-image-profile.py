@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Select packages in a copied live-build configuration, never the host OS."""
 import argparse
+import runpy
 from pathlib import Path
 
 parser=argparse.ArgumentParser(description=__doc__)
@@ -24,6 +25,10 @@ if args.edition=='native':
         'gnome-software','gnome-software-plugin-flatpak','gnome-tweaks',
         'gnome-shell-extension-dashtodock','gnome-shell-extension-blur-my-shell',
         'gnome-shell-extension-appindicator','gnome-shell-extension-prefs'}
-    packages.write_text('\n'.join(line for line in packages.read_text().splitlines() if line.strip() not in excluded)+'\n')
+    apps=runpy.run_path(str(source/'scripts/native-apps.py'))
+    excluded.update(apps['LEGACY'])
+    selected=[line for line in packages.read_text().splitlines() if line.strip() not in excluded]
+    selected.extend(name for name in apps['REPLACEMENTS'] if name not in selected)
+    packages.write_text('\n'.join(selected)+'\n')
     (config/'preseed/saffroncore.cfg.chroot').write_text('sddm shared/default-x-display-manager select sddm\n')
 print('Prepared',args.edition,'configuration in',build)

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore Clock
+Comment=Check local time, choose dates, set a timer or use the stopwatch
+Exec=/usr/bin/python3 -I /usr/share/saffroncore/clock.py
+Icon=saffroncore-clock
+Terminal=false
+Categories=Utility;Clock;
+Keywords=Alarm;Countdown;Timer;Stopwatch;Date;Time;

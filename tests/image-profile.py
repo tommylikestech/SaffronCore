@@ -11,7 +11,11 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-image-profiles-') as temp:
         packages=(build/'config/package-lists/desktop.list.chroot').read_text().splitlines()
         if edition=='native':
             assert not any(name in packages for name in ('gnome-core','gnome-shell','gdm3','gnome-software-plugin-flatpak','gnome-tweaks'))
-            assert 'flatpak' in packages and 'network-manager-gnome' in packages and 'gnome-text-editor' in packages
+            assert {'flatpak','network-manager-applet','nm-connection-editor','mousepad',
+                    'thunar','xfce4-terminal','galculator','orage'}.issubset(packages)
+            assert not any(p.startswith('gnome-') or p in ('nautilus','network-manager-gnome',
+                           'papers','loupe','file-roller') for p in packages)
+            assert len(packages)==len(set(packages))
             assert (build/'config/preseed/saffroncore.cfg.chroot').read_text().strip().endswith('select sddm')
         else:
             assert 'gnome-core' in packages

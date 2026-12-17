@@ -103,6 +103,9 @@ def main():
     write_config()
     for settings in (interface, touchpad, keyboard, typing, mouse):
         settings.connect('changed', schedule_write)
+    # Native clients that do not read GSettings inherit the compositor's size.
+    os.environ['XCURSOR_THEME'] = interface.get_string('cursor-theme')
+    os.environ['XCURSOR_SIZE'] = str(interface.get_int('cursor-size'))
     process = subprocess.Popen(['wayfire', '-c', str(config_path)])
     loop = GLib.MainLoop()
     GLib.child_watch_add(GLib.PRIORITY_DEFAULT, process.pid, lambda *_: loop.quit())

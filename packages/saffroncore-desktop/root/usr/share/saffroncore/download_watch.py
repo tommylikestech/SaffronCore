@@ -2,13 +2,12 @@
 import ctypes
 import os
 import struct
-import subprocess
 import sys
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from gi.repository import Gio, GLib
 
-from file_protection import HOLD, check_batch, downloads, hold, items, private, regular
+from file_protection import HOLD, check_batch, downloads, hold, items, private, regular, retry
 
 CLOSE, MOVED_FROM, MOVED_TO, CREATE, DELETE = 8, 64, 128, 256, 512
 GONE, OVERFLOW, ISDIR = 0x8c00, 0x4000, 0x40000000
@@ -34,10 +33,33 @@ class Watcher(Gio.Application):
         self.running = False
         self.problem = False
         review = Gio.SimpleAction.new('review', None)
-        review.connect('activate', lambda *_: subprocess.Popen(
-            ['/usr/bin/saffroncore-welcome', '--page', 'security'], start_new_session=True))
+        review.connect('activate', self.review)
         self.add_action(review)
+        rescan = Gio.SimpleAction.new('rescan', GLib.VariantType.new('(ss)'))
+        rescan.connect('activate', self.rescan)
+        self.add_action(rescan)
         self.connect('activate', self.start)
+
+    def review(self, *_):
+        # Home needs its own lifecycle. Stopping the watcher must not also
+        # close Settings, its authentication agent or an unlocked Vault.
+        Gio.Subprocess.new(['/usr/bin/systemd-run', '--user', '--collect',
+                            '--property=ExitType=cgroup',
+                            '/usr/bin/saffroncore-welcome', '--page', 'security'],
+                           Gio.SubprocessFlags.NONE)
+
+    def rescan(self, _action, value):
+        if not hasattr(self, 'folder'):
+            return
+        key, token = value.unpack()
+        try:
+            retry(key, token)
+        except (ValueError, OSError, KeyError):
+            self.notice('The held file changed or is unavailable. Review it in Home.')
+            return
+        self.pending.append(key)
+        self.next_item()
+        (HOLD/'.status').touch()
 
     def start(self, *_):
         if hasattr(self, 'fd'):
@@ -61,7 +83,7 @@ class Watcher(Gio.Application):
         notice = Gio.Notification.new('SaffronCore File Check')
         notice.set_body(detail)
         notice.set_icon(Gio.ThemedIcon.new('security-high-symbolic'))
-        notice.add_button('Review in Home', 'app.review')
+        notice.add_button('Review in Security', 'app.review')
         notice.set_default_action('app.review')
         self.send_notification('review', notice)
 
@@ -134,9 +156,9 @@ class Watcher(Gio.Application):
         except Exception:
             states = ['error']
         if 'flagged' in states:
-            self.notice('Possible malware detected. Return the file to Downloads or delete it?')
+            self.notice('Possible malware detected. Click to review the isolated file in Security.')
         elif set(states) - {'clear'}:
-            self.notice('A file could not be fully checked. Review it before returning it to Downloads.')
+            self.notice('A download needs review. Click to open File Check in Home → Security.')
         self.next_item()
         return False
 

@@ -24,6 +24,11 @@ with tempfile.TemporaryDirectory() as temp:
                     assert member.isfile() and member.uid == 0 and member.mode == 0o755, member
     assert owners['./usr/libexec/saffroncore-android-setup']=='saffroncore-home'
     assert owners['./usr/share/applications/org.saffroncore.Android.desktop']=='saffroncore-home'
+    assert owners['./usr/share/applications/org.saffroncore.Vault.desktop']=='saffroncore-home'
+    assert owners['./usr/share/applications/org.saffroncore.Monitor.desktop']=='saffroncore-home'
+    assert owners['./usr/share/saffroncore/monitor.py']=='saffroncore-home'
+    assert owners['./usr/share/dbus-1/services/org.saffroncore.Android.service']=='saffroncore-home'
+    assert owners['./usr/bin/saffroncore-android-apps']=='saffroncore-home'
     assert owners['./usr/share/saffroncore/welcome.py']=='saffroncore-home'
     assert owners['./usr/share/saffroncore/notes.py']=='saffroncore-notes'
     assert owners['./usr/share/gnome-shell/extensions/saffroncore@saffroncore.local/extension.js']=='saffroncore-gnome-session'

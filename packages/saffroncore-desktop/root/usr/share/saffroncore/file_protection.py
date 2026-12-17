@@ -15,7 +15,9 @@ VAULT = DATA / 'vault'
 PLAIN = Path('/run/user') / str(os.getuid()) / 'SaffronCore Vault'
 UNIT = 'saffroncore-downloads.service'
 DATABASE = Path('/var/lib/clamav')
-MAX_SIZE = 100 * 1024 * 1024
+MIB = 1024 * 1024
+MAX_SIZE = 1024 * MIB
+RETRYABLE = {'large', 'database', 'limited', 'error'}
 TOOLS = {'downloads': ('clamscan', 'bwrap', 'freshclam'), 'vault': ('gocryptfs', 'fusermount3')}
 
 
@@ -170,6 +172,22 @@ def decision(key, token, action, target=None):
         os.close(fd)
 
 
+def retry(key, token):
+    """Requeue only the same, unmodified item the user reviewed."""
+    folder = item_path(key)
+    payload = folder/'payload'
+    with os.fdopen(os.open(payload, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        info = os.fstat(stream.fileno())
+        record = read(key)
+        if (record['token'] != token or record['state'] not in RETRYABLE or
+                not regular(info) or info.st_size > MAX_SIZE or
+                identity(info) != record.get('identity') or identity(info) != identity(payload.lstat())):
+            raise ValueError('This item cannot be rescanned. Refresh File Check.')
+        record.update(state='waiting', token=secrets.token_hex(16))
+        save(folder, record)
+
+
 def scan(paths):
     """One isolated ClamAV process per small batch. Only fixed mount names reach its output."""
     if not available('downloads') or not definitions_ready():
@@ -182,14 +200,14 @@ def scan(paths):
            '--symlink', 'usr/lib64', '/lib64', '--ro-bind', '/usr/lib64', '/usr/lib64',
            '--ro-bind', '/usr/bin/clamscan', '/clamscan',
            '--ro-bind', str(DATABASE), '/db', '--dev', '/dev', '--proc', '/proc',
-           '--size', str(256*1024*1024), '--tmpfs', '/tmp',
+           '--size', str(MAX_SIZE), '--tmpfs', '/tmp',
            *mounts, '--chdir', '/tmp',
            '/clamscan', '--database=/db', '--no-summary', '--alert-exceeds-max=yes',
-           '--alert-encrypted=yes', '--max-filesize=100M', '--max-scansize=200M',
-           '--max-scantime=60000', *aliases]
+           '--alert-encrypted=yes', f'--max-filesize={MAX_SIZE + 1}',
+           f'--max-scansize={2 * MAX_SIZE}', '--max-scantime=300000', *aliases]
     try:
         proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, timeout=120)
+                              stderr=subprocess.PIPE, timeout=240)
     except (OSError, subprocess.TimeoutExpired):
         return ['error'] * len(paths)
     lines = proc.stdout.splitlines()
@@ -229,9 +247,15 @@ def check_batch(keys, target):
                 work.append((key, record, path))
         except (OSError, ValueError, KeyError):
             states.append('error')
-    if work:
-        outcomes = scan([entry[2] for entry in work])
-        for (key, record, path), outcome in zip(work, outcomes):
+    # Give large downloads an independent timeout. Keep the single worker
+    # and share the signature database load for small files.
+    batches = [[entry] for entry in work if entry[1]['identity'][2] > 100 * MIB]
+    small = [entry for entry in work if entry[1]['identity'][2] <= 100 * MIB]
+    if small:
+        batches.insert(0, small)
+    for batch in batches:
+        outcomes = scan([entry[2] for entry in batch])
+        for (key, record, path), outcome in zip(batch, outcomes):
             try:
                 states.append(finish(key, record, outcome, target))
             except (OSError, ValueError):
@@ -258,6 +282,29 @@ def finish(key, record, state, target):
     return state
 
 
+def vault_mounted():
+    """Check the actual local FUSE mount, including its source and owner."""
+    if PLAIN.is_symlink() or not PLAIN.is_mount():
+        return False
+    def escaped(path):
+        return (os.fsencode(path).replace(b'\\', b'\\134').replace(b' ', b'\\040')
+                .replace(b'\n', b'\\012').replace(b'\t', b'\\011'))
+    point = escaped(PLAIN)
+    source = escaped(VAULT.resolve())
+    owner = b'user_id=%d' % os.getuid()
+    with open('/proc/self/mountinfo', 'rb') as stream:
+        for line in stream:
+            mount, _, device = line.partition(b' - ')
+            fields = mount.split()
+            if len(fields) < 6 or fields[4] != point:
+                continue
+            fs = device.split()
+            return (len(fs) == 3 and fs[:2] == [b'fuse.gocryptfs', source]
+                    and owner in fs[2].split(b',') and b'allow_other' not in fs[2].split(b',')
+                    and {b'nodev', b'noexec', b'nosuid'}.issubset(fields[5].split(b',')))
+    return False
+
+
 def vault(action, phrase=''):
     """Use gocryptfs's standard encrypted format and a private, ephemeral mount."""
     if not available('vault'):
@@ -265,6 +312,8 @@ def vault(action, phrase=''):
     if action == 'lock':
         if not PLAIN.is_mount():
             return
+        if not vault_mounted():
+            raise ValueError('Unexpected mount at the Vault folder. Nothing was unmounted.')
         cmd = ['/usr/bin/fusermount3', '-u', str(PLAIN)]
     else:
         if not phrase or any(c in phrase for c in '\r\n\0') or len(phrase.encode()) > 512:
@@ -277,19 +326,29 @@ def vault(action, phrase=''):
             private(VAULT)
             if any(VAULT.iterdir()):
                 raise ValueError('Existing Vault data found. Nothing was replaced.')
-            cmd = ['/usr/bin/gocryptfs', '-q', '-init', str(VAULT)]
+            # Higher memory cost for new vaults. Never rewrite an existing key.
+            cmd = ['/usr/bin/gocryptfs', '-q', '-init', '-scryptn', '18', str(VAULT)]
         elif action == 'unlock':
-            if not (VAULT/'gocryptfs.conf').is_file():
+            if (VAULT/'gocryptfs.conf').is_symlink() or not (VAULT/'gocryptfs.conf').is_file():
                 raise ValueError('Vault configuration missing. Restore your complete backup.')
             private(VAULT)
             private(PLAIN)
+            if any(PLAIN.iterdir()):
+                raise ValueError('The Vault mount folder is not empty. Move those unencrypted files to safety first.')
             cmd = ['/usr/bin/gocryptfs', '-q', '-idle', '15m', '-ko', 'noexec,nodev,nosuid',
                    str(VAULT), str(PLAIN)]
         else:
             raise ValueError('Unknown Vault action.')
     proc = subprocess.run(cmd, input=phrase.encode()+b'\n', timeout=60,
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if proc.returncode or (action == 'lock' and PLAIN.is_mount()):
+    if proc.returncode or (action == 'lock' and PLAIN.is_mount()) or (action == 'unlock' and not vault_mounted()):
         if action == 'lock':
             raise ValueError('Close files and windows using Vault, then try locking it again.')
+        if action == 'unlock' and not proc.returncode and PLAIN.is_mount():
+            subprocess.run(['/usr/bin/fusermount3', '-u', str(PLAIN)], timeout=10, check=True)
         raise ValueError('Vault could not be opened. Check the passphrase and your FUSE installation.')
+    if action == 'lock':
+        try:
+            PLAIN.rmdir()
+        except OSError:
+            pass  # Never remove anything a user may have saved outside the mount.

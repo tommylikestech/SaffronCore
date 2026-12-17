@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SaffronCore System Monitor
+Comment=See running processes, CPU, memory and free disk space
+Exec=/usr/bin/python3 -I /usr/share/saffroncore/monitor.py
+Icon=saffroncore-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=CPU;RAM;Tasks;Memory;Disk;Performance;Processes;

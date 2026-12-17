@@ -17,7 +17,10 @@ If the original name is now in use, another name is chosen.
 Open Home → Security to review detections or incomplete checks. Keep anyway
 returns the file without opening it. Delete permanently unlinks the held copy
 without using Trash. Cancel keeps it isolated. Turning off monitoring leaves
-held files available for review. Files over 100 MiB, unavailable definitions,
+held files available for review. Scans run locally up to and including
+1 GiB per file. Use **Scan now** for an eligible file held under the old
+limit. Open a File Check notification or its recent history card to get
+back to Security. Files over 1 GiB, unavailable definitions,
 scan failures and supported encrypted-archive warnings require review.
 
 This is a post-save check. A file can be accessible briefly before capture.
@@ -29,7 +32,10 @@ account. This cannot block another process running as that user, detect every
 threat, or guarantee forensic erasure. FreshClam fetches signatures separately.
 
 **Vault** creates a gocryptfs encrypted folder. Use a separate passphrase of
-at least 12 characters. Open folder shows the unlocked view. Only files you
+at least 12 characters. Prefer a long, unique, randomly generated passphrase.
+New vaults use scrypt with log N of 18. Existing vaults keep their original
+settings and keys. Choose **SaffronCore Vault** in App Library or **Unlock
+& open** in Security to open the unlocked view in Files. Only files you
 put there are protected. Plaintext originals, application caches and backups
 elsewhere remain. Close open files and click Lock before leaving your device.
 An idle mount tries to lock after 15 minutes. Open files can keep it unlocked.

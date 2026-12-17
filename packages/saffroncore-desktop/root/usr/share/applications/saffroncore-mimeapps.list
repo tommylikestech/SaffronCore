@@ -1,4 +1,14 @@
 [Default Applications]
+inode/directory=thunar.desktop;org.gnome.Nautilus.desktop;
+text/plain=org.xfce.mousepad.desktop;org.gnome.TextEditor.desktop;
+application/pdf=qpdfview.desktop;org.gnome.Papers.desktop;
+application/zip=xarchiver.desktop;org.gnome.FileRoller.desktop;
+image/jpeg=org.xfce.ristretto.desktop;org.gnome.Loupe.desktop;
+image/png=org.xfce.ristretto.desktop;org.gnome.Loupe.desktop;
+image/gif=org.xfce.ristretto.desktop;org.gnome.Loupe.desktop;
+image/webp=org.xfce.ristretto.desktop;org.gnome.Loupe.desktop;
+image/tiff=org.xfce.ristretto.desktop;org.gnome.Loupe.desktop;
+image/bmp=org.xfce.ristretto.desktop;org.gnome.Loupe.desktop;
 application/vnd.android.package-archive=org.saffroncore.Android.desktop
 application/vnd.debian.binary-package=org.saffroncore.PackageInstaller.desktop
 application/x-deb=org.saffroncore.PackageInstaller.desktop

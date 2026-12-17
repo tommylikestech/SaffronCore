@@ -52,6 +52,7 @@ def main():
             raise RuntimeError('Native session refused: compositor lock protocol unavailable')
         subprocess.run(['dbus-update-activation-environment', '--systemd',
                         'WAYLAND_DISPLAY', 'DISPLAY', 'XDG_CURRENT_DESKTOP',
+                        'XCURSOR_THEME', 'XCURSOR_SIZE',
                         'XDG_SESSION_TYPE', 'XDG_SESSION_DESKTOP'], check=True, timeout=10)
         portals.start()
         if not portals.owned:
