@@ -2,6 +2,7 @@
 """Build the optional SaffronCore sign-in theme; never select a display manager."""
 import argparse,shutil,subprocess,tempfile
 from pathlib import Path
+from package_notices import install_notice
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output',type=Path);args=parser.parse_args()
 source=Path(__file__).resolve().parents[1]
@@ -12,7 +13,7 @@ args.output.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='saffroncore-greeter-') as temporary:
  staged=Path(temporary)/'package';shutil.copytree(package/'root',staged)
  docs=staged/'usr/share/doc/saffroncore-greeter-theme';docs.mkdir(parents=True)
- shutil.copyfile(source/'LICENSE',docs/'copyright')
+ install_notice(docs)
  shutil.copyfile(source/'docs/NATIVE-GREETER.md',docs/'architecture.md')
  debian=staged/'DEBIAN';debian.mkdir()
  size=sum((path.stat().st_size+1023)//1024 for path in staged.rglob('*') if path.is_file())

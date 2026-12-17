@@ -2,6 +2,7 @@
 """Build the opt-in native profile; do not switch or restart a display manager."""
 import argparse
 from pathlib import Path
+from package_notices import install_notice
 import shutil
 import subprocess
 import tempfile
@@ -22,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-native-profile-') as temp:
     (root/'DEBIAN/conffiles').write_text('/etc/sddm.conf.d/20-saffroncore-native.conf\n')
     docs = root/'usr/share/doc/saffroncore-native-desktop'
     docs.mkdir(parents=True)
-    shutil.copyfile(source/'LICENSE', docs/'copyright')
+    install_notice(docs)
     shutil.copyfile(source/'docs/NATIVE-GNOME-RETIREMENT.md', docs/'migration.md')
     for path in root.rglob('*'):
         path.chmod(0o755 if path.is_dir() else 0o644)

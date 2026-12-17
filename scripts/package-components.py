@@ -2,6 +2,7 @@
 """Build owned components from the shared source tree, removing them from staging."""
 import argparse, json, shutil, subprocess, tempfile
 from pathlib import Path
+from package_notices import install_notice
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('staging',type=Path)
@@ -34,7 +35,7 @@ for name, component in components.items():
         if conffiles:(metadata/'conffiles').write_text('\n'.join(conffiles)+'\n')
         docs=root/'usr/share/doc'/name
         docs.mkdir(parents=True)
-        shutil.copy(source/'LICENSE',docs/'copyright')
+        install_notice(docs)
         for path in root.rglob('*'):
             if not path.is_symlink():
                 executable=path.parent==metadata and path.name in ('preinst','postinst','prerm','postrm')

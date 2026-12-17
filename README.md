@@ -7,6 +7,13 @@ updates together. APT, local Debian packages and Flatpak are available.
 
 **[Get 2.2.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0)** · [Upgrade guide](docs/VERSION-2.2.0.md) · [Verification](docs/VERIFICATION-2.2.0.md) · [How it’s built](docs/HOW-ITS-BUILT.md) · [Source and licenses](docs/CORRESPONDING-SOURCE.md)
 
+**The SaffronCore desktop is open source.** You can study, modify and
+redistribute the original [desktop shell](packages/saffroncore-native-session/root/usr/share/saffroncore/native/shell.py),
+[Home](packages/saffroncore-desktop/root/usr/share/saffroncore/welcome.py) and
+other SaffronCore code under [GPL-3.0-or-later](LICENSE). The standard ISO
+also includes non-free firmware, microcode and an Intel media driver.
+See the [desktop source guide and hardware exceptions](docs/OPEN-SOURCE.md).
+
 **Upgrading from 2.1 replaces GNOME® Shell and GDM with the native desktop
 and SDDM.** Make a full, restorable backup first. Changing channels cannot
 undo the migration. Use at your own risk. Read the [risk notice](RISK-NOTICE.txt).

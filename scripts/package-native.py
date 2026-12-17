@@ -2,6 +2,7 @@
 """Build only the optional native development package. Does not publish/install."""
 import argparse
 from pathlib import Path
+from package_notices import install_notice
 import shutil
 import subprocess
 import tempfile
@@ -25,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-native-') as temp:
     (root/'DEBIAN/conffiles').write_text('/etc/flatpak/remotes.d/flathub.flatpakrepo\n')
     docs = root/'usr/share/doc/saffroncore-native-session'
     docs.mkdir(parents=True)
-    shutil.copyfile(source/'LICENSE', docs/'copyright')
+    install_notice(docs)
     shutil.copyfile(source/'docs/NATIVE-2.2-PLAN.md', docs/'migration.md')
     shutil.copyfile(source/'docs/NATIVE-APPLICATIONS.md', docs/'applications.md')
     shutil.copyfile(source/'docs/NATIVE-DISPLAYS.md', docs/'displays.md')

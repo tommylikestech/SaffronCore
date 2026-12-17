@@ -1,5 +1,8 @@
 # Sources and licensing
 
+See [desktop source and license scope](OPEN-SOURCE.md) for the first-party
+license grant, the 2.2.0 hardware exceptions and the signed notice checks.
+
 The native input module introduced in alpha 18 is original GPL-3.0-or-later SaffronCore
 code. Its source, metadata and build recipe ship in the native module package.
 It uses Debian libinput's public configuration API; libinput's existing notices

@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from package_notices import install_notice
 import shutil
 import subprocess
 import tempfile
@@ -87,7 +88,7 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-recovery-build-') as temp:
     guide = docs / 'START-HERE.txt'
     guide.write_text(re.sub(r'saffroncore-recovery-update_[0-9A-Za-z.+:~\-]+_all\.deb',
         f'saffroncore-recovery-update_{built_version}_all.deb', guide.read_text()))
-    shutil.copyfile(source / 'LICENSE', docs / 'copyright')
+    install_notice(docs)
     shutil.copyfile(source / 'RISK-NOTICE.txt', docs / 'RISK-NOTICE.txt')
     wants = root / 'usr/lib/systemd/system/system-update.target.wants'
     wants.mkdir()

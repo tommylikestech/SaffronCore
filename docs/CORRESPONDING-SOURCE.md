@@ -128,6 +128,9 @@ runtime images are downloaded separately. No APK is bundled.
 
 ## 2.2.0 Stable
 
+The [desktop source guide](OPEN-SOURCE.md) links to the editable components,
+explains their licenses and lists packages outside Debian main.
+
 For [2.2.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0),
 start with `SaffronCore-2.2.0-source.tar.gz` for the integration code.
 Use `package-manifest.tsv` and `binary-sources.json` for the installed versions.

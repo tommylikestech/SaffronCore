@@ -30,6 +30,10 @@ Before publishing a release, freeze the package bytes and test those artifacts:
 - Audit package ownership, embedded dependencies, source coverage, private-data
   exposure and image contents. Compare uploaded bytes with the signed local
   manifest, then verify anonymous update downloads before declaring completion.
+- Run `python3 tests/package-notices.py BUILD_DIRECTORY` on the complete package
+  set. Review new upstream terms and regenerate the [package exceptions](OPEN-SOURCE.md)
+  from the new release inventory. Keep source and notices available beside
+  every binary release, including older releases.
 
 These checks reduce avoidable release failures. They do not certify every
 computer or replace physical hardware testing.

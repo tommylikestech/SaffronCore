@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: SaffronCore Desktop
-Source: Local SaffronCore source tree
+Source: https://github.com/tommylikestech/SaffronCore
 
 Files: *
 Copyright: 2026 SaffronCore contributors
