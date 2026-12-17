@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix='saffroncore-native-') as temp:
     shutil.copytree(package/'root', root, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     (root/'DEBIAN').mkdir()
+    shutil.copyfile(source/'scripts/native-apps.py', root/'usr/bin/saffroncore-switch-apps')
     # Keep local administrator edits/deletion through normal dpkg conffile rules.
     (root/'DEBIAN/conffiles').write_text('/etc/flatpak/remotes.d/flathub.flatpakrepo\n')
     docs = root/'usr/share/doc/saffroncore-native-session'

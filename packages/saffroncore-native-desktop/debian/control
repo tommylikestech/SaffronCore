@@ -1,10 +1,10 @@
 Package: saffroncore-native-desktop
-Version: 2.2.0~beta4
+Version: 2.2.0
 Architecture: all
 Section: metapackages
 Priority: optional
 Maintainer: SaffronCore Project
-Depends: saffroncore-desktop (= 2.2.0~beta4), saffroncore-native-session (= 2.2.0~beta4), saffroncore-greeter-theme (= 2.2.0~beta4), saffroncore-greeter-recovery (= 2.2.0~beta4), sddm, weston, pipewire-audio, wireplumber, accountsservice
+Depends: saffroncore-desktop (= 2.2.0), saffroncore-native-session (= 2.2.0), saffroncore-greeter-theme (= 2.2.0), saffroncore-greeter-recovery (= 2.2.0), sddm, weston, pipewire-audio, wireplumber, accountsservice
 Description: SaffronCore independent Wayland desktop profile
  Assembles the native desktop, Home, authentication and application services.
  Does not require GNOME Shell, GNOME Settings, GDM or a graphical app store.

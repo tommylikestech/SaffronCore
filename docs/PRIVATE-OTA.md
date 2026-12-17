@@ -1,10 +1,10 @@
 # SaffronCore updates
 
-**2.2 Beta 4 is on Testing.** Stable remains on 2.1.0. Back up first.
-For an in-place upgrade, choose Beta (Testing on older builds) in Home
-or use the complete Beta 4 USB archive and follow START-HERE.txt.
+**SaffronCore 2.2.0 is on Stable.** Back up first.
+For an in-place upgrade, choose Stable in Home
+or use the complete 2.2.0 USB archive and follow START-HERE.txt.
 Upgrading from 2.1 removes the GNOME desktop and GDM. Changing channels
-cannot undo the desktop migration.
+cannot undo the desktop migration. After restarting, run `sudo saffroncore-switch-apps` to preview the optional application switch. See START-HERE.txt for backup and removal instructions.
 
 ## One text file, no GitHub API
 
@@ -16,7 +16,7 @@ An ordinary file host can still impose bandwidth limits or rate limits. Avoiding
 
 ## Use it
 
-In 2.2 Beta 4, **SaffronCore Home** has two independent update pages. The Updates
+In 2.2, **SaffronCore Home** has two independent update pages. The Updates
 shortcut opens Home. The USB updater keeps a standalone window on older
 desktops until Home has been upgraded:
 
@@ -28,7 +28,7 @@ The package action runs strict `apt-get update`, then `apt-get --yes --with-new-
 
 On an older client, use **Online updates → Testing → Update SaffronCore & Debian packages** once to receive the current Testing release. That legacy combined action also updates Debian. After the restart, use the new separate pages in Home. Legacy Saffron-branded systems need the USB/local name-migration package first.
 
-USB is the recommended fallback: extract all of `SaffronCore-2.2.0-beta4-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
+USB is the recommended fallback: extract all of `SaffronCore-2.2.0-USB.zip` and run `bash INSTALL-USB.sh`, then check and prepare its embedded desktop payload on the SaffronCore updates page. No ISO boot or internet connection is needed for that payload. The UI reports online-check failures honestly while still offering a newer local payload. Logs and hardware information are under **USB update & recovery**. Complete or cancel any scheduled offline update before package maintenance.
 
 ## Login notifications
 

@@ -125,3 +125,23 @@ binary and source mappings and both supplementary archives named above.
 Combine these with the four Version 1 Debian source archives. The upstream
 versions match Beta 3. The optional F-Droid client, Android apps and Android
 runtime images are downloaded separately. No APK is bundled.
+
+## 2.2.0 Stable
+
+For [2.2.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0),
+start with `SaffronCore-2.2.0-source.tar.gz` for the integration code.
+Use `package-manifest.tsv` and `binary-sources.json` for the installed versions.
+Combine the four [Version 1 Debian source archives](https://github.com/tommylikestech/SaffronCore/releases/tag/v1.0-first-release)
+with these three archives from the 2.2 release.
+
+- `saffroncore-2.0.1-additional-sources.tar.xz`
+- `SaffronCore-2.2.0-beta1-additional-sources.tar`
+- `SaffronCore-2.2.0-additional-sources.tar`
+
+The last archive adds the sources for the replacement applications and
+their dependencies, Syslinux for BIOS media, fwupd-efi and nlohmann-json3.
+The 2.2 notices archive includes an inventory of package notices, the
+Version 1 checksum list and its source file index. The separate
+`source-files.json` describes the Beta 1 archive. Use `source-files.json` and `2.2.0-source-files.json`
+to locate the source files and check their hashes. Keep the notices, build
+scripts and matching sources available with any redistributed binaries.

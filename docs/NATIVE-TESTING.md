@@ -1,8 +1,8 @@
 # Testing the independent SaffronCore desktop
 
-This guide covers 2.2 Beta 1 on the Testing channel. **The update retires
-the GNOME desktop at restart.** See [the beta record](VERIFICATION-2.2.0-beta1.md)
-for the supported upgrade path and test limits. Stable remains on 2.1.0.
+This guide covers the 2.2 native desktop. **The update retires
+the GNOME desktop at restart.** See the [upgrade path](VERSION-2.2.0.md)
+and [verification record](VERIFICATION-2.2.0.md) for Stable.
 
 ## Complete package build
 
@@ -64,7 +64,7 @@ existing no-NVRAM/no-firmware-flash boot policy.
 ## In-place upgrade from 2.1
 
 Start with an installed SaffronCore 2.1.0 x86-64 system and a full restorable
-backup. Select Testing in Home and check for updates. Review the GNOME removal
+backup. Select Stable in Home and check for updates. Review the GNOME removal
 warning in the release notes before preparing 2.2. Use a snapshot for VM tests.
 If a third-party application requires the retiring desktop, the update stops.
 Check the log before retrying. If the recovery package is already installed,

@@ -1,8 +1,8 @@
-# Using the SaffronCore 2.2 Beta 2 desktop
+# Using the SaffronCore 2.2 desktop
 
-The Beta 2 update switches an installed 2.1.0 desktop from GNOME to the native
+The 2.2 update switches an installed 2.1.0 desktop from GNOME to the native
 SaffronCore desktop. Back up first. Follow START-HERE.txt for the update steps
-and cancellation instructions. The main Stable release remains 2.1.0.
+and cancellation instructions. Choose Stable for security patches.
 
 ## Finding your way around
 
@@ -31,7 +31,46 @@ input, network, Bluetooth, audio and power controls. The Shelf shows battery
 status when a battery is present. The Productivity Bar offers media controls
 and a notification list. Actions depend on the sending application.
 
-## Beta 4
+## 2.2 desktop tools
+
+Open System Monitor from Home → About this device, or search for it in
+App Library. Clock includes a calendar, timer, one-time alarm and
+stopwatch. Keep Clock open for reminders. Appearance sets the shared
+pointer size. Some programs need reopening to pick up the change.
+
+In Home → Security, File Check can scan files up to 1 GiB locally. A
+notification or history card opens Security. For eligible files held
+under the previous limit, use **Scan now**. Open **SaffronCore Vault**
+from App Library to unlock your encrypted folder. Close files and use
+**Lock** in Security before leaving the computer.
+
+## Switching apps after an upgrade
+
+A fresh 2.2 installation already includes the new applications. An
+in-place upgrade preserves installed apps until you choose to switch them.
+Export calendars, contacts and online account data first. Save your work
+and back up. This change removes the GNOME applications, Online Accounts,
+indexing and sharing helpers in the displayed list. Calendars and alarms
+are not converted. Some utilities have no direct replacement. Login,
+keyring, authentication prompts and shared toolkit dependencies stay.
+
+You need internet and administrator access for the app switch only. After
+the 2.2 restart, open a terminal and run
+
+    sudo saffroncore-switch-apps
+
+This previews the packages. If using GNOME Console, install a replacement
+with sudo apt-get install xfce4-terminal and open Xfce Terminal first.
+From that terminal, run
+
+    sudo saffroncore-switch-apps --apply
+
+Review the APT plan. Type SWITCH to approve the listed removals. Cancel
+to retain the existing apps. Restart when ready. To reinstall the removed
+apps from APT, use sudo saffroncore-switch-apps --restore. This keeps new
+tools and personal preferences. It cannot roll back an OS upgrade.
+
+## Installing Android apps
 
 Right-click a running app on the Shelf or an app in App Library and select
 **Pin to Shelf**. Drag a pinned icon over another to save its new position.
@@ -68,8 +107,8 @@ Some GNOME extensions and preferences have no native equivalent.
 
 Home has separate SaffronCore and Debian package update pages. Checking does
 not authorize an install or restart. Keep using the signed Stable or Beta
-channel you intend. Switching to Stable after installing this beta cannot
+channel you intend. Changing channels after installing 2.2 cannot
 downgrade the desktop. Use a full pre-update backup to return to 2.1.
 
-This beta has been exercised in virtual machines. Check the release
+This release has been exercised in virtual machines. Check the release
 verification record for limitations before using it on physical hardware.

@@ -2,10 +2,11 @@
 
 ## Current releases
 
-[2.1.0 Stable](VERIFICATION-2.1.0.md) is the main release.
-[2.2 Beta 4](VERIFICATION-2.2.0-beta4.md) is a public prerelease offered only
-through Testing. Installing the beta replaces GNOME and GDM. The 2.0.0
-release remains withdrawn.
+[2.2.0 Stable](VERIFICATION-2.2.0.md) is the main release on both channels.
+[New feature work is paused](VERSION-2.2.0.md#a-note-from-the-maintainer).
+The repository stays open for security patches. Renew or supersede the
+signed catalog before 17 March 2027 UTC while maintaining OTA service.
+Keep source and license downloads available. The 2.0.0 release remains withdrawn.
 
 ## Release acceptance
 

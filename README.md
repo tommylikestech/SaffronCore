@@ -1,102 +1,61 @@
-# SaffronCore — a Linux distribution
+# SaffronCore 2.2
 
-SaffronCore is a Debian-based Linux distribution for x86-64 Intel and AMD PCs.
-It combines the Debian 13 foundation with its own desktop packages, Home,
-Productivity Bar, Shelf, Spaces, App Library, Notes and signed system updater.
-APT, native .deb applications and the freedom to choose your applications remain
-part of the operating system.
+SaffronCore is a Linux® distribution for 64-bit Intel and AMD PCs. It combines
+Debian 13 with a Wayland desktop built around the SaffronCore Shelf, Spaces
+and Productivity Bar. Home brings device settings, personalization and
+updates together. APT, local Debian packages and Flatpak are available.
 
-## 2.2 Beta 4 on Testing
+**[Get 2.2.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0)** · [Upgrade guide](docs/VERSION-2.2.0.md) · [Verification](docs/VERIFICATION-2.2.0.md) · [How it’s built](docs/HOW-ITS-BUILT.md) · [Source and licenses](docs/CORRESPONDING-SOURCE.md)
 
-**[2.2 Beta 4 is available on Testing](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.4).**
-Double-click a trusted Android APK, review it and choose **Install & open**.
-Open the same file again to launch the installed copy. **Get F-Droid** is an
-optional download in Android Apps. Right-click an app in App Library or on
-the Shelf to pin it, then drag the icon to change its position.
+**Upgrading from 2.1 replaces GNOME® Shell and GDM with the native desktop
+and SDDM.** Make a full, restorable backup first. Changing channels cannot
+undo the migration. Use at your own risk. Read the [risk notice](RISK-NOTICE.txt).
 
-[Download the beta](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.2.0-beta.4) · [Upgrade guide](docs/BETA-2.2.0-beta4.md) · [Test results](docs/VERIFICATION-2.2.0-beta4.md) · [2.1.0 Stable](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0)
+## A note from the maintainer
 
-**Restart or Shut Down** from the power icon at the right end of the Shelf
-or press **Super+S** for Control Center. Both ask for confirmation. Beta 2
-also adds laptop brightness controls, an edge-revealed Productivity Bar and
-double-click installers for .deb files and standalone APKs. Optional Android
-support uses Waydroid with Vanilla Android and no Google Play services.
+SaffronCore 2.2 is the last feature update for a while. I need to focus on
+school and make room for some things going on in my life. I’m taking an
+extended break from operating system development. I hope to be back in
+about a month, but please expect a month or two without new features.
 
-**Upgrading from 2.1 removes GNOME Shell, Settings, Software and GDM.**
-SaffronCore now runs its own Wayland desktop on Wayfire, with its own SDDM
-sign-in theme. This is a testing release for a spare machine or virtual machine.
-Use a full restorable backup. Returning to the Stable channel will not undo a
-desktop migration. Stay on 2.1.0 Stable if you want to keep GNOME.
+I’m keeping the repository open and plan to provide security patches for
+a limited time. I don’t have a firm return date or a guaranteed patch
+schedule. Please keep installing Debian security updates through Home.
+Thank you for using SaffronCore and for telling me what needed fixing.
 
-On 2.1.0 or Beta 1, open Home → SaffronCore updates. Choose Testing, check, download
-and prepare. Save your work before selecting Restart & install. To cancel before
-the restart, use Home or run `sudo saffroncore-system-update --cancel`.
-For unreliable OTA connections, use the complete USB archive and its
-`START-HERE.txt` on your running system. A clean installation uses the ISO.
+## Getting started
 
-See the [architecture audit](docs/NATIVE-2.2-AUDIT.md),
-[original plan](docs/NATIVE-2.2-PLAN.md) and
-[development history](docs/VERIFICATION-2.2.0-native.md).
+- **Already installed** — In Home, open SaffronCore updates, select Stable and check for updates. Prepare 2.2.0, save your work and choose **Restart & install**. The same signed package reaches Beta users through Testing.
+- **USB update** — If OTA is unreliable, extract the entire [USB kit](https://github.com/tommylikestech/SaffronCore/releases/download/v2.2.0/SaffronCore-2.2.0-USB.zip) and run `bash INSTALL-USB.sh` from that folder. Follow the steps in Home. You can do this from the running desktop.
+- **New installation** — Verify the [ISO](https://github.com/tommylikestech/SaffronCore/releases/download/v2.2.0/SaffronCore-2.2.0-x86_64.iso) against the signed manifest before writing it to a spare USB drive. Review the selected disk and partition plan.
 
-## Native desktop features
+The installer checks for **3 GiB available RAM and 25 GiB storage**. Use
+an 8 GB or larger USB drive for installation. These are installer thresholds.
+We have no measured minimum for smooth everyday use. [Earlier VM benchmarks](docs/BENCHMARKS-2.2.0-beta1.md)
+compare 2.1 with Beta 1. They do not measure the 2.2.0 Stable release.
 
-- Separate SaffronCore Native login session using Debian's Wayfire compositor.
-- Original artwork and icons, Shelf, paged App Library, own Spaces and existing
-  Home/Notes/Ask.
-- Own Control Center using NetworkManager, UPower, PipeWire and power profiles.
-- Native network, Bluetooth, displays, sound, power, keyboard, pointer and clock
-  controls and native account management inside Home. Advanced settings and
-  accessibility still need further acceptance.
-- Compact Productivity Bar with MPRIS controls, artwork, app activities, Focus
-  and on-demand notification history with active-message actions.
-- Horizontal finger-tracked workspace gestures, keyboard alternatives and reduced
-  motion. No GNOME vertical overview in the native session.
-- Original branded lock screen with a glass clock, personal greeting, Home
-  customization and established PAM authentication; polkit and desktop portals.
-- Existing signed HTTPS text-feed updater and Debian package management retained.
+## Using the desktop
 
-This is a working GNOME-free development desktop, with remaining limitations. Read the
-verification record before testing. Device settings, Productivity Bar feature
-parity, appearance consistency and physical hardware acceptance remain in progress.
+Open Home with **Super+I**, search with **Super+K**, find apps with
+**Super+A**, switch Spaces with **Super+E**, and open Control Center with
+**Super+S**. Press **Super+B** for the Productivity Bar or **Super+L** to lock.
+Right-click an app to pin it and drag Shelf icons to reorder them.
 
-## Build and test the native desktop
+Fresh installs use Thunar and a new set of desktop tools. Upgrades retain
+standalone applications until you [review the optional switch](docs/VERSION-2.2.0.md#switch-desktop-apps).
+The desktop keeps Keyring and shared libraries for saved credentials and
+application support. File Check, Vault and experimental Android app support
+are opt-in. [Desktop guide](docs/SIGNATURE-DESKTOP.md) · [Security](docs/SECURITY.md)
 
-Use the [native development guide](docs/NATIVE-TESTING.md) for the complete
-package set, image recipe and explicit migration sequence. The native profile
-now requires the SaffronCore login theme and recovery helper. It consists of
-twelve packages; the thirteenth built package is the optional GNOME adapter.
-Do not install a wildcard containing that adapter on a native-only system.
+## Building and maintaining SaffronCore
 
-Build in a dedicated Debian 13 amd64 environment and use a fresh output
-directory. The lock module and login helper have pinned upstream dependencies;
-their build recipes and the verification record describe the tested boundary.
-Keep frozen package bytes unchanged. Building does not sign, publish or change
-update feeds.
+Read the [native build guide](docs/NATIVE-TESTING.md), [boot policy](docs/BOOT-POLICY.md)
+and [release checks](docs/PUBLIC-RELEASE.md#release-acceptance). The native
+profile installs twelve SaffronCore packages. The legacy GNOME adapter is
+built separately and excluded from the native image. The [2.1 release](https://github.com/tommylikestech/SaffronCore/releases/tag/v2.1.0) remains available for reference.
 
-On the native desktop, **Super+A** opens Your apps, **Super+E** opens Spaces,
-**Super+K** opens Ask, **Super+I** opens Home and **Super+L** locks the session.
-**Ctrl+Super+Left/Right** switches workspaces; adding **Shift** moves the active
-window. **Escape** or clicking outside dismisses Spaces and Your apps. The Shelf
-also provides application, workspace and Control Center buttons.
-
-The complete updater carries the native packages and 64 pinned Debian
-prerequisites. It tests the installation and removal plans before scheduling
-a restart. During the offline restart it configures and verifies the native
-packages, selects SDDM, then removes a specific list of GNOME desktop components.
-It keeps independent applications, GNOME Keyring, GTK and hardware services.
-If an extra application would need removal, preparation stops.
-
-## Boot and security
-
-Secure Boot uses Debian's signed shim/GRUB/kernel chain and remains supported.
-The native desktop package does not flash firmware, modify EFI files, change
-boot priority, alter passwords or install updates automatically. VM verification
-does not certify physical Acer firmware or all dual-boot configurations.
-See [boot policy](docs/BOOT-POLICY.md), [security](docs/SECURITY.md),
-[third-party notices](docs/THIRD-PARTY.md) and
-[corresponding source](docs/CORRESPONDING-SOURCE.md).
-
-For the main Stable release, use the [2.1 guide](docs/VERSION-2.1.0.md)
-and its [historical verification](docs/VERIFICATION-2.1.0.md). The existing minimum
-installer thresholds are x86-64 Intel/AMD, 3 GiB available RAM, 25 GiB storage and
-an 8 GB installation USB. Native 2.2 performance minimums are not established.
+SaffronCore is independent of the Debian Project and the GNOME Foundation.
+Neither project sponsors or endorses this distribution. Debian is a registered
+trademark of Software in the Public Interest, Inc. GNOME® is a registered
+trademark of the GNOME Foundation. Linux® is the registered trademark of
+Linus Torvalds in the U.S. and other countries.

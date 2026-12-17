@@ -1,5 +1,5 @@
 Package: saffroncore-desktop
-Version: 2.2.0~beta4
+Version: 2.2.0
 Section: metapackages
 Priority: optional
 Architecture: all

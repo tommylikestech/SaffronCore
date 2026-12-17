@@ -1,5 +1,5 @@
 Package: saffroncore-wayfire-security
-Version: 2.2.0~beta4
+Version: 2.2.0
 Section: x11
 Priority: optional
 Architecture: amd64
